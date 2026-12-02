@@ -23,7 +23,19 @@ git rev-parse -q --verify "refs/tags/v$version" >/dev/null && {
 
 sed -i "s/^version=.*/version=$version/" gradle.properties
 grep -qxF "version=$version" gradle.properties
-./gradlew buildAll --no-daemon --stacktrace
+
+# `buildAll` needs the external MCglTF multiloader artifacts; unlike CI, a local
+# release has no LOCAL_MCGLTF_* environment prepared by a workflow step.
+local_mcgltf_env="$(mktemp)"
+trap 'rm -f "$local_mcgltf_env"' EXIT
+GITHUB_ENV="$local_mcgltf_env" bash .github/scripts/fetch-mcgltf.sh
+# shellcheck disable=SC1090
+source "$local_mcgltf_env"
+./gradlew buildAll --no-daemon --stacktrace --max-workers=1 \
+	-PlocalMcgltfApi="${LOCAL_MCGLTF_API}" \
+	-PlocalMcgltfCommon="${LOCAL_MCGLTF_COMMON}" \
+	-PlocalMcgltfFabric="${LOCAL_MCGLTF_FABRIC}" \
+	-PlocalMcgltfNeoForge="${LOCAL_MCGLTF_NEOFORGE}"
 
 if ! git diff --quiet -- gradle.properties; then
 	git add gradle.properties
