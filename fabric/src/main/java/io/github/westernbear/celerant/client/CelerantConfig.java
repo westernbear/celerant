@@ -13,6 +13,8 @@ import java.util.concurrent.atomic.AtomicBoolean;
 import com.modularmods.mcgltf.ToonAssetGenerator;
 
 import io.github.westernbear.celerant.client.toon.ToonShader;
+import io.github.westernbear.celerant.client.toon.ToonStyle;
+import io.github.westernbear.celerant.client.toon.ToonStyleProfile;
 import net.irisshaders.iris.Iris;
 import net.minecraft.client.Minecraft;
 import net.minecraft.world.phys.Vec3;
@@ -68,6 +70,10 @@ public final class CelerantConfig extends Config {
 		description = "Add the multi-pass emission glow. Disable this first when ToonShader frame rate is low.")
 	boolean toonBloomEnabled;
 
+	@Text(title = "Toon style", category = "Rendering", placeholder = "genshin",
+		description = "Style applied to newly generated Toon profiles: genshin, zenless-zone-zero, or endfield. Existing profiles are not rewritten.")
+	String toonStyle = ToonStyle.GENSHIN.id();
+
 	@Switch(title = "Locomotion L3", category = "Motion",
 		description = "VRChat-style locomotion with Warudo breathing/sway layers.")
 	boolean locomotionEnabled = true;
@@ -104,6 +110,7 @@ public final class CelerantConfig extends Config {
 		}
 		VrmRuntime.getInstance().setScale(scale);
 		ToonShader.setEnabled(toonEnabled);
+		ToonShader.setStyle(ToonStyle.fromSetting(toonStyle));
 		com.modularmods.mcgltf.ToonShader.setBloomEnabled(toonBloomEnabled);
 		addCallback("scale", (Float value) -> {
 			return !VrmRuntime.getInstance().setScale(value);
@@ -118,6 +125,10 @@ public final class CelerantConfig extends Config {
 		});
 		addCallback("toonEnabled", this::setToonEnabled);
 		addCallback("toonBloomEnabled", this::setToonBloomEnabled);
+		addCallback("toonStyle", (String value) -> {
+			ToonShader.setStyle(ToonStyle.fromSetting(value));
+			return false;
+		});
 		addCallback("locomotionEnabled", (Boolean enabled) -> {
 			io.github.westernbear.celerant.loco.VrmLocomotion.setLocomotionEnabled(enabled);
 			return false;
@@ -207,7 +218,7 @@ public final class CelerantConfig extends Config {
 	}
 
 	@Button(title = "Generate Toon assets", category = "Rendering", text = "Generate",
-		description = "Derive a Genshin-style Toon profile from the selected VRM: LightMaps, shadow ramps, the facial shadow SDF, a metal matcap, and outline colours, written beside the model. Reading the model takes a while and nothing already there is overwritten.")
+		description = "Derive a Toon profile from the selected VRM: LightMaps, shadow ramps, the facial shadow SDF, a metal matcap, and outline colours, then apply the selected toon style. Reading the model takes a while and nothing already there is overwritten.")
 	private void generateToonDraft() {
 		if (modelPath == null || modelPath.isBlank()) {
 			Notifications.error("Celerant Toon setup", "Choose a .vrm file first.");
@@ -251,7 +262,9 @@ public final class CelerantConfig extends Config {
 		CompletableFuture
 			.supplyAsync(() -> {
 				try {
-					return ToonAssetGenerator.generate(model, model.getParent(), prefix, profile);
+					ToonAssetGenerator.Result result = ToonAssetGenerator.generate(model, model.getParent(), prefix, profile);
+					ToonStyleProfile.apply(profile, ToonShader.getStyle());
+					return result;
 				} catch (IOException exception) {
 					throw new java.io.UncheckedIOException(exception);
 				}
