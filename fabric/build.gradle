@@ -9,6 +9,10 @@ base {
 
 repositories {
 	maven {
+		name = 'MavenCentralMirror'
+		url = uri('https://maven-central-eu.storage-download.googleapis.com/maven2/')
+	}
+	maven {
 		name = 'Polyfrost'
 		url = 'https://repo.polyfrost.org/releases'
 		content { includeGroup 'org.polyfrost.oneconfig' }
