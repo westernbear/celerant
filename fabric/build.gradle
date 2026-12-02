@@ -57,7 +57,8 @@ dependencies {
 	compileOnly("org.polyfrost.oneconfig:config-impl:${oneconfig_api_version}") { transitive = false }
 	compileOnly("org.polyfrost.oneconfig:notifications:${oneconfig_api_version}") { transitive = false }
 	runtimeOnly("maven.modrinth:oneconfig:${oneconfig_version}") { transitive = false }
-	runtimeOnly "maven.modrinth:compose-multiplatform:${compose_multiplatform_version}"
+	// Modrinth Maven exposes this project under its project ID; the JAR is named compose-bundle.
+	runtimeOnly "maven.modrinth:eHe8QhtD:${compose_multiplatform_version}"
 	runtimeOnly "net.fabricmc:fabric-language-kotlin:${fabric_language_kotlin_version}"
 }
 
