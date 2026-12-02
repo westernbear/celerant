@@ -319,7 +319,7 @@ final class VrmRig {
 			throw new AssertionError("bounded gaze self-check failed");
 		}
 		gazeRig.restore();
-		if (Math.abs(gazeRig.rotation("leftEye")[3]) != 1.0F || Math.abs(gazeRig.rotation("rightEye")[3]) != 1.0F) {
+		if (Math.abs(leftEye.getRotation()[3]) != 1.0F || Math.abs(rightEye.getRotation()[3]) != 1.0F) {
 			throw new AssertionError("gaze restore self-check failed");
 		}
 	}
@@ -439,7 +439,6 @@ final class VrmRig {
 			node.setTranslation(translation.clone());
 			node.setRotation(rotation.clone());
 			node.setScale(scale.clone());
-			lastRotation = rotation.clone();
 			normalizedRotation = new float[] {0.0F, 0.0F, 0.0F, 1.0F};
 		}
 
