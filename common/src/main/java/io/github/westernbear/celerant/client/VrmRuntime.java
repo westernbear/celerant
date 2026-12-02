@@ -438,6 +438,8 @@ public final class VrmRuntime {
 		head.put("neck", new float[] {
 			playerModel.head.xRot * 0.35F, playerModel.head.yRot * 0.35F, playerModel.head.zRot * 0.35F});
 		rig.applyLocoDeltas(head);
+		// Counter-offset optional VRM eye bones slightly to keep gaze stable during head motion.
+		rig.applyGaze(-playerModel.head.yRot, -playerModel.head.xRot, 0.25F);
 	}
 
 	private void finishLoad(long ticket, ParsedModel parsed, Throwable error, Vec3 fallbackPosition,

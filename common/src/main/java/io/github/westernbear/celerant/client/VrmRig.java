@@ -106,6 +106,24 @@ final class VrmRig {
 	}
 
 	/**
+	 * Applies bounded gaze tracking to VRM humanoid eye bones when they are present.
+	 * Models without separate eye bones retain the already-applied head pose.
+	 *
+	 * @param yawRadians additional eye yaw around +Y
+	 * @param pitchRadians additional eye pitch around +X
+	 * @param weight normalized blend amount, clamped to [0, 1]
+	 */
+	void applyGaze(float yawRadians, float pitchRadians, float weight) {
+		float amount = clamp01(weight);
+		if (amount == 0.0F) {
+			return;
+		}
+		Quaternionf gaze = new Quaternionf().rotationXYZ(pitchRadians * amount, yawRadians * amount, 0.0F);
+		rotateCurrent("leftEye", gaze);
+		rotateCurrent("rightEye", gaze);
+	}
+
+	/**
 	 * Applies L3 procedural locomotion Euler deltas (radians XYZ) on top of the current pose.
 	 */
 	void applyLocoDeltas(java.util.Map<String, float[]> eulerDeltas) {
@@ -290,6 +308,20 @@ final class VrmRig {
 			|| Math.abs(after[14] - before[14]) > 1.0E-5F) {
 			throw new AssertionError("normalized hips translation self-check failed");
 		}
+
+		DefaultNodeModel leftEye = new DefaultNodeModel();
+		DefaultNodeModel rightEye = new DefaultNodeModel();
+		VrmRig gazeRig = new VrmRig(
+			Map.of("leftEye", Bone.capture(leftEye), "rightEye", Bone.capture(rightEye)), null);
+		gazeRig.applyGaze(0.20F, 0.10F, 2.0F);
+		if (gazeRig.rotation("leftEye") == null || gazeRig.rotation("rightEye") == null
+			|| Math.abs(gazeRig.rotation("leftEye")[3]) >= 1.0F || Math.abs(gazeRig.rotation("rightEye")[3]) >= 1.0F) {
+			throw new AssertionError("bounded gaze self-check failed");
+		}
+		gazeRig.restore();
+		if (Math.abs(gazeRig.rotation("leftEye")[3]) != 1.0F || Math.abs(gazeRig.rotation("rightEye")[3]) != 1.0F) {
+			throw new AssertionError("gaze restore self-check failed");
+		}
 	}
 
 	private static float clamp01(float value) {
@@ -407,6 +439,7 @@ final class VrmRig {
 			node.setTranslation(translation.clone());
 			node.setRotation(rotation.clone());
 			node.setScale(scale.clone());
+			lastRotation = rotation.clone();
 			normalizedRotation = new float[] {0.0F, 0.0F, 0.0F, 1.0F};
 		}
 

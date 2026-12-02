@@ -6,6 +6,7 @@ public final class ToonShader {
 	private static final System.Logger LOGGER = System.getLogger(ToonShader.class.getName());
 	private static final AtomicBoolean WARNED = new AtomicBoolean();
 	private static volatile boolean enabled = true;
+	private static volatile ToonStyle style = ToonStyle.GENSHIN;
 
 	private ToonShader() {
 	}
@@ -16,6 +17,14 @@ public final class ToonShader {
 
 	public static void setEnabled(boolean enabled) {
 		ToonShader.enabled = enabled;
+	}
+
+	public static ToonStyle getStyle() {
+		return style;
+	}
+
+	public static void setStyle(ToonStyle style) {
+		ToonShader.style = style == null ? ToonStyle.GENSHIN : style;
 	}
 
 	public static void renderFinalPass() {
