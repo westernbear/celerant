@@ -320,8 +320,13 @@ public final class CelerantFabricClientGameTest implements FabricClientGameTest 
 		clickUiRowControl(context, "Unload VRM", "OnClick :");
 		waitForNotification(context, "No VRM is loaded", NotificationType.ERROR);
 
-		clickUiCategory(context, "Avatar");
 		clearNotifications(context);
+		// Start the missing-avatar scenario with a fresh Compose scene after the unload flow.
+		context.getInput().pressKey(GLFW.GLFW_KEY_ESCAPE);
+		context.waitFor(client -> client.gui.screen() == null, 400);
+		context.getInput().pressKey(CelerantFabricClient.uiKey());
+		waitForOneConfigScreen(context);
+		clickUiCategory(context, "Avatar");
 		clickUiRowControl(context, "Replace local player", "OnClick :");
 		context.waitFor(client -> Boolean.FALSE.equals(
 			CelerantConfig.INSTANCE.getTree().getProp("avatarEnabled").get()), 200);

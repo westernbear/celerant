@@ -14,7 +14,7 @@ The 2026-12-04 portrait shows VRoid Project **Sendagaya Shino** in Minecraft wit
 - Fabric API 0.156.0+26.2
 - [MCglTF 26.2-2.4.0 (Fabric)](https://github.com/westernbear/MCglTF/releases/tag/v26.2-2.4.0)
 - Iris 1.11.2+26.2-fabric and the Sodium 0.9.x build Iris requires
-- [OneConfig for Fabric 26.2](https://modrinth.com/mod/oneconfig/version/UCFu181L) plus [Compose Multiplatform 1.0.6](https://modrinth.com/mod/polycompose/version/2P056ND6) and Fabric Language Kotlin
+- [OneConfig for Fabric 26.2](https://modrinth.com/mod/oneconfig/version/UCFu181L) plus [Compose Multiplatform 1.0.2](https://modrinth.com/mod/polycompose/version/7dEwiSeB) and Fabric Language Kotlin
 
 ### NeoForge
 
