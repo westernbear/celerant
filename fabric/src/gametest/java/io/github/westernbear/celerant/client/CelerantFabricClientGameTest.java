@@ -30,6 +30,7 @@ import com.mojang.blaze3d.platform.InputConstants;
 import com.mojang.blaze3d.platform.NativeImage;
 
 import io.github.westernbear.celerant.client.toon.ToonShader;
+import io.github.westernbear.celerant.client.toon.ToonStyle;
 import net.fabricmc.fabric.api.client.gametest.v1.FabricClientGameTest;
 import net.fabricmc.fabric.api.client.gametest.v1.TestInput;
 import net.fabricmc.fabric.api.client.gametest.v1.context.ClientGameTestContext;
@@ -1174,10 +1175,16 @@ public final class CelerantFabricClientGameTest implements FabricClientGameTest 
 		} catch (IOException exception) {
 			throw new AssertionError("could not list CELERANT_SHADERPACK_DIR", exception);
 		}
+		require(sources.size() == 1, "each ShaderPack run must contain exactly one input ZIP");
 
 		boolean previousToonShader = context.computeOnClient(client -> ToonShader.isEnabled());
+		ToonStyle previousStyle = ToonShader.getStyle();
+		String configuredStyle = System.getenv("CELERANT_TOON_STYLE");
 		context.runOnClient(client -> {
 			ToonShader.setEnabled(true);
+			if (configuredStyle != null && !configuredStyle.isBlank()) {
+				ToonShader.setStyle(ToonStyle.fromSetting(configuredStyle));
+			}
 			if (!matrixFrameRecorderRegistered) {
 				LevelRenderEvents.END_MAIN.register(renderContext -> MATRIX_FRAME_TIMES.record(System.nanoTime()));
 				matrixFrameRecorderRegistered = true;
@@ -1233,6 +1240,12 @@ public final class CelerantFabricClientGameTest implements FabricClientGameTest 
 						sources.get(index), index + 1, workingCopies);
 					rows.add(row);
 					appendMatrixRow(report, row);
+					require(row.sourceHashIntact() && row.copyHashMatches() && row.dump().patched() == 0,
+						"ShaderPack or entity program was modified, see " + report);
+					require(row.on().packInUse() && row.off().packInUse() && row.restored().packInUse(),
+						"Iris must keep the selected pack active across all captures, see " + report);
+					require(row.error().isEmpty() && row.on().error().isEmpty() && row.off().error().isEmpty()
+						&& row.restored().error().isEmpty(), "ShaderPack capture failed, see " + report);
 				}
 			} finally {
 				System.clearProperty(DISABLE_TOON_SHADER_PROPERTY);
@@ -1250,6 +1263,7 @@ public final class CelerantFabricClientGameTest implements FabricClientGameTest 
 			}
 		} finally {
 			ToonShader.setEnabled(previousToonShader);
+			ToonShader.setStyle(previousStyle);
 		}
 
 		require(rows.size() == sources.size(),
@@ -1313,6 +1327,7 @@ public final class CelerantFabricClientGameTest implements FabricClientGameTest 
 		try {
 			writeRestoredToonEvidence(gameDirectory, index, restored.image());
 			captureDirectionalToon(context, world, connection, gameDirectory, index, prefix);
+			captureAvatarPoses(context, world, connection, prefix);
 		} catch (Exception | AssertionError exception) {
 			error = addProblem(error, "visual evidence captures", exception);
 		}
@@ -1363,6 +1378,41 @@ public final class CelerantFabricClientGameTest implements FabricClientGameTest 
 		}
 	}
 
+	private static void captureAvatarPoses(ClientGameTestContext context, TestSingleplayerContext world,
+		TestServerConnection connection, String prefix) {
+		double y = context.computeOnClient(client -> client.player.getY());
+		sendCommand(context, "celerant vrm avatar true", "VRM avatar enabled");
+		try {
+			setCamera(context, CameraType.THIRD_PERSON_FRONT);
+			context.runOnClient(client -> client.options.fov().set(50));
+			context.getInput().lookAt(180.0F, -4.0F);
+			context.getInput().holdKey(options -> options.keyUp);
+			try {
+				context.waitTicks(10);
+				context.takeScreenshot(prefix + "-avatar-walking");
+			} finally {
+				context.getInput().releaseKey(options -> options.keyUp);
+			}
+			context.waitTicks(8);
+			context.takeScreenshot(prefix + "-avatar-standing");
+
+			context.getInput().holdKey(options -> options.keyJump);
+			try {
+				context.waitFor(client -> client.player != null && !client.player.onGround()
+					&& client.player.getDeltaMovement().y > 0.20, 100);
+				context.takeScreenshot(prefix + "-avatar-jumping");
+			} finally {
+				context.getInput().releaseKey(options -> options.keyJump);
+			}
+		} finally {
+			sendCommand(context, "celerant vrm avatar false", "VRM avatar disabled");
+			teleport(context, world, connection, 0.0, y, 4.0);
+			setCamera(context, CameraType.FIRST_PERSON);
+			context.runOnClient(client -> client.options.fov().set(30));
+			context.getInput().lookAt(180.0F, 8.0F);
+		}
+	}
+
 	private static void writeRestoredToonEvidence(Path gameDirectory, int row, Path screenshot) throws IOException {
 		if (screenshot == null) {
 			throw new IOException("restored ToonShader screenshot is unavailable");
@@ -1374,6 +1424,7 @@ public final class CelerantFabricClientGameTest implements FabricClientGameTest 
 			writeToonCropPair(image, directory, "toon-on-restored-face", 560, 180, 160, 150);
 			writeToonCropPair(image, directory, "toon-on-restored-hair", 500, 140, 280, 250);
 			writeToonCropPair(image, directory, "toon-on-restored-white-cloth", 460, 270, 360, 260);
+			writeToonCropPair(image, directory, "toon-on-restored-skin", 575, 460, 130, 100);
 			writeToonCropPair(image, directory, "toon-on-restored-metal-earring", 620, 220, 120, 170);
 			writeToonCropPair(image, directory, "toon-on-restored-metal-boots", 555, 545, 170, 170);
 		}
@@ -1769,7 +1820,9 @@ public final class CelerantFabricClientGameTest implements FabricClientGameTest 
 			minY = Math.min(minY, y);
 			maxX = Math.max(maxX, x);
 			maxY = Math.max(maxY, y);
-			if (x >= width * 15 / 100 && x <= width * 85 / 100 && y >= height * 30 / 100) {
+			// The local visual test uses the same 15% top margin: a full-height
+			// avatar's hair reaches above the middle of the viewport.
+			if (x >= width * 15 / 100 && x <= width * 85 / 100 && y >= height * 15 / 100) {
 				centeredPixels++;
 			}
 			if (x > 0 && candidates[index - 1] != 0) {
@@ -2311,10 +2364,10 @@ public final class CelerantFabricClientGameTest implements FabricClientGameTest 
 			Files.copy(source, target, StandardCopyOption.REPLACE_EXISTING);
 			target.toFile().deleteOnExit();
 			Path sidecar = Path.of(source.toString() + ".toon.json");
+			Path targetSidecar = Path.of(target.toString() + ".toon.json");
+			targetSidecar.toFile().deleteOnExit();
 			if (Files.isRegularFile(sidecar)) {
-				Path targetSidecar = Path.of(target.toString() + ".toon.json");
 				Files.copy(sidecar, targetSidecar, StandardCopyOption.REPLACE_EXISTING);
-				targetSidecar.toFile().deleteOnExit();
 				try (var files = Files.list(source.getParent())) {
 					for (Path texture : files.filter(Files::isRegularFile)
 						.filter(path -> path.getFileName().toString().toLowerCase(Locale.ROOT).endsWith(".png"))
@@ -2324,6 +2377,8 @@ public final class CelerantFabricClientGameTest implements FabricClientGameTest 
 						targetTexture.toFile().deleteOnExit();
 					}
 				}
+			} else {
+				Files.deleteIfExists(targetSidecar);
 			}
 			return true;
 		} catch (IOException exception) {

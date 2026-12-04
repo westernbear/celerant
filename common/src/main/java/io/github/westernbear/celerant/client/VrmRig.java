@@ -25,14 +25,16 @@ final class VrmRig {
 		"leftUpperArm", "leftLowerArm", "leftHand",
 		"rightUpperArm", "rightLowerArm", "rightHand"
 	);
-	private static final float HALF_PI = (float) (Math.PI * 0.5D);
-
 	private final Map<String, Bone> bones;
 	private final String problem;
+	private final float leftArmDown;
+	private final float rightArmDown;
 
 	private VrmRig(Map<String, Bone> bones, String problem) {
 		this.bones = Map.copyOf(bones);
 		this.problem = problem;
+		leftArmDown = problem == null ? armDownRoll(bones.get("leftUpperArm"), bones.get("leftLowerArm")) : 0.0F;
+		rightArmDown = problem == null ? armDownRoll(bones.get("rightUpperArm"), bones.get("rightLowerArm")) : 0.0F;
 	}
 
 	static VrmRig create(GltfModel model, Map<String, Integer> mapping) {
@@ -86,8 +88,8 @@ final class VrmRig {
 
 		applyChain(source.body, "spine", "chest", "upperChest");
 		applyChain(source.head, "neck", "head");
-		applyArm("leftUpperArm", source.leftArm, HALF_PI);
-		applyArm("rightUpperArm", source.rightArm, -HALF_PI);
+		applyArm("leftUpperArm", source.leftArm, leftArmDown);
+		applyArm("rightUpperArm", source.rightArm, rightArmDown);
 		applyPart("leftUpperLeg", source.leftLeg, 1.0F);
 		applyPart("rightUpperLeg", source.rightLeg, 1.0F);
 		if (airborne) {
@@ -140,11 +142,13 @@ final class VrmRig {
 	}
 
 	/**
-	 * Restores rest pose then applies only L3 deltas (remote / loco-primary path).
+	 * Applies L3 body motion with the same arm-down basis as the vanilla retarget.
 	 */
 	void applyLocoOnly(java.util.Map<String, float[]> eulerDeltas, boolean crouching) {
 		restore();
 		applyLocoDeltas(eulerDeltas);
+		rotateCurrent("leftUpperArm", new Quaternionf().rotationZ(leftArmDown));
+		rotateCurrent("rightUpperArm", new Quaternionf().rotationZ(rightArmDown));
 		if (crouching) {
 			Bone hips = bones.get("hips");
 			if (hips != null) {
@@ -206,6 +210,17 @@ final class VrmRig {
 			.rotationXYZ(source.xRot, source.yRot, source.zRot)
 			.rotateZ(armDown);
 		applyRotation(name, delta);
+	}
+
+	private static float armDownRoll(Bone shoulder, Bone elbow) {
+		if (shoulder == null || elbow == null || !shoulder.valid() || !elbow.valid()) {
+			return 0.0F;
+		}
+		float[] shoulderTransform = shoulder.node().computeGlobalTransform(new float[16]);
+		float[] elbowTransform = elbow.node().computeGlobalTransform(new float[16]);
+		float x = elbowTransform[12] - shoulderTransform[12];
+		float y = elbowTransform[13] - shoulderTransform[13];
+		return Math.hypot(x, y) > 1.0E-6 ? (float) -Math.atan2(x, -y) : 0.0F;
 	}
 
 	private void applyRotation(String name, Quaternionf delta) {
@@ -321,6 +336,22 @@ final class VrmRig {
 		gazeRig.restore();
 		if (Math.abs(leftEye.getRotation()[3]) != 1.0F || Math.abs(rightEye.getRotation()[3]) != 1.0F) {
 			throw new AssertionError("gaze restore self-check failed");
+		}
+
+		DefaultNodeModel leftElbow = new DefaultNodeModel();
+		leftElbow.setTranslation(new float[] {1.0F, -1.0F, 0.0F});
+		DefaultNodeModel rightElbow = new DefaultNodeModel();
+		rightElbow.setTranslation(new float[] {-1.0F, -1.0F, 0.0F});
+		VrmRig arms = new VrmRig(Map.of(
+			"leftUpperArm", Bone.capture(new DefaultNodeModel()),
+			"rightUpperArm", Bone.capture(new DefaultNodeModel()),
+			"leftLowerArm", Bone.capture(leftElbow),
+			"rightLowerArm", Bone.capture(rightElbow)), null);
+		arms.applyLocoOnly(Map.of(), false);
+		float expectedRoll = (float) Math.sin(Math.PI / 8.0);
+		if (Math.abs(arms.rotation("leftUpperArm")[2] + expectedRoll) > 1.0E-5F
+			|| Math.abs(arms.rotation("rightUpperArm")[2] - expectedRoll) > 1.0E-5F) {
+			throw new AssertionError("L3 neutral pose did not lower the arms");
 		}
 	}
 

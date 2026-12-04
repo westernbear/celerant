@@ -595,13 +595,26 @@ def write_face_assets(document: dict, binary: bytes, material_index: int,
 	# front before this pixel turns dark. Derive that angle from the head's own
 	# azimuth instead of a screen-space gradient, which is what keeps the boundary
 	# sweeping around the cheek rather than cutting a Lambert wedge over the nose.
-	# The notional head sphere sits one radius behind the tip of the nose, which is
-	# the frontmost face sample along the forward axis.
-	radius = max(half_width, 1.0e-4)
-	depths = face_positions[:, 2] * forward_sign
-	center_depth = float(np.percentile(depths, 98.0)) - radius
-	ahead = positions[..., 2] * forward_sign - center_depth
-	sphere_sin = np.clip(rightward / np.maximum(np.hypot(rightward, ahead), 1.0e-6), -1.0, 1.0)
+	# One radius for the whole face still traces a straight terminator; a hand-authored
+	# Genshin map bows its isolines around the cheekbones and recedes at the chin, so
+	# the notional head narrows with height instead. Take the silhouette half-width of
+	# each horizontal slice, smooth it so texture seams cannot step the boundary, and
+	# use it as the local sphere radius.
+	height_bins = 64
+	width_profile = np.full(height_bins, np.nan, dtype=np.float32)
+	band = np.clip((y * height_bins).astype(np.int32), 0, height_bins - 1)
+	for height_bin in range(height_bins):
+		selected = face & (band == height_bin)
+		if selected.any():
+			width_profile[height_bin] = np.percentile(np.abs(rightward[selected]), 95.0)
+	known = np.nonzero(np.isfinite(width_profile))[0]
+	if known.size:
+		width_profile = np.interp(np.arange(height_bins), known, width_profile[known])
+		padded = np.pad(width_profile, 3, mode="edge")
+		width_profile = np.convolve(padded, np.ones(7) / 7.0, mode="valid")
+	local_half_width = np.maximum(width_profile[band], max(half_width * 0.20, 1.0e-4))
+	sphere_sin = np.clip(rightward / np.maximum(np.hypot(rightward, local_half_width), 1.0e-6),
+		-1.0, 1.0)
 	normal_horizontal = np.maximum(np.hypot(normals[..., 0], normals[..., 2]), 1.0e-6)
 	normal_sin = np.clip(normals[..., 0] * right_sign / normal_horizontal, -1.0, 1.0)
 	# A little of the true normal keeps brow and cheek structure; too much brings the
@@ -800,6 +813,9 @@ def generate(model: Path, root: Path, prefix: str, sidecar: Path) -> None:
 			entry["faceShadow"] = face_maps["faceShadow"]
 			entry["blushIntensity"] = 0.45
 			entry["faceShadowStrength"] = 1.0
+			# Keep the terminator on the outer cheek at side light instead of splitting
+			# the nose in half. The shader adds this offset to its SDF threshold.
+			entry["faceShadowOffset"] = -0.15
 		elif category == "hair":
 			entry["rimOffset"] = 5.0
 			entry["rimIntensity"] = 0.6

@@ -5,6 +5,7 @@ import java.io.Reader;
 import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.nio.file.Path;
+import java.util.List;
 import java.util.Locale;
 
 import com.google.gson.JsonArray;
@@ -17,16 +18,20 @@ import com.google.gson.JsonParser;
  *
  * <p>Only numeric values on fields already understood by MCglTF are changed. Albedo,
  * authored ramps/textures, material type, face SDF, outlines' colors, unknown fields,
- * and every non-profile file are preserved. {@link ToonStyle#GENSHIN} is a no-op.</p>
+ * and every non-profile file are preserved. {@link ToonStyle#GENSHIN} restores the recorded baseline.</p>
  */
 public final class ToonStyleProfile {
+	/** Numeric material fields a style may change; recorded before the first application. */
+	private static final List<String> MATERIAL_KEYS = List.of(
+		"shadowOffset", "shadowSmoothness", "rimOffset", "rimThreshold", "rimIntensity", "rimPower",
+		"outlineWidth", "blushIntensity", "faceShadowStrength", "faceShadowOffset", "nonMetalSpecular", "metalSpecular",
+		"specularShininess");
+
 	private ToonStyleProfile() {
 	}
 
 	public static void apply(Path profile, ToonStyle style) throws IOException {
-		if (style == null || style == ToonStyle.GENSHIN) {
-			return;
-		}
+		ToonStyle target = style == null ? ToonStyle.GENSHIN : style;
 
 		JsonObject root;
 		try (Reader reader = Files.newBufferedReader(profile, StandardCharsets.UTF_8)) {
@@ -37,8 +42,34 @@ public final class ToonStyleProfile {
 			root = parsed.getAsJsonObject();
 		}
 
-		applyRoot(root, style);
+		boolean hasBase = root.has("celerantStyleBase");
+		if (target == ToonStyle.GENSHIN && !hasBase) {
+			return;
+		}
+		// A profile styled by an earlier build has no baseline to restore, so
+		// re-applying the same style would compound its multipliers.
+		if (target != ToonStyle.GENSHIN && !hasBase && root.has("celerantStyle")
+			&& target.id().equals(root.get("celerantStyle").getAsString())) {
+			return;
+		}
 
+		restoreBase(root);
+		if (target == ToonStyle.GENSHIN) {
+			root.remove("celerantStyle");
+			root.remove("celerantStyleBase");
+		} else {
+			if (!hasBase) {
+				recordBase(root);
+			}
+			applyRoot(root, target);
+			applyMaterials(root, target);
+			root.addProperty("celerantStyle", target.id());
+		}
+
+		Files.writeString(profile, root.toString() + System.lineSeparator(), StandardCharsets.UTF_8);
+	}
+
+	private static void applyMaterials(JsonObject root, ToonStyle style) {
 		JsonElement materials = root.get("materials");
 		if (materials != null && materials.isJsonArray()) {
 			JsonArray array = materials.getAsJsonArray();
@@ -48,9 +79,67 @@ public final class ToonStyleProfile {
 				}
 			}
 		}
+	}
 
-		root.addProperty("celerantStyle", style.id());
-		Files.writeString(profile, root.toString() + System.lineSeparator(), StandardCharsets.UTF_8);
+	private static void recordBase(JsonObject root) {
+		JsonObject base = new JsonObject();
+		copyKey(root, base, "lightDirectionMultiplier");
+		JsonArray baseMaterials = new JsonArray();
+		JsonElement materials = root.get("materials");
+		if (materials != null && materials.isJsonArray()) {
+			for (JsonElement element : materials.getAsJsonArray()) {
+				JsonObject entry = new JsonObject();
+				if (element.isJsonObject()) {
+					JsonObject material = element.getAsJsonObject();
+					for (String key : MATERIAL_KEYS) {
+						copyKey(material, entry, key);
+					}
+				}
+				baseMaterials.add(entry);
+			}
+		}
+		base.add("materials", baseMaterials);
+		root.add("celerantStyleBase", base);
+	}
+
+	private static void restoreBase(JsonObject root) {
+		JsonElement element = root.get("celerantStyleBase");
+		if (element == null || !element.isJsonObject()) {
+			return;
+		}
+		JsonObject base = element.getAsJsonObject();
+		restoreKey(root, base, "lightDirectionMultiplier");
+		JsonElement materials = root.get("materials");
+		JsonElement baseMaterials = base.get("materials");
+		if (materials != null && materials.isJsonArray()
+			&& baseMaterials != null && baseMaterials.isJsonArray()) {
+			JsonArray array = materials.getAsJsonArray();
+			JsonArray recorded = baseMaterials.getAsJsonArray();
+			for (int index = 0; index < array.size() && index < recorded.size(); index++) {
+				if (!array.get(index).isJsonObject() || !recorded.get(index).isJsonObject()) {
+					continue;
+				}
+				JsonObject material = array.get(index).getAsJsonObject();
+				JsonObject baseMaterial = recorded.get(index).getAsJsonObject();
+				for (String key : MATERIAL_KEYS) {
+				restoreKey(material, baseMaterial, key);
+				}
+			}
+		}
+	}
+
+	private static void copyKey(JsonObject source, JsonObject target, String key) {
+		if (source.has(key)) {
+			target.add(key, source.get(key).deepCopy());
+		}
+	}
+
+	private static void restoreKey(JsonObject target, JsonObject base, String key) {
+		if (base.has(key)) {
+			target.add(key, base.get(key).deepCopy());
+		} else {
+			target.remove(key);
+		}
 	}
 
 	private static void applyRoot(JsonObject root, ToonStyle style) {
@@ -99,7 +188,10 @@ public final class ToonStyleProfile {
 				setNumber(material, "outlineWidth", number(material, "outlineWidth", 0.90) * 0.82);
 				if (face) {
 					setNumber(material, "blushIntensity", number(material, "blushIntensity", 0.45) * 0.60);
-					setNumber(material, "faceShadowStrength", number(material, "faceShadowStrength", 1.0) * 0.90);
+					setNumber(material, "faceShadowStrength", number(material, "faceShadowStrength", 1.0) * 0.68);
+					if (!hasNumber(material, "faceShadowOffset")) {
+						material.addProperty("faceShadowOffset", -0.14);
+					}
 				}
 				if (hair) {
 					setNumber(material, "rimIntensity", number(material, "rimIntensity", 0.60) * 1.15);

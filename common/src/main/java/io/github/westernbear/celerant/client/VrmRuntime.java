@@ -34,6 +34,7 @@ import com.google.gson.JsonParser;
 import com.modularmods.mcgltf.Constants;
 import com.modularmods.mcgltf.RenderedGltfModel;
 import com.modularmods.mcgltf.RenderedGltfScene;
+import com.modularmods.mcgltf.ToonAssetGenerator;
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.math.Axis;
 
@@ -46,6 +47,7 @@ import de.javagl.jgltf.model.io.GltfModelReader;
 import io.github.westernbear.celerant.Celerant;
 import io.github.westernbear.celerant.client.net.CelerantNetworking;
 import io.github.westernbear.celerant.client.toon.ToonShader;
+import io.github.westernbear.celerant.client.toon.ToonStyleProfile;
 import io.github.westernbear.celerant.platform.LevelRenderBridge;
 import io.github.westernbear.celerant.platform.Services;
 import net.minecraft.client.Minecraft;
@@ -392,6 +394,7 @@ public final class VrmRuntime {
 			rig.apply(playerModel, state, verticalSpeed, airborne);
 			rig.applyLocoDeltas(locoDeltas);
 		}
+		rig.applyGaze(-playerModel.head.yRot, -playerModel.head.xRot, 0.25F);
 		io.github.westernbear.celerant.client.net.CelerantNetworking.broadcastLoco(locoParams);
 		float dt = Minecraft.getInstance().getDeltaTracker().getGameTimeDeltaTicks() / 20.0F;
 		// Skip head-attached spring chains in first person (joints already culled from submit).
@@ -438,8 +441,6 @@ public final class VrmRuntime {
 		head.put("neck", new float[] {
 			playerModel.head.xRot * 0.35F, playerModel.head.yRot * 0.35F, playerModel.head.zRot * 0.35F});
 		rig.applyLocoDeltas(head);
-		// Counter-offset optional VRM eye bones slightly to keep gaze stable during head motion.
-		rig.applyGaze(-playerModel.head.yRot, -playerModel.head.xRot, 0.25F);
 	}
 
 	private void finishLoad(long ticket, ParsedModel parsed, Throwable error, Vec3 fallbackPosition,
@@ -545,6 +546,28 @@ public final class VrmRuntime {
 		}
 	}
 
+	/**
+	 * Derives the sidecar the first time a model is loaded. Derivation only reads
+	 * the model and writes new files, so a failure leaves a model without generated
+	 * toon data (the neutral fallback) rather than blocking the load.
+	 */
+	private static void ensureToonProfile(Path path) {
+		Path profile = path.resolveSibling(path.getFileName() + ".toon.json");
+		try {
+			if (!Files.isRegularFile(profile)) {
+				String name = path.getFileName().toString();
+				String stem = name.substring(0, name.length() - ".vrm".length()).toLowerCase(Locale.ROOT);
+				Celerant.LOGGER.info("Deriving Toon assets for {} automatically", name);
+				ToonAssetGenerator.generate(path, path.getParent(), stem + "-toon", profile);
+			}
+			// Applies the configured style, or migrates a profile generated before
+			// styles were recorded.
+			ToonStyleProfile.apply(profile, ToonShader.getStyle());
+		} catch (IOException | RuntimeException exception) {
+			Celerant.LOGGER.warn("Could not prepare Toon assets for {}", path.getFileName(), exception);
+		}
+	}
+
 	private static ParsedModel readResolvedModel(Path path) throws IOException {
 		byte[] data = readBounded(path);
 		JsonObject json = readGlbJson(data);
@@ -569,6 +592,7 @@ public final class VrmRuntime {
 		RenderViews renderViews = resolveRenderViews(gltfModel, humanoid, rawFirstPerson);
 		io.github.westernbear.celerant.client.physics.BoneClothSimulator springBones =
 			io.github.westernbear.celerant.client.physics.VrmSpringBoneParser.parse(json, gltfModel, humanoid);
+		ensureToonProfile(path);
 		return new ParsedModel(path, data.length, gltfModel, expressions, humanoid, renderViews, sceneIndex,
 			rawExpressions.version(), "0.x".equals(rawExpressions.version()), springBones);
 	}

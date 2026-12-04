@@ -70,8 +70,40 @@ class ToonStyleProfileTest {
 		assertTrue(material.get("rimIntensity").getAsDouble() > 0.45);
 		assertTrue(material.get("rimPower").getAsDouble() < 5.0);
 		assertTrue(material.get("outlineWidth").getAsDouble() < 0.90);
+		assertEquals(0.68, material.get("faceShadowStrength").getAsDouble());
+		assertEquals(-0.14, material.get("faceShadowOffset").getAsDouble());
 		assertEquals(1.0, material.get("baseColorFactor").getAsJsonArray().get(0).getAsDouble());
 		assertFalse(root.has("baseColorScale") && root.get("baseColorScale").getAsDouble() != 1.0);
+	}
+
+	@Test
+	void switchingStylesRestoresTheRecordedBaseline() throws IOException {
+		Path profile = profile();
+
+		ToonStyleProfile.apply(profile, ToonStyle.ENDFIELD);
+		ToonStyleProfile.apply(profile, ToonStyle.ZENLESS_ZONE_ZERO);
+		JsonObject root = read(profile);
+		JsonObject material = root.getAsJsonArray("materials").get(0).getAsJsonObject();
+
+		assertEquals("zenless-zone-zero", root.get("celerantStyle").getAsString());
+		assertEquals(0.70, root.getAsJsonArray("lightDirectionMultiplier").get(1).getAsDouble());
+		assertEquals(0.02, material.get("shadowOffset").getAsDouble());
+		assertEquals(0.255, material.get("shadowSmoothness").getAsDouble());
+		assertEquals(4.25, material.get("rimPower").getAsDouble());
+		assertTrue(root.has("celerantStyleBase"));
+
+		ToonStyleProfile.apply(profile, ToonStyle.GENSHIN);
+		root = read(profile);
+		material = root.getAsJsonArray("materials").get(0).getAsJsonObject();
+
+		assertFalse(root.has("celerantStyle"));
+		assertFalse(root.has("celerantStyleBase"));
+		assertEquals(0.55, root.getAsJsonArray("lightDirectionMultiplier").get(1).getAsDouble());
+		assertEquals(0.0, material.get("shadowOffset").getAsDouble());
+		assertEquals(0.30, material.get("shadowSmoothness").getAsDouble());
+		assertEquals(5.0, material.get("rimPower").getAsDouble());
+		assertFalse(material.has("faceShadowOffset"));
+		assertEquals("authored-ramp.png", material.get("rampTexture").getAsString());
 	}
 
 	@Test
@@ -81,7 +113,7 @@ class ToonStyleProfileTest {
 		assertEquals(ToonStyle.GENSHIN, ToonStyle.fromSetting("not-a-style"));
 		assertEquals(ToonStyle.ZENLESS_ZONE_ZERO, ToonStyle.fromSetting("zenless-zone-zero"));
 		assertEquals(ToonStyle.ZENLESS_ZONE_ZERO, ToonStyle.fromSetting("ZZZ"));
-		assertEquals(ToonStyle.ZENLESS_ZONE_ZERO, ToonStyle.fromSetting("명조"));
+		assertEquals(ToonStyle.GENSHIN, ToonStyle.fromSetting("명조"));
 		assertEquals(ToonStyle.ENDFIELD, ToonStyle.fromSetting("endfield"));
 		assertEquals(ToonStyle.ENDFIELD, ToonStyle.fromSetting("Arknights Endfield"));
 		assertEquals(ToonStyle.ENDFIELD, ToonStyle.fromSetting("엔드필드"));

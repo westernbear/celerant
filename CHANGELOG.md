@@ -2,6 +2,12 @@
 
 ## Unreleased
 
+- Loading a valid VRM derives its Toon sidecar and textures automatically when they are missing. Existing profiles retain their textures and receive numeric style settings on load.
+- Endfield uses a lower face shadow strength and a lit-side bias for SDF profiles without an authored offset.
+- Local avatar locomotion lowers the arms from each VRM's rest pose and applies eye counter-rotation with either locomotion path.
+- Toon styles (`genshin`, `zenless-zone-zero`, `endfield`) now record the numeric baseline in the profile and restore it before re-applying, so switching a style no longer compounds multipliers on an already-styled profile.
+- Fix the `명조` alias, which incorrectly selected the Zenless Zone Zero style while Wuthering Waves has no style mapping.
+- Show the CC0 Sendagaya Shino model standing, walking, and jumping with the Endfield style and Complementary Unbound r5.10.1 active.
 - Migrate to Fabric + NeoForge multiloader layout (`api`, `common`, `fabric`, `neoforge`) aligned with MCglTF 26.2-2.4.0.
 - Add public `celerant-api` module (`CelerantApi`, `VrmAvatarHandle`, lifecycle listeners, `LocoParams`).
 - Introduce `ICelerantPlatformHelper` / `ServiceLoader` platform bridge for rendering, networking, config, and Iris probes.

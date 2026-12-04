@@ -67,10 +67,11 @@ reported as skipped.
 
 ```bash
 export CELERANT_VISUAL_VRM=$PWD/Sendagaya_Shino.vrm
-./scripts/toon-run-pack.sh 02-complementary-unbound
+export CELERANT_TOON_STYLE=endfield
+./scripts/toon-run-pack.sh /path/to/ShaderPack.zip
 ```
 
-Use a Toon ON frame with the ShaderPack active as
-`docs/images/example-sendagaya-shino.png`. Only CC0 models belong in committed
+The README example combines the standing, walking, and jumping frames from
+the GameTest with Toon ON and the ShaderPack active. Only CC0 models belong in committed
 README images; compare against `kaze-mio/UnityGenshinToonShader` `Images/image_0.png`
 for soft cheek shadow, warm lit albedo, thin outlines, and bounded rim.

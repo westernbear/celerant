@@ -39,7 +39,7 @@ public enum ToonStyle {
 		}
 		String normalized = value.trim().toLowerCase(Locale.ROOT).replace('_', '-').replace(' ', '-');
 		return switch (normalized) {
-			case "zenless-zone-zero", "zzz", "zenless", "명조" -> ZENLESS_ZONE_ZERO;
+			case "zenless-zone-zero", "zzz", "zenless" -> ZENLESS_ZONE_ZERO;
 			case "endfield", "arknights-endfield", "엔드필드" -> ENDFIELD;
 			default -> GENSHIN;
 		};

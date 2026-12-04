@@ -2,9 +2,9 @@
 
 Load local VRM 0.x/1.0 models in Minecraft 26.2 on **Fabric** and **NeoForge** with MCglTF, and optionally composite VRM `ToonShader` materials on top of the final Iris ShaderPack scene.
 
-![Celerant ToonShader example with Sendagaya Shino](docs/images/example-sendagaya-shino.png)
+![Sendagaya Shino standing, walking, and jumping in Minecraft with ToonShader enabled](docs/images/example-sendagaya-shino.png)
 
-The example model is VRoid Project **Sendagaya Shino** ([CC0 1.0](https://creativecommons.org/publicdomain/zero/1.0/), [terms of use](https://vroid.pixiv.help/hc/en-us/articles/4402614652569-Do-VRoid-Studio-s-sample-models-come-with-conditions-of-use) / [OpenGameArt mirror](https://opengameart.org/content/vroid-studio-cc0-models)). The still above was captured 2026-08-25 with Celerant + MCglTF ToonShader 2.3.2.8 under an active Complementary Unbound Iris ShaderPack, using the generated LightMap / face-SDF / ramp sidecar in [`docs/examples/sendagaya-shino/`](docs/examples/sendagaya-shino/). Only CC0 models appear in committed README images; the `.vrm` itself is not vendored. Regenerate maps with `generate_toon_assets.py` after download, which is a thin wrapper over [`scripts/vrm_toon_assets.py`](scripts/vrm_toon_assets.py) and derives the same data for any VRM. Visual target: official [`UnityGenshinToonShader`](https://github.com/kaze-mio/UnityGenshinToonShader) `Images/image_0.png` (soft cheek SDF, warm lit albedo, thin outlines, bounded rim).
+The 2026-12-04 captures show VRoid Project **Sendagaya Shino** standing, walking, and jumping with Complementary Unbound r5.10.1 active in Iris. Celerant loaded the VRM, generated the LightMaps, face SDF, and ramps, and applied the `endfield` style. The [sample model and capture details](docs/images/README.md) include the CC0 license and the visual reference.
 
 ## Required mods
 
@@ -70,7 +70,7 @@ Celerant does not modify, store, or redistribute ShaderPack ZIPs, original GLSL,
 
 Ordinary MCglTF users keep the standard glTF/MToon path. Only models Celerant explicitly requests with `RenderedGltfModel.MTOON_OVERLAY_REQUEST` enter the ToonShader queue, so MCglTF as a whole is not turned into a toon-only renderer. When ShaderPacks are off, MCglTF’s existing managed MToon pass is used.
 
-If a `model.vrm.toon.json` v2 sidecar is present, you can author per-material or per-mesh-primitive LightMap/ramp data, separate face LightMap and shadow SDF with head forward/right, authored or explicitly generated smooth normals, normal-map tangents, metal/non-metal specular and matcap, emission, blush, depth rim, outline width texture/vertex alpha/distance scale/per-material color, and base/outline screen offsets. Standard MToon materials without a sidecar still run with a neutral fallback, but data outside the VRM standard (LightMap, face SDF, and similar) is never inferred from other textures. See the **Optional ToonShader sidecar** section in the MCglTF README for the schema.
+If a `model.vrm.toon.json` v2 sidecar is present, you can author per-material or per-mesh-primitive LightMap/ramp data, separate face LightMap and shadow SDF with head forward/right, authored or explicitly generated smooth normals, normal-map tangents, metal/non-metal specular and matcap, emission, blush, depth rim, outline width texture/vertex alpha/distance scale/per-material color, and base/outline screen offsets. Celerant attempts derivation when loading a model without a sidecar. If derivation fails, standard MToon materials use the neutral fallback. See the **Optional ToonShader sidecar** section in the MCglTF README for the schema.
 
 ## Deriving sidecar data for any VRM
 
@@ -84,9 +84,9 @@ python3 -m venv .venv && .venv/bin/pip install pillow numpy
 .venv/bin/python scripts/check_vrm_corpus.py /path/to/vrms --build /tmp/out
 ```
 
-The same derivation is available in game. **Generate Toon assets** under **Rendering** writes the profile and its sheets beside the selected `.vrm`, so a model can be profiled without a Python toolchain. It only runs when you press it, never overwrites anything already there, and runs off the render thread because it reads and resamples every texture in the model. When no face material can be identified it says so and leaves facial shadow shaping unconfigured, exactly as the script does.
+When a validated VRM has no sidecar, MCglTF derives the profile and its textures off the render thread and writes them beside the `.vrm`. If a profile already exists, Celerant reuses its textures and applies the configured **Toon style** on load. Styles tune numeric shader fields from the baseline recorded in the profile. The options are `genshin` (default), `zenless-zone-zero` / `zzz`, and `endfield`. **Generate Toon assets** under **Rendering** can retry derivation and reports when no face material was identified.
 
-Both paths share the same algorithms, down to the arithmetic precision, the order values accumulate in, and the eight-bit resampling pipeline. MCglTF's `ToonAssetParityTest` derives the example model both ways and requires every sheet to agree; most come out byte-identical and none may differ by more than one level on more than a handful of channels. Without that gate the two would drift and a model profiled in game would shade differently from the same model profiled on the command line.
+The offline script estimates the face shape from horizontal slices of the mesh. Automatic generation uses the face SDF algorithm in the installed MCglTF version. Both generators produce v2 profiles.
 
 Users must verify the licenses and terms of their VRM models and installed ShaderPacks themselves.
 
@@ -121,12 +121,12 @@ Comparison images land in `build/run/clientGameTest/screenshots/`; the model is 
 
 ### ShaderPack matrix
 
-The command below copies each ZIP to a temp location (preserving the source SHA-256), records ToonShader ON/OFF/restored captures, Iris active state, unchanged entity-program counts, and 12-frame median/p95/p99 times into `celerant-shaderpack-matrix.tsv`. Judge performance numbers on a real GPU.
+Run each ShaderPack in a fresh, memory-capped Minecraft process. The runner records the source and copy hashes, Iris state, entity program count, and 12-frame median/p95/p99 times. It archives the TSV, screenshots, and log under `build/toon-evidence/` before the next pack runs.
 
 ```bash
-CELERANT_SHADERPACK_DIR=/absolute/path/to/shaderpack-zips \
 CELERANT_VISUAL_VRM=/absolute/path/model.vrm \
-xvfb-run -a -s "-screen 0 1280x720x24" ./gradlew runClientGameTest --offline
+CELERANT_TOON_STYLE=endfield \
+./scripts/toon-run-pack.sh /absolute/path/ShaderPack.zip
 ```
 
 As of 2026-08-25 on Iris 1.11.2 / MCglTF 2.3.2.8, the current Modrinth 26.2-compatible BSL R10.1.3, Complementary Reimagined r5.8.1, and Complementary Unbound r5.8.1 packs were inspected directly with a local validation VRM and each pack active. Height-matched comparisons against the official `UnityGenshinToonShader` images, ON/OFF/restored frames, opposed face lighting, and native plus 4× nearest-neighbour crops all passed the face SDF, material ramp, smooth normal, outline, rim/specular, and compositing gates after the Unity-aligned outline path and geometry-based blush/eye placement landed. All three packs kept source SHA-256 intact, `patched_entity_programs=0/9`, and restored pixel stability `1.000`. llvmpipe 1280×720 ON/OFF median frame times were BSL 753/785 ms, Reimagined 624/580 ms, and Unbound 716/630 ms. Those are software-renderer numbers, not real-GPU performance. Shipped README and example images use only the CC0 Sendagaya Shino sample under [`docs/examples/sendagaya-shino/`](docs/examples/sendagaya-shino/); copyrighted models stay in local-only validation runs.

@@ -218,7 +218,7 @@ public final class CelerantConfig extends Config {
 	}
 
 	@Button(title = "Generate Toon assets", category = "Rendering", text = "Generate",
-		description = "Derive a Toon profile from the selected VRM: LightMaps, shadow ramps, the facial shadow SDF, a metal matcap, and outline colours, then apply the selected toon style. Reading the model takes a while and nothing already there is overwritten.")
+		description = "Manual fallback used when a model's Toon profile could not be derived during load. Loading a VRM derives and applies this automatically; nothing already there is overwritten.")
 	private void generateToonDraft() {
 		if (modelPath == null || modelPath.isBlank()) {
 			Notifications.error("Celerant Toon setup", "Choose a .vrm file first.");
