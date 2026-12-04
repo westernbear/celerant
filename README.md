@@ -1,10 +1,24 @@
-# Celerant VRM
+# Celerant VRM for Minecraft
 
-Load local VRM 0.x/1.0 models in Minecraft 26.2 on **Fabric** and **NeoForge** with MCglTF, and optionally composite VRM `ToonShader` materials on top of the final Iris ShaderPack scene.
+Play as your own VRM avatar in Minecraft Java. Celerant imports self-contained `.vrm` models from VRoid Studio or other VRM tools and uses them as your local player model in **Minecraft 26.2** on **Fabric** and **NeoForge**.
+
+[Download the latest release](https://github.com/westernbear/celerant/releases/latest) · [Installation](#installation) · [More screenshots](docs/images/README.md)
 
 ![Sendagaya Shino facing the camera with relaxed, open arms in Minecraft](docs/images/example-sendagaya-shino-portrait.png)
 
-The 2026-12-04 portrait shows VRoid Project **Sendagaya Shino** in Minecraft with BSL 10.1.8 active in Iris. Celerant loaded the VRM, generated the LightMaps, face SDF, and ramps, and applied the `endfield` style. The [sample model and capture details](docs/images/README.md) include the CC0 license, the visual reference, and the standing, walking, and jumping captures.
+Sendagaya Shino shown in Minecraft with BSL 10.1.8 and Celerant's Endfield toon style. [Model and capture details](docs/images/README.md)
+
+## What you can do
+
+- Use a VRM 0.x or 1.0 model as your avatar in first or third person, with walking, jumping, and spring bone motion.
+- Place a VRM in the world to preview its scale, expressions, and materials.
+- Apply toon shading to your avatar with an active Iris ShaderPack, using an authored or automatically generated material profile.
+
+## Installation
+
+1. Set up a Minecraft Java 26.2 instance with Java 25 and either Fabric or NeoForge.
+2. Download the matching `Celerant-Fabric-*.jar` or `Celerant-NeoForge-*.jar` from [GitHub Releases](https://github.com/westernbear/celerant/releases/latest) and put it in your instance's `mods` folder with the [required mods](#required-mods).
+3. Launch Minecraft, enter a world, and [load your avatar](#usage).
 
 ## Required mods
 
@@ -20,39 +34,32 @@ The 2026-12-04 portrait shows VRoid Project **Sendagaya Shino** in Minecraft wit
 
 - NeoForge 26.2.0.1-beta+
 - [MCglTF 26.2-2.4.0 (NeoForge)](https://github.com/westernbear/MCglTF/releases/tag/v26.2-2.4.0)
-- Iris 1.11.2+26.2-neoforge and Sodium for NeoForge (Embeddium stack)
-- OneConfig (Fabric API artifacts are used at compile time on NeoForge today)
-
-External mods are not bundled in the Celerant JARs. Local builds use MCglTF multiloader JARs:
-
-```bash
-./gradlew buildAll \
-  -PlocalMcgltfApi=/path/mcgltf-api-26.2-26.2-2.4.0.jar \
-  -PlocalMcgltfCommon=/path/mcgltf-common-26.2-26.2-2.4.0.jar \
-  -PlocalMcgltfFabric=/path/MCglTF-Fabric-26.2-2.4.0.jar \
-  -PlocalMcgltfNeoForge=/path/MCglTF-NeoForge-26.2-2.4.0.jar
-```
-
-CI downloads the same artifacts from the MCglTF GitHub Release (or builds `mcgltf-common` when the release omits it).
-
-## Public API
-
-Other mods can compile against [`celerant-api`](api/README.md) and depend on the loader JAR at runtime:
-
-```java
-CelerantApi.get().localAvatar().ifPresent(handle -> { /* ... */ });
-```
-
-See [`api/README.md`](api/README.md) for Gradle coordinates and surface types.
+- For Iris toon shading, use Iris 1.11.4+26.2-neoforge and Sodium 0.9.2 for NeoForge.
 
 ## Usage
 
-1. In-world, press `V` to open the OneConfig **Celerant VRM** control center. Rebind the key in Minecraft Controls or OneConfig’s global Keybinds screen.
-2. Under **VRM model**, pick a self-contained GLB `.vrm` and press **Load**.
-3. On the same screen, adjust placement, scale, expressions and weights, local-player replacement, and Iris toon shading. Results and errors show as OneConfig notifications.
-4. Use **Runtime status** for the current model, rig, expression, and ShaderPack state, and **Unload** to restore the vanilla player.
+### Fabric
 
-The legacy `/celerant vrm ...` commands remain for automation and debugging. Command-based loads only accept relative paths under `.minecraft/celerant/models/`, while the OneConfig file picker safely validates an absolute `.vrm` path the user explicitly selected.
+1. Press `V` in-world to open the OneConfig **Celerant VRM** control center.
+2. Choose a self-contained `.vrm` under **VRM model** and select **Load selected VRM**.
+3. Enable **Replace local player** under **Avatar**. Use **Unload VRM** under **Model** to restore the vanilla player.
+
+The control center also has placement, scale, expression, and Iris toon options. Use **Runtime status** to check the current model and ShaderPack. The `V` binding can be changed in Minecraft Controls or OneConfig's Keybinds screen.
+
+### NeoForge
+
+NeoForge uses client commands. Put a model named `avatar.vrm` in `celerant/models/` under your Minecraft instance directory, then run these commands in-world.
+
+```text
+/celerant vrm load avatar.vrm
+/celerant vrm avatar true
+```
+
+Use `/celerant vrm here` to place the model at your position or `/celerant vrm unload` to unload it.
+
+### Model compatibility
+
+The `/celerant vrm` commands also work on Fabric. Commands load relative paths under `celerant/models/`. The Fabric file picker supports an explicitly selected `.vrm` anywhere on disk.
 
 The loader rejects directory escapes, symlink escapes, files larger than 256 MiB, and glTF assets that need external references. Humanoid-node glTF matrices are supported when they decompose losslessly to TRS; shear or singular transforms that cannot be animated safely are rejected.
 
@@ -91,6 +98,30 @@ The offline script estimates the face shape from horizontal slices of the mesh. 
 Users must verify the licenses and terms of their VRM models and installed ShaderPacks themselves.
 
 Celerant is distributed under AGPL-3.0-only per the repository `LICENSE`.
+
+## Building from source
+
+Local builds use MCglTF multiloader JARs.
+
+```bash
+./gradlew buildAll \
+  -PlocalMcgltfApi=/path/mcgltf-api-26.2-26.2-2.4.0.jar \
+  -PlocalMcgltfCommon=/path/mcgltf-common-26.2-2.4.0.jar \
+  -PlocalMcgltfFabric=/path/MCglTF-Fabric-26.2-2.4.0.jar \
+  -PlocalMcgltfNeoForge=/path/MCglTF-NeoForge-26.2-2.4.0.jar
+```
+
+CI downloads the same artifacts from the MCglTF GitHub Release or builds `mcgltf-common` if the artifact is unavailable.
+
+## Public API
+
+Other mods can compile against [`celerant-api`](api/README.md) and depend on the loader JAR at runtime.
+
+```java
+CelerantApi.get().localAvatar().ifPresent(handle -> { /* ... */ });
+```
+
+See [the API documentation](api/README.md) for Gradle coordinates and public types.
 
 ## Testing
 
