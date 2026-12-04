@@ -2,9 +2,9 @@
 
 Load local VRM 0.x/1.0 models in Minecraft 26.2 on **Fabric** and **NeoForge** with MCglTF, and optionally composite VRM `ToonShader` materials on top of the final Iris ShaderPack scene.
 
-![Sendagaya Shino standing, walking, and jumping in Minecraft with ToonShader enabled](docs/images/example-sendagaya-shino-poses.png)
+![Sendagaya Shino facing the camera with relaxed, open arms in Minecraft](docs/images/example-sendagaya-shino-portrait.png)
 
-The 2026-12-04 captures show VRoid Project **Sendagaya Shino** standing, walking, and jumping with Complementary Unbound r5.10.1 active in Iris. Celerant loaded the VRM, generated the LightMaps, face SDF, and ramps, and applied the `endfield` style. The [sample model and capture details](docs/images/README.md) include the CC0 license and the visual reference.
+The 2026-12-04 portrait shows VRoid Project **Sendagaya Shino** in Minecraft with BSL 10.1.8 active in Iris. Celerant loaded the VRM, generated the LightMaps, face SDF, and ramps, and applied the `endfield` style. The [sample model and capture details](docs/images/README.md) include the CC0 license, the visual reference, and the standing, walking, and jumping captures.
 
 ## Required mods
 
@@ -14,7 +14,7 @@ The 2026-12-04 captures show VRoid Project **Sendagaya Shino** standing, walking
 - Fabric API 0.156.0+26.2
 - [MCglTF 26.2-2.4.0 (Fabric)](https://github.com/westernbear/MCglTF/releases/tag/v26.2-2.4.0)
 - Iris 1.11.2+26.2-fabric and the Sodium 0.9.x build Iris requires
-- [OneConfig for Fabric 26.2](https://modrinth.com/mod/oneconfig/version/UCFu181L) plus Compose Multiplatform and Fabric Language Kotlin
+- [OneConfig for Fabric 26.2](https://modrinth.com/mod/oneconfig/version/UCFu181L) plus [Compose Multiplatform 1.0.6](https://modrinth.com/mod/polycompose/version/2P056ND6) and Fabric Language Kotlin
 
 ### NeoForge
 
