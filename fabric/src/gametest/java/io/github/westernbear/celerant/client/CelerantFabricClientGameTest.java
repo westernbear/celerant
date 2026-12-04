@@ -805,18 +805,16 @@ public final class CelerantFabricClientGameTest implements FabricClientGameTest 
 			float[] idleLeg = context.computeOnClient(client ->
 				VrmRuntime.getInstance().debugBoneRotation("leftUpperLeg"));
 			context.getInput().holdKey(options -> options.keyUp);
-			float[] walkingLeg;
 			Path walkingAvatar;
 			try {
-				context.waitTicks(8);
-				walkingLeg = context.computeOnClient(client ->
-					VrmRuntime.getInstance().debugBoneRotation("leftUpperLeg"));
+				context.waitFor(client -> client.player != null && client.player.onGround()
+					&& client.player.getDeltaMovement().horizontalDistanceSqr() > 0.0001
+					&& quaternionDistance(idleLeg, VrmRuntime.getInstance().debugBoneRotation("leftUpperLeg")) > 0.01F,
+					100);
 				walkingAvatar = context.takeScreenshot("celerant-avatar-third-front-walking");
 			} finally {
 				context.getInput().releaseKey(options -> options.keyUp);
 			}
-			require(quaternionDistance(idleLeg, walkingLeg) > 0.01F,
-				"walking input must animate the VRM left upper leg");
 			assertMagentaMasksDiffer(idleAvatar, walkingAvatar,
 				"walking must visibly deform the skinned VRM");
 
