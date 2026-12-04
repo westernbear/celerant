@@ -3,7 +3,7 @@
 Committed README images use only **CC0** VRM models. The repository does not
 ship copyrighted character assets in `docs/images/`.
 
-`example-sendagaya-shino.png` shows the VRoid Project **Sendagaya Shino** sample
+`example-sendagaya-shino-poses.png` shows the VRoid Project **Sendagaya Shino** sample
 VRM standing, walking, and jumping in Minecraft. Celerant generated the sidecar
 on first load and applied the `endfield` style. Complementary Unbound was active
 in Iris for all three captures.

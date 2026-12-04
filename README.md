@@ -2,7 +2,7 @@
 
 Load local VRM 0.x/1.0 models in Minecraft 26.2 on **Fabric** and **NeoForge** with MCglTF, and optionally composite VRM `ToonShader` materials on top of the final Iris ShaderPack scene.
 
-![Sendagaya Shino standing, walking, and jumping in Minecraft with ToonShader enabled](docs/images/example-sendagaya-shino.png)
+![Sendagaya Shino standing, walking, and jumping in Minecraft with ToonShader enabled](docs/images/example-sendagaya-shino-poses.png)
 
 The 2026-12-04 captures show VRoid Project **Sendagaya Shino** standing, walking, and jumping with Complementary Unbound r5.10.1 active in Iris. Celerant loaded the VRM, generated the LightMaps, face SDF, and ramps, and applied the `endfield` style. The [sample model and capture details](docs/images/README.md) include the CC0 license and the visual reference.
 
