@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- Release tags upload the Fabric and NeoForge JARs to Modrinth automatically when `MODRINTH_ACCESS_TOKEN` is configured.
+- The Paper relay targets Paper 26.2 and Java 25, and is published alongside the Fabric and NeoForge releases.
 - Loading a valid VRM derives its Toon sidecar and textures automatically when they are missing. Existing profiles retain their textures and receive numeric style settings on load.
 - Endfield uses a lower face shadow strength and a lit-side bias for SDF profiles without an authored offset.
 - Local avatar locomotion lowers the arms from each VRM's rest pose and applies eye counter-rotation with either locomotion path.

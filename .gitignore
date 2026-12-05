@@ -15,5 +15,6 @@ graphify-out/[0-9][0-9][0-9][0-9]-[0-9][0-9]-[0-9][0-9]/
 __pycache__/
 local.properties
 *.local.gradle
+.env
 .celerant/
 libs/local/

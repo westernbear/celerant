@@ -37,7 +37,7 @@ For optional Iris toon shading, add [Iris 1.11.4 for NeoForge 26.2](https://modr
 
 3. Switch to third person with `F5` to see your model. Use `/celerant vrm unload` to restore your vanilla player, or `/celerant vrm here` to place a preview at your position.
 
-Both quickstarts change the player model on your client. Separate multiplayer avatar sharing requires the Fabric client and a server running the [Celerant Paper relay](../celerant-paper/README.md).
+Both quickstarts change the player model on your client. Separate multiplayer avatar sharing requires a Celerant client (Fabric or NeoForge) and a server running the [Celerant Paper relay](../celerant-paper/README.md).
 
 ## Try a sample avatar
 

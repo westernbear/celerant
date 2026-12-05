@@ -1,13 +1,21 @@
 plugins {
 	id 'java'
+	id 'com.modrinth.minotaur' version '2.10.0'
 }
 
+def rootProps = new Properties()
+file('../gradle.properties').withInputStream { rootProps.load(it) }
+
 group = 'io.github.westernbear'
-version = '1.0.0'
+version = rootProps.getProperty('version')
+
+base {
+	archivesName = 'Celerant-Paper'
+}
 
 java {
 	toolchain {
-		languageVersion = JavaLanguageVersion.of(21)
+		languageVersion = JavaLanguageVersion.of(25)
 	}
 }
 
@@ -17,7 +25,7 @@ repositories {
 }
 
 dependencies {
-	compileOnly 'io.papermc.paper:paper-api:1.21.4-R0.1-SNAPSHOT'
+	compileOnly 'io.papermc.paper:paper-api:26.2.build.135-stable'
 }
 
 processResources {
@@ -27,5 +35,27 @@ processResources {
 }
 
 tasks.withType(JavaCompile).configureEach {
-	options.release = 21
+	options.release = 25
+}
+
+def releaseChangelog = {
+	def text = file('../CHANGELOG.md').text
+	def section = { String heading ->
+		def match = text =~ /(?ms)^##[ \t]+\[?${java.util.regex.Pattern.quote(heading)}\]?[ \t]*\n(.*?)(?=^##[ \t]|\z)/
+		match.find() ? match.group(1).trim() : null
+	}
+	section(project.version.toString()) ?: section('Unreleased') ?: "See [CHANGELOG.md](https://github.com/westernbear/celerant/blob/v${project.version}/CHANGELOG.md)."
+}
+
+modrinth {
+	token = System.getenv('MODRINTH_ACCESS_TOKEN') ?: System.getenv('MODRINTH_TOKEN')
+	projectId = 'celerant'
+	versionNumber = "${project.version}+paper"
+	versionName = "Celerant VRM ${project.version} (Paper)"
+	versionType = project.version.toString() ==~ /(?i).*-(alpha|beta|rc)\d*/ ? 'beta' : 'release'
+	changelog = releaseChangelog()
+	uploadFile = jar
+	gameVersions = [rootProps.getProperty('minecraft_version')]
+	loaders = ['paper']
+	environment = 'server_only'
 }

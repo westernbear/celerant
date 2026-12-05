@@ -1,6 +1,7 @@
 plugins {
 	id 'multiloader-loader'
 	id 'net.neoforged.moddev'
+	id 'com.modrinth.minotaur'
 }
 
 base {
@@ -146,5 +147,20 @@ sourceSets.configureEach {
 				}
 			}
 		}
+	}
+}
+
+modrinth {
+	token = System.getenv('MODRINTH_ACCESS_TOKEN') ?: System.getenv('MODRINTH_TOKEN')
+	projectId = 'celerant'
+	versionNumber = "${project.version}+neoforge"
+	versionName = "${mod_name} ${project.version} (NeoForge)"
+	versionType = rootProject.modrinthVersionType(project.version.toString())
+	changelog = rootProject.modrinthChangelog()
+	uploadFile = jar
+	gameVersions = [minecraft_version]
+	loaders = ['neoforge']
+	dependencies {
+		optional.project 'iris'
 	}
 }

@@ -1,6 +1,7 @@
 plugins {
 	id 'net.fabricmc.fabric-loom'
 	id 'multiloader-loader'
+	id 'com.modrinth.minotaur'
 }
 
 base {
@@ -132,5 +133,22 @@ sourceSets.configureEach {
 				attribute(loaderAttribute, 'fabric')
 			}
 		}
+	}
+}
+
+modrinth {
+	token = System.getenv('MODRINTH_ACCESS_TOKEN') ?: System.getenv('MODRINTH_TOKEN')
+	projectId = 'celerant'
+	versionNumber = "${project.version}+fabric"
+	versionName = "${mod_name} ${project.version} (Fabric)"
+	versionType = rootProject.modrinthVersionType(project.version.toString())
+	changelog = rootProject.modrinthChangelog()
+	uploadFile = jar
+	gameVersions = [minecraft_version]
+	loaders = ['fabric']
+	dependencies {
+		required.project 'fabric-api'
+		required.project 'iris'
+		required.project 'oneconfig'
 	}
 }
