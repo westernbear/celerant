@@ -7,7 +7,8 @@ The [portrait](example-sendagaya-shino-portrait.png) shows the VRoid Project
 **Sendagaya Shino** sample facing the camera with relaxed, open arms. The
 [motion gallery](example-sendagaya-shino-poses.png) shows the same model standing,
 walking, and jumping. Celerant generated the sidecar on first load and applied
-the `endfield` style.
+the `endfield` style. The [GitHub social preview](github-social-preview.png)
+uses the same CC0 portrait.
 
 - Model: Sendagaya Shino (VRoid Studio sample, CC0)
 - License: [CC0 1.0](https://creativecommons.org/publicdomain/zero/1.0/)

@@ -13,6 +13,8 @@ jobs:
     timeout-minutes: 5
     outputs:
       version: ${{ steps.version.outputs.version }}
+      minecraft: ${{ steps.version.outputs.minecraft }}
+      java: ${{ steps.version.outputs.java }}
     steps:
       - uses: actions/checkout@v6
       - name: Verify release version
@@ -21,7 +23,11 @@ jobs:
         run: |
           version="${GITHUB_REF_NAME#v}"
           grep -qxF "version=$version" gradle.properties
-          echo "version=$version" >> "$GITHUB_OUTPUT"
+          minecraft=$(grep '^minecraft_version=' gradle.properties | cut -d= -f2-)
+          java=$(grep '^java_version=' gradle.properties | cut -d= -f2-)
+          test -n "$minecraft"
+          test -n "$java"
+          printf 'version=%s\nminecraft=%s\njava=%s\n' "$version" "$minecraft" "$java" >> "$GITHUB_OUTPUT"
 
   fabric:
     needs: version
@@ -184,14 +190,33 @@ jobs:
           GH_TOKEN: ${{ github.token }}
           GH_REPO: ${{ github.repository }}
           VERSION: ${{ needs.version.outputs.version }}
+          MINECRAFT_VERSION: ${{ needs.version.outputs.minecraft }}
+          JAVA_VERSION: ${{ needs.version.outputs.java }}
         shell: bash
         run: |
+          guide="https://github.com/$GH_REPO/blob/$GITHUB_REF_NAME/docs/README.md"
+          notes=$(cat <<EOF
+          ## Install
+
+          Use **Minecraft Java $MINECRAFT_VERSION** and **Java $JAVA_VERSION**. Install one player JAR from Assets.
+
+          - Fabric — \`Celerant-Fabric-$VERSION.jar\` · [Setup and required mods]($guide#fabric)
+          - NeoForge — \`Celerant-NeoForge-$VERSION.jar\` · [Setup and optional Iris shading]($guide#neoforge)
+
+          When upgrading, replace the old Celerant JAR and check the loader-specific dependencies in the setup guide. The \`celerant-api-*.jar\` is for mod developers. Verify downloads with \`SHA256SUMS.txt\`.
+
+          ## Changes
+
+          See the [changelog](https://github.com/$GH_REPO/blob/$GITHUB_REF_NAME/CHANGELOG.md) for compatibility notes and changes.
+          EOF
+          )
           args=(
             "$GITHUB_REF_NAME"
             release/dist/*.jar
             release/dist/SHA256SUMS.txt
             --verify-tag
             --generate-notes
+            --notes "$notes"
             --title "Celerant $VERSION"
           )
           [[ "$VERSION" == *-*alpha* || "$VERSION" == *-*beta* || "$VERSION" == *-*rc* ]] && args+=(--prerelease)

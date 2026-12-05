@@ -2,11 +2,11 @@
 
 Play as your own VRM avatar in Minecraft Java. Celerant imports self-contained `.vrm` models from VRoid Studio or other VRM tools and uses them as your local player model in **Minecraft 26.2** on **Fabric** and **NeoForge**.
 
-[Download the latest release](https://github.com/westernbear/celerant/releases/latest) · [Installation](#installation) · [More screenshots](docs/images/README.md)
+[Download](https://github.com/westernbear/celerant/releases/latest) · [Installation](#installation) · [Try a sample avatar](docs/README.md#try-a-sample-avatar) · [Get help](#support)
 
 ![Sendagaya Shino facing the camera with relaxed, open arms in Minecraft](docs/images/example-sendagaya-shino-portrait.png)
 
-Sendagaya Shino shown in Minecraft with BSL 10.1.8 and Celerant's Endfield toon style. [Model and capture details](docs/images/README.md)
+Sendagaya Shino shown in Minecraft with BSL 10.1.8 and Celerant's Endfield toon style. [Motion gallery and capture details](docs/images/README.md)
 
 ## What you can do
 
@@ -16,48 +16,16 @@ Sendagaya Shino shown in Minecraft with BSL 10.1.8 and Celerant's Endfield toon 
 
 ## Installation
 
-1. Set up a Minecraft Java 26.2 instance with Java 25 and either Fabric or NeoForge.
-2. Download the matching `Celerant-Fabric-*.jar` or `Celerant-NeoForge-*.jar` from [GitHub Releases](https://github.com/westernbear/celerant/releases/latest) and put it in your instance's `mods` folder with the [required mods](#required-mods).
-3. Launch Minecraft, enter a world, and [load your avatar](#usage).
+Use **Minecraft Java 26.2** with **Java 25**. Download the JAR for your loader from [GitHub Releases](https://github.com/westernbear/celerant/releases/latest), then put it and its dependencies in the instance's `mods` folder.
 
-## Required mods
+| Loader | Player download | Dependencies and first launch |
+| --- | --- | --- |
+| Fabric | `Celerant-Fabric-*.jar` | [Fabric setup and dependencies](docs/README.md#fabric). In-world, press `V` to open the control center and load an avatar. |
+| NeoForge | `Celerant-NeoForge-*.jar` | [NeoForge setup and dependencies](docs/README.md#neoforge). Put your avatar in `celerant/models/` and load it with `/celerant vrm load avatar.vrm`. |
 
-### Fabric
+These guides cover local player replacement. The standard setup works without a server plugin. See the [player docs](docs/README.md) for the CC0 sample, troubleshooting, and multiplayer scope.
 
-- Fabric Loader 0.19.3+
-- Fabric API 0.156.0+26.2
-- [MCglTF 26.2-2.4.0 (Fabric)](https://github.com/westernbear/MCglTF/releases/tag/v26.2-2.4.0)
-- Iris 1.11.2+26.2-fabric and the Sodium 0.9.x build Iris requires
-- [OneConfig for Fabric 26.2](https://modrinth.com/mod/oneconfig/version/UCFu181L) plus [Compose Multiplatform 1.0.2](https://modrinth.com/mod/polycompose/version/7dEwiSeB) and Fabric Language Kotlin
-
-### NeoForge
-
-- NeoForge 26.2.0.1-beta+
-- [MCglTF 26.2-2.4.0 (NeoForge)](https://github.com/westernbear/MCglTF/releases/tag/v26.2-2.4.0)
-- For Iris toon shading, use Iris 1.11.4+26.2-neoforge and Sodium 0.9.2 for NeoForge.
-
-## Usage
-
-### Fabric
-
-1. Press `V` in-world to open the OneConfig **Celerant VRM** control center.
-2. Choose a self-contained `.vrm` under **VRM model** and select **Load selected VRM**.
-3. Enable **Replace local player** under **Avatar**. Use **Unload VRM** under **Model** to restore the vanilla player.
-
-The control center also has placement, scale, expression, and Iris toon options. Use **Runtime status** to check the current model and ShaderPack. The `V` binding can be changed in Minecraft Controls or OneConfig's Keybinds screen.
-
-### NeoForge
-
-NeoForge uses client commands. Put a model named `avatar.vrm` in `celerant/models/` under your Minecraft instance directory, then run these commands in-world.
-
-```text
-/celerant vrm load avatar.vrm
-/celerant vrm avatar true
-```
-
-Use `/celerant vrm here` to place the model at your position or `/celerant vrm unload` to unload it.
-
-### Model compatibility
+## Model compatibility
 
 The `/celerant vrm` commands also work on Fabric. Commands load relative paths under `celerant/models/`. The Fabric file picker supports an explicitly selected `.vrm` anywhere on disk.
 
@@ -69,7 +37,7 @@ Retargeting follows [pixiv/three-vrm’s normalized humanoid design](https://git
 
 A non-zero VRM0 `firstPersonBoneOffset` is converted from VRM0 Z into glTF coordinates for the first-person camera anchor; zero or missing values fall back safely to the Minecraft eye position.
 
-Only the local player is replaced today. Network sync for other players’ VRMs and IK/VR trackers are out of scope. VRM spring bones (`VRMC_springBone` / VRM0 `secondaryAnimation`) are simulated client-side with the UniVRM / three-vrm Verlet reference (rest-axis stiffness, gravity, drag, length constraint, sphere/capsule colliders); toggle under OneConfig Motion → Spring bone. Vanilla armor, held-item, cape, and elytra render layers are hidden in avatar mode to avoid duplicate meshes, while those poses still drive the VRM rig.
+VRM spring bones (`VRMC_springBone` / VRM0 `secondaryAnimation`) are simulated client-side with the UniVRM / three-vrm Verlet reference (rest-axis stiffness, gravity, drag, length constraint, sphere/capsule colliders); toggle under OneConfig Motion → Spring bone. Vanilla armor, held-item, cape, and elytra render layers are hidden in avatar mode to avoid duplicate meshes, while those poses still drive the VRM rig.
 
 ## ToonShader and ShaderPack boundaries
 
@@ -122,6 +90,10 @@ CelerantApi.get().localAvatar().ifPresent(handle -> { /* ... */ });
 ```
 
 See [the API documentation](api/README.md) for Gradle coordinates and public types.
+
+## Support
+
+Start with [troubleshooting](docs/README.md#troubleshooting). Search [GitHub Issues](https://github.com/westernbear/celerant/issues) or [report a bug](https://github.com/westernbear/celerant/issues/new?template=bug.yml). See [contributing](CONTRIBUTING.md) and the [security policy](SECURITY.md) for other ways to help.
 
 ## Testing
 
