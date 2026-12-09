@@ -1,6 +1,6 @@
 Play as your own VRM avatar in Minecraft Java. Celerant imports self-contained `.vrm` models from VRoid Studio or any VRM 0.x / 1.0 tool and uses them as your local player model on **Fabric** and **NeoForge** for **Minecraft 26.2**. The optional **Paper 26.2** relay lets clients share avatars with other players on a server.
 
-![Vita facing the camera with relaxed, open arms in Minecraft, genshin toon style](https://cdn.modrinth.com/data/ff5U1PHn/images/ace47c8ebdb0dfef1edf76e0e4f89664db2793d0.png)
+![Lyra Archmage facing the camera with relaxed arms in Minecraft, genshin toon style](https://cdn.modrinth.com/data/ff5U1PHn/images/99d3a97c78ea6ada8408304a0d317088f5f382f7.png)
 
 ## Features
 
@@ -82,7 +82,7 @@ See the [player guide](https://github.com/westernbear/celerant/blob/main/docs/RE
 
 ## Try a sample avatar
 
-The screenshots use four **VRoid Project** sample avatars released under [CC0 1.0](https://creativecommons.org/publicdomain/zero/1.0/): **Vivi** (`AvatarSample_E`, genshin style), **Victoria Rubin** (`AvatarSample_G`, zenless-zone-zero style), **Vita** (`AvatarSample_F`, shown in the genshin style in the lead portrait and in the endfield style standing/walking/jumping), and **Shibu** (`AvatarSample_D`, genshin style), all captured in Minecraft with BSL 10.1.9 and Iris toon shading. Download the CC0 pack from [OpenGameArt](https://opengameart.org/content/vroid-studio-cc0-models), extract a ZIP (for example `avatarsample_f.zip` for Vita), and load the contained `.vrm`. Rename it to `avatar.vrm` if you follow the NeoForge commands above. Character models from commercial games are not used in these screenshots; load only models whose license you have verified.
+The lead portrait is **Lyra Archmage** by [LBG Studios](https://sdesharches.itch.io/cyber-fantasy-avatar-pack-1) (CC0, built on the CC0 Victoria base model; attribution appreciated but not required), shown in the genshin style. The other screenshots use four **VRoid Project** sample avatars released under [CC0 1.0](https://creativecommons.org/publicdomain/zero/1.0/): **Vivi** (`AvatarSample_E`, genshin style), **Victoria Rubin** (`AvatarSample_G`, zenless-zone-zero style), **Vita** (`AvatarSample_F`, endfield style standing/walking/jumping), and **Shibu** (`AvatarSample_D`, genshin style), all captured in Minecraft with BSL 10.1.9 and Iris toon shading. Download the CC0 pack from [OpenGameArt](https://opengameart.org/content/vroid-studio-cc0-models), extract a ZIP (for example `avatarsample_f.zip` for Vita), and load the contained `.vrm`. Rename it to `avatar.vrm` if you follow the NeoForge commands above. Character models from commercial games are not used in these screenshots; load only models whose license you have verified.
 
 ## Avatar compatibility
 
@@ -118,6 +118,6 @@ Avatar replacement is client-side and works on ordinary servers. Shared avatar v
 
 Celerant is licensed under [AGPL-3.0-only](https://github.com/westernbear/celerant/blob/main/LICENSE).
 
-- Sample avatars: **Vivi**, **Victoria Rubin**, **Vita**, and **Shibu** by the VRoid Project, CC0 1.0.
+- Sample avatars: **Lyra Archmage** by LBG Studios (CC0, on the CC0 Victoria base), plus **Vivi**, **Victoria Rubin**, **Vita**, and **Shibu** by the VRoid Project, CC0 1.0.
 - Built with the [Celerant-compatible MCglTF build](https://github.com/westernbear/MCglTF), [Iris](https://modrinth.com/mod/iris), and [OneConfig](https://modrinth.com/mod/oneconfig).
 - Not affiliated with Mojang, Microsoft, pixiv, VRoid, or any ShaderPack author.

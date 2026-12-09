@@ -4,9 +4,9 @@ Play as your own VRM avatar in Minecraft Java. Celerant imports self-contained `
 
 [Download](https://github.com/westernbear/celerant/releases/latest) · [Installation](#installation) · [Try a sample avatar](docs/README.md#try-a-sample-avatar) · [Get help](#support)
 
-![Vita facing the camera with relaxed, open arms in Minecraft, genshin toon style](docs/images/example-vita-hero.png)
+![Lyra Archmage facing the camera with relaxed arms in Minecraft, genshin toon style](docs/images/example-lyra-hero.png)
 
-Vita, a CC0 VRoid Project sample avatar, in Minecraft with BSL 10.1.9 and Celerant's genshin toon style, shot front-on at noon like the [UnityGenshinToonShader](https://github.com/kaze-mio/UnityGenshinToonShader) reference captures. [All captures and capture details](docs/images/README.md)
+Lyra Archmage by [LBG Studios](https://sdesharches.itch.io/cyber-fantasy-avatar-pack-1) (CC0, built on the CC0 Victoria base model), in Minecraft with BSL 10.1.9 and Celerant's genshin toon style, shot front-on at noon like the [UnityGenshinToonShader](https://github.com/kaze-mio/UnityGenshinToonShader) reference captures. [All captures and capture details](docs/images/README.md)
 
 ![Four VRoid sample avatars standing in Minecraft: Vivi, Victoria Rubin, Vita, and Shibu](docs/images/example-cast-hero.png)
 

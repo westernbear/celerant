@@ -3,15 +3,19 @@
 Committed README images use only **CC0** VRM models. The repository does not
 ship copyrighted character assets in `docs/images/`.
 
-The representative portrait ([`example-vita-hero.png`](example-vita-hero.png))
-shows **Vita** (`AvatarSample_F`) facing the camera with relaxed, open arms in
-the genshin toon style, captured front-on at noon in the close ShaderPack
-matrix camera — the same framing as the old Sendagaya Shino portrait, with
+The representative portrait ([`example-lyra-hero.png`](example-lyra-hero.png))
+shows **Lyra Archmage** by [LBG Studios](https://sdesharches.itch.io/cyber-fantasy-avatar-pack-1)
+(CC0 1.0, built on the official CC0 Victoria base model; attribution
+appreciated but not required) facing the camera with relaxed arms in the
+genshin toon style, captured front-on at noon in the close ShaderPack matrix
+camera — the same framing as the old Sendagaya Shino portrait, with
 [`kaze-mio/UnityGenshinToonShader`](https://github.com/kaze-mio/UnityGenshinToonShader)
 `Images/image_1.png` as the visual reference (composition and shading quality
 only; no reference asset is embedded). For this capture only, a local copy of
 the model had its upper-arm rest joints lowered by 70° so the rest pose reads
 as relaxed instead of a T-pose; the model file itself is not redistributed.
+The itch.io pack page showed the pack-03 upload as updated 22 hours before
+this capture; the pack's own rating count was not displayed there.
 
 The [cast hero](example-cast-hero.png) shows four VRoid Project sample avatars
 standing in Minecraft, left to right: **Vivi** (`AvatarSample_E`, genshin
@@ -31,10 +35,14 @@ Darkness Shibu's pale pink skin texture, large ears, and red eyes — correct
 per the model — read as rendering artifacts at page size. Only captures that
 pass the direct visual check are shipped.
 
-- Models: Vita, Vivi, Victoria Rubin, and Shibu (VRoid Studio samples, CC0)
+- Models: Lyra Archmage (LBG Studios, CC0 kitbash on the CC0 Victoria base),
+  plus Vita, Vivi, Victoria Rubin, and Shibu (VRoid Studio samples, CC0)
 - License: [CC0 1.0](https://creativecommons.org/publicdomain/zero/1.0/)
+  for the VRoid samples; Lyra Archmage is CC0 per the pack's bundled
+  `LICENCE.txt` (commercial use allowed, attribution appreciated)
 - Source: [VRoid sample model terms](https://vroid.pixiv.help/hc/en-us/articles/4402614652569-Do-VRoid-Studio-s-sample-models-come-with-conditions-of-use)
-  / [OpenGameArt mirror](https://opengameart.org/content/vroid-studio-cc0-models)
+  / [OpenGameArt mirror](https://opengameart.org/content/vroid-studio-cc0-models);
+  Lyra Archmage from the [Cyber-Fantasy Avatar Pack #1 on itch.io](https://sdesharches.itch.io/cyber-fantasy-avatar-pack-1)
 - ShaderPack: BSL 10.1.9 (Iris)
 - Toon data: LightMaps / face SDF / ramps derived with
   `scripts/vrm_toon_assets.py` (all captured models pass
