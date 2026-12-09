@@ -375,7 +375,7 @@
       "rimIntensity": 0.45,
       "rimPower": 5.0,
       "metalSpecular": 0.9,
-      "specularShininess": 12.0,
+      "specularShininess": 6.0,
       "matcapTexture": "sendagaya-toon-matcap-metal.png",
       "metallic": true
     },
@@ -435,7 +435,7 @@
       "rimIntensity": 0.45,
       "rimPower": 5.0,
       "metalSpecular": 0.9,
-      "specularShininess": 12.0,
+      "specularShininess": 6.0,
       "matcapTexture": "sendagaya-toon-matcap-metal.png",
       "metallic": true
     },

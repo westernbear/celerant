@@ -689,7 +689,7 @@ SPECULAR_PARAMETERS = {
 	"cloth": {"nonMetalSpecular": 0.40, "specularShininess": 20.0},
 	"matte": {"nonMetalSpecular": 0.10, "specularShininess": 12.0},
 	"hair": {"nonMetalSpecular": 0.40, "specularShininess": 12.0},
-	"metal": {"metalSpecular": 0.90, "specularShininess": 12.0},
+	"metal": {"metalSpecular": 0.90, "specularShininess": 6.0},
 	"eye": {"nonMetalSpecular": 0.60, "specularShininess": 40.0},
 	"face": {"nonMetalSpecular": 0.15, "specularShininess": 15.0},
 }
