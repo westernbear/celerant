@@ -28,7 +28,7 @@ ln -s -- "$zip" "$archive/source/"
 export CELERANT_SHADERPACK_DIR="$PWD/$archive/source"
 status=0
 systemd-run --user --scope -p MemoryHigh=9G -p MemoryMax=10G -p MemorySwapMax=0 -- \
-  env JAVA_TOOL_OPTIONS=-Xmx3G xvfb-run -a -s '-screen 0 1280x720x24' \
+  env JAVA_TOOL_OPTIONS=-Xmx3G CELERANT_TOON_STYLE="${CELERANT_TOON_STYLE:-}" xvfb-run -a -s '-screen 0 1280x720x24' \
   ./gradlew :fabric:runClientGameTest --no-daemon --max-workers=1 "${gradle_args[@]}" || status=$?
 
 run_dir=fabric/build/run/clientGameTest

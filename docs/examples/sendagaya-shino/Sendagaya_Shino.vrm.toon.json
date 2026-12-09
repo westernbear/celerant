@@ -28,7 +28,7 @@
       "rampTexture": "sendagaya-toon-ramp.png",
       "outline": true,
       "outlineMode": "screen",
-      "outlineWidth": 0.9,
+      "outlineWidth": 0.68,
       "outlineZOffset": 1.0,
       "outlineColor": [
         0.2577,
@@ -37,7 +37,7 @@
         1.0
       ],
       "shadowOffset": 0.0,
-      "shadowSmoothness": 0.3,
+      "shadowSmoothness": 0.42,
       "shadeColor": [
         1.0,
         1.0,
@@ -57,7 +57,7 @@
       "rampTexture": "sendagaya-toon-ramp.png",
       "outline": true,
       "outlineMode": "screen",
-      "outlineWidth": 0.9,
+      "outlineWidth": 0.68,
       "outlineZOffset": 1.0,
       "outlineColor": [
         0.3464,
@@ -86,7 +86,7 @@
       "rampTexture": "sendagaya-toon-ramp.png",
       "outline": true,
       "outlineMode": "screen",
-      "outlineWidth": 0.9,
+      "outlineWidth": 0.68,
       "outlineZOffset": 1.0,
       "outlineColor": [
         0.1946,
@@ -95,7 +95,7 @@
         1.0
       ],
       "shadowOffset": 0.0,
-      "shadowSmoothness": 0.3,
+      "shadowSmoothness": 0.42,
       "shadeColor": [
         1.0,
         1.0,
@@ -115,7 +115,7 @@
       "rampTexture": "sendagaya-toon-ramp.png",
       "outline": true,
       "outlineMode": "screen",
-      "outlineWidth": 0.9,
+      "outlineWidth": 0.68,
       "outlineZOffset": 1.0,
       "outlineColor": [
         0.2067,
@@ -124,7 +124,7 @@
         1.0
       ],
       "shadowOffset": 0.0,
-      "shadowSmoothness": 0.3,
+      "shadowSmoothness": 0.42,
       "shadeColor": [
         1.0,
         1.0,
@@ -144,7 +144,7 @@
       "rampTexture": "sendagaya-toon-ramp.png",
       "outline": true,
       "outlineMode": "screen",
-      "outlineWidth": 0.9,
+      "outlineWidth": 0.68,
       "outlineZOffset": 1.0,
       "outlineColor": [
         0.2697,
@@ -153,7 +153,7 @@
         1.0
       ],
       "shadowOffset": 0.0,
-      "shadowSmoothness": 0.3,
+      "shadowSmoothness": 0.42,
       "shadeColor": [
         1.0,
         1.0,
@@ -173,7 +173,7 @@
       "rampTexture": "sendagaya-toon-ramp.png",
       "outline": true,
       "outlineMode": "screen",
-      "outlineWidth": 0.9,
+      "outlineWidth": 0.68,
       "outlineZOffset": 1.0,
       "outlineColor": [
         0.1519,
@@ -202,7 +202,7 @@
       "rampTexture": "sendagaya-toon-ramp.png",
       "outline": true,
       "outlineMode": "screen",
-      "outlineWidth": 0.9,
+      "outlineWidth": 0.68,
       "outlineZOffset": 1.0,
       "outlineColor": [
         0.3179,
@@ -229,9 +229,9 @@
       "index": 7,
       "lightMap": "sendagaya-toon-light-7.png",
       "rampTexture": "sendagaya-toon-ramp.png",
-      "outline": true,
+      "outline": false,
       "outlineMode": "screen",
-      "outlineWidth": 0.9,
+      "outlineWidth": 0.68,
       "outlineZOffset": 1.0,
       "outlineColor": [
         0.365,
@@ -240,7 +240,7 @@
         1.0
       ],
       "shadowOffset": 0.0,
-      "shadowSmoothness": 0.3,
+      "shadowSmoothness": 0.42,
       "shadeColor": [
         1.0,
         1.0,
@@ -257,8 +257,9 @@
       "faceSdfLayout": "directional-rg",
       "faceLightMap": "sendagaya-toon-face.png",
       "faceShadow": "sendagaya-toon-face-shadow.png",
-      "blushIntensity": 0.45,
-      "faceShadowStrength": 1.0
+      "blushIntensity": 0.3,
+      "faceShadowStrength": 1.0,
+      "faceShadowOffset": -0.15
     },
     {
       "index": 8,
@@ -266,7 +267,7 @@
       "rampTexture": "sendagaya-toon-ramp.png",
       "outline": true,
       "outlineMode": "screen",
-      "outlineWidth": 0.9,
+      "outlineWidth": 0.68,
       "outlineZOffset": 1.0,
       "outlineColor": [
         0.03,
@@ -295,7 +296,7 @@
       "rampTexture": "sendagaya-toon-ramp.png",
       "outline": true,
       "outlineMode": "screen",
-      "outlineWidth": 0.9,
+      "outlineWidth": 0.68,
       "outlineZOffset": 1.0,
       "outlineColor": [
         0.3216,
@@ -304,7 +305,7 @@
         1.0
       ],
       "shadowOffset": 0.0,
-      "shadowSmoothness": 0.3,
+      "shadowSmoothness": 0.42,
       "shadeColor": [
         1.0,
         1.0,
@@ -324,7 +325,7 @@
       "rampTexture": "sendagaya-toon-ramp.png",
       "outline": true,
       "outlineMode": "screen",
-      "outlineWidth": 1.1,
+      "outlineWidth": 0.85,
       "outlineZOffset": 1.0,
       "outlineColor": [
         0.1198,
@@ -353,7 +354,7 @@
       "rampTexture": "sendagaya-toon-ramp.png",
       "outline": true,
       "outlineMode": "screen",
-      "outlineWidth": 0.9,
+      "outlineWidth": 0.68,
       "outlineZOffset": 1.0,
       "outlineColor": [
         0.0605,
@@ -362,7 +363,7 @@
         1.0
       ],
       "shadowOffset": 0.0,
-      "shadowSmoothness": 0.3,
+      "shadowSmoothness": 0.22,
       "shadeColor": [
         1.0,
         1.0,
@@ -374,7 +375,7 @@
       "rimIntensity": 0.45,
       "rimPower": 5.0,
       "metalSpecular": 0.9,
-      "specularShininess": 50.0,
+      "specularShininess": 30.0,
       "matcapTexture": "sendagaya-toon-matcap-metal.png",
       "metallic": true
     },
@@ -384,7 +385,7 @@
       "rampTexture": "sendagaya-toon-ramp.png",
       "outline": true,
       "outlineMode": "screen",
-      "outlineWidth": 1.1,
+      "outlineWidth": 0.85,
       "outlineZOffset": 1.0,
       "outlineColor": [
         0.0791,
@@ -413,7 +414,7 @@
       "rampTexture": "sendagaya-toon-ramp.png",
       "outline": true,
       "outlineMode": "screen",
-      "outlineWidth": 0.9,
+      "outlineWidth": 0.68,
       "outlineZOffset": 1.0,
       "outlineColor": [
         0.0905,
@@ -422,7 +423,7 @@
         1.0
       ],
       "shadowOffset": 0.0,
-      "shadowSmoothness": 0.3,
+      "shadowSmoothness": 0.22,
       "shadeColor": [
         1.0,
         1.0,
@@ -434,7 +435,7 @@
       "rimIntensity": 0.45,
       "rimPower": 5.0,
       "metalSpecular": 0.9,
-      "specularShininess": 50.0,
+      "specularShininess": 30.0,
       "matcapTexture": "sendagaya-toon-matcap-metal.png",
       "metallic": true
     },
@@ -444,7 +445,7 @@
       "rampTexture": "sendagaya-toon-ramp-hair.png",
       "outline": true,
       "outlineMode": "screen",
-      "outlineWidth": 1.1,
+      "outlineWidth": 0.85,
       "outlineZOffset": 1.0,
       "outlineColor": [
         0.2542,
@@ -453,19 +454,19 @@
         1.0
       ],
       "shadowOffset": 0.0,
-      "shadowSmoothness": 0.3,
+      "shadowSmoothness": 0.36,
       "shadeColor": [
         1.0,
         1.0,
         1.0,
         1.0
       ],
-      "rimOffset": 5.0,
+      "rimOffset": 3.0,
       "rimThreshold": 0.15,
-      "rimIntensity": 0.6,
+      "rimIntensity": 0.3,
       "rimPower": 5.0,
-      "nonMetalSpecular": 0.8,
-      "specularShininess": 30.0
+      "nonMetalSpecular": 0.4,
+      "specularShininess": 12.0
     },
     {
       "index": 15,
@@ -473,7 +474,7 @@
       "rampTexture": "sendagaya-toon-ramp-hair.png",
       "outline": true,
       "outlineMode": "screen",
-      "outlineWidth": 1.1,
+      "outlineWidth": 0.85,
       "outlineZOffset": 1.0,
       "outlineColor": [
         0.2837,
@@ -482,19 +483,19 @@
         1.0
       ],
       "shadowOffset": 0.0,
-      "shadowSmoothness": 0.3,
+      "shadowSmoothness": 0.36,
       "shadeColor": [
         1.0,
         1.0,
         1.0,
         1.0
       ],
-      "rimOffset": 5.0,
+      "rimOffset": 3.0,
       "rimThreshold": 0.15,
-      "rimIntensity": 0.6,
+      "rimIntensity": 0.3,
       "rimPower": 5.0,
-      "nonMetalSpecular": 0.8,
-      "specularShininess": 30.0
+      "nonMetalSpecular": 0.4,
+      "specularShininess": 12.0
     },
     {
       "index": 16,
@@ -502,7 +503,7 @@
       "rampTexture": "sendagaya-toon-ramp-hair.png",
       "outline": true,
       "outlineMode": "screen",
-      "outlineWidth": 1.1,
+      "outlineWidth": 0.85,
       "outlineZOffset": 1.0,
       "outlineColor": [
         0.0497,
@@ -511,19 +512,19 @@
         1.0
       ],
       "shadowOffset": 0.0,
-      "shadowSmoothness": 0.3,
+      "shadowSmoothness": 0.36,
       "shadeColor": [
         1.0,
         1.0,
         1.0,
         1.0
       ],
-      "rimOffset": 5.0,
+      "rimOffset": 3.0,
       "rimThreshold": 0.15,
-      "rimIntensity": 0.6,
+      "rimIntensity": 0.3,
       "rimPower": 5.0,
-      "nonMetalSpecular": 0.8,
-      "specularShininess": 30.0
+      "nonMetalSpecular": 0.4,
+      "specularShininess": 12.0
     }
   ]
 }

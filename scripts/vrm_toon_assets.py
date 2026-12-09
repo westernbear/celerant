@@ -246,13 +246,13 @@ LIGHT_PARAMETERS = {
 	# decide" and 0.9 or above means "always lit", blue is the highlight threshold,
 	# alpha selects the ramp row.
 	# (ao_min, ao_max, specular_min, specular_max, blue, selector)
-	"skin": (0.42, 0.56, 0.02, 0.08, 0.20, 0.30),
-	"cloth": (0.40, 0.56, 0.06, 0.18, 0.35, 0.70),
+	"skin": (0.72, 0.88, 0.02, 0.08, 0.20, 0.30),
+	"cloth": (0.34, 0.48, 0.06, 0.18, 0.35, 0.70),
 	"matte": (0.40, 0.54, 0.01, 0.06, 0.15, 0.10),
-	"hair": (0.40, 0.55, 0.18, 0.42, 0.55, 0.50),
+	"hair": (0.40, 0.55, 0.18, 0.42, 0.62, 0.50),
 	"metal": (0.42, 0.56, 0.94, 1.00, 0.90, 0.95),
 	"eye": (1.00, 1.00, 0.30, 0.60, 0.45, 0.30),
-	"face": (0.42, 0.56, 0.02, 0.08, 0.20, 0.30),
+	"face": (0.72, 0.88, 0.02, 0.08, 0.20, 0.30),
 }
 
 
@@ -612,6 +612,9 @@ def write_face_assets(document: dict, binary: bytes, material_index: int,
 		width_profile = np.interp(np.arange(height_bins), known, width_profile[known])
 		padded = np.pad(width_profile, 3, mode="edge")
 		width_profile = np.convolve(padded, np.ones(7) / 7.0, mode="valid")
+		# Recede at the chin and widen at the forehead beyond what the silhouette
+		# alone gives, so the boundary stays off the nose centre.
+		width_profile = width_profile * np.linspace(0.82, 1.18, height_bins)
 	local_half_width = np.maximum(width_profile[band], max(half_width * 0.20, 1.0e-4))
 	sphere_sin = np.clip(rightward / np.maximum(np.hypot(rightward, local_half_width), 1.0e-6),
 		-1.0, 1.0)
@@ -659,19 +662,23 @@ def write_face_assets(document: dict, binary: bytes, material_index: int,
 # Ramp bands are indexed the way the reference shader indexes them from the
 # LightMap alpha: 0 soft common cloth, 1 skin, 2 hair, 3 metal, 4 remaining matte.
 # Each entry is (deep shadow, subsurface mid tone, transition start, mid point).
+# Deep colours are measured from the official Genshin shadow ramp sheets: they
+# stay almost flat across most of the range and only rise to the lit colour in
+# the last stretch, which is what makes the artificial subsurface band at the
+# terminator instead of a long muddy gradient.
 RAMP_BANDS = (
-	((0.60, 0.53, 0.58), (0.86, 0.75, 0.75), 0.50, 0.86),
-	((0.70, 0.49, 0.49), (0.94, 0.73, 0.69), 0.44, 0.88),
-	((0.53, 0.51, 0.65), (0.80, 0.76, 0.89), 0.52, 0.87),
-	((0.43, 0.46, 0.58), (0.72, 0.76, 0.90), 0.62, 0.90),
-	((0.58, 0.56, 0.61), (0.84, 0.80, 0.83), 0.52, 0.87),
+	((0.725, 0.733, 0.859), (0.90, 0.89, 0.90), 0.84, 0.97),
+	((0.965, 0.845, 0.825), (1.00, 0.945, 0.905), 0.84, 0.97),
+	((0.725, 0.733, 0.894), (0.93, 0.91, 0.90), 0.84, 0.97),
+	((0.682, 0.686, 0.792), (0.90, 0.93, 1.00), 0.84, 0.97),
+	((0.784, 0.796, 0.882), (0.96, 0.96, 0.97), 0.84, 0.97),
 )
 HAIR_RAMP_BANDS = (
-	((0.52, 0.48, 0.60), (0.80, 0.74, 0.86), 0.50, 0.86),
-	((0.62, 0.47, 0.52), (0.90, 0.72, 0.72), 0.46, 0.88),
-	((0.46, 0.45, 0.62), (0.76, 0.74, 0.92), 0.54, 0.88),
-	((0.40, 0.43, 0.58), (0.70, 0.74, 0.90), 0.62, 0.90),
-	((0.50, 0.49, 0.58), (0.80, 0.77, 0.84), 0.52, 0.87),
+	((0.737, 0.745, 0.859), (0.94, 0.91, 0.87), 0.84, 0.97),
+	((0.682, 0.690, 0.824), (0.96, 0.88, 0.78), 0.84, 0.97),
+	((0.718, 0.776, 0.894), (0.95, 0.90, 0.83), 0.84, 0.97),
+	((0.647, 0.694, 0.824), (0.85, 0.93, 1.00), 0.84, 0.97),
+	((0.733, 0.745, 0.871), (0.92, 0.92, 0.95), 0.84, 0.97),
 )
 NIGHT_TINT = (0.74, 0.80, 1.00)
 
@@ -681,10 +688,22 @@ SPECULAR_PARAMETERS = {
 	"skin": {"nonMetalSpecular": 0.15, "specularShininess": 15.0},
 	"cloth": {"nonMetalSpecular": 0.40, "specularShininess": 20.0},
 	"matte": {"nonMetalSpecular": 0.10, "specularShininess": 12.0},
-	"hair": {"nonMetalSpecular": 0.80, "specularShininess": 30.0},
-	"metal": {"metalSpecular": 0.90, "specularShininess": 50.0},
+	"hair": {"nonMetalSpecular": 0.40, "specularShininess": 12.0},
+	"metal": {"metalSpecular": 0.90, "specularShininess": 30.0},
 	"eye": {"nonMetalSpecular": 0.60, "specularShininess": 40.0},
 	"face": {"nonMetalSpecular": 0.15, "specularShininess": 15.0},
+}
+
+# Terminator band width per category: skin wider so the edge melts over joints,
+# metal tighter for a harder edge.
+SHADOW_SMOOTHNESS = {
+	"skin": 0.42,
+	"face": 0.42,
+	"cloth": 0.30,
+	"matte": 0.30,
+	"hair": 0.36,
+	"metal": 0.22,
+	"eye": 0.30,
 }
 
 
@@ -790,13 +809,15 @@ def generate(model: Path, root: Path, prefix: str, sidecar: Path) -> None:
 			"outlineMode": "screen",
 			# Screen-space outlines resolve to roughly `2 * outlineWidth` pixels, so
 			# anything below about 0.5 breaks up into a dotted line.
-			"outlineWidth": 1.10 if category in {"hair", "cloth"} else 0.90,
+			"outlineWidth": 0.85 if category in {"hair", "cloth"} else 0.68,
 			"outlineZOffset": 1.0,
 			"outlineColor": outline_tint(document, binary, index),
 			# The reference leaves the terminator at half Lambert and widens it with
 			# smoothness alone; the ramp gradient is only visible across this band.
+			# Skin gets a wider band so the terminator melts over joints instead of
+			# snapping at the mesh rows; metal stays tighter for a harder edge.
 			"shadowOffset": 0.0,
-			"shadowSmoothness": 0.30,
+			"shadowSmoothness": SHADOW_SMOOTHNESS[category],
 			"shadeColor": [1.0, 1.0, 1.0, 1.0],
 			# `rimOffset` is a screen-space pixel offset, so it has to be sized in
 			# pixels for the depth difference to register at all.
@@ -807,18 +828,21 @@ def generate(model: Path, root: Path, prefix: str, sidecar: Path) -> None:
 			**SPECULAR_PARAMETERS[category],
 		}
 		if index == face_index:
+			# The face mesh sits inside the hair silhouette, so an outline only
+			# shows as a hard stroke along the jaw against the neck.
+			entry["outline"] = False
 			entry["face"] = True
 			entry["faceSdfLayout"] = "directional-rg"
 			entry["faceLightMap"] = face_maps["faceLightMap"]
 			entry["faceShadow"] = face_maps["faceShadow"]
-			entry["blushIntensity"] = 0.45
+			entry["blushIntensity"] = 0.30
 			entry["faceShadowStrength"] = 1.0
 			# Keep the terminator on the outer cheek at side light instead of splitting
 			# the nose in half. The shader adds this offset to its SDF threshold.
 			entry["faceShadowOffset"] = -0.15
 		elif category == "hair":
-			entry["rimOffset"] = 5.0
-			entry["rimIntensity"] = 0.6
+			entry["rimOffset"] = 3.0
+			entry["rimIntensity"] = 0.30
 		elif category == "metal":
 			entry["matcapTexture"] = matcap
 			entry["metallic"] = True
