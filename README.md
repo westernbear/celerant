@@ -4,13 +4,15 @@ Play as your own VRM avatar in Minecraft Java. Celerant imports self-contained `
 
 [Download](https://github.com/westernbear/celerant/releases/latest) · [Installation](#installation) · [Try a sample avatar](docs/README.md#try-a-sample-avatar) · [Get help](#support)
 
-![Five VRoid sample avatars standing in Minecraft: Vivi, Victoria Rubin, Vita, Sakurada Fumiriya, and Darkness Shibu](docs/images/example-cast-hero.png)
+![Vita facing the camera with relaxed, open arms in Minecraft, genshin toon style](docs/images/example-vita-hero.png)
 
-Five CC0 VRoid Project sample avatars in Minecraft with BSL 10.1.9 and Celerant toon shading — Vivi (genshin style), Victoria Rubin (zenless-zone-zero), Vita (endfield), Sakurada Fumiriya (genshin), and Darkness Shibu (zenless-zone-zero). [All captures and capture details](docs/images/README.md)
+Vita, a CC0 VRoid Project sample avatar, in Minecraft with BSL 10.1.9 and Celerant's genshin toon style, shot front-on at noon like the [UnityGenshinToonShader](https://github.com/kaze-mio/UnityGenshinToonShader) reference captures. [All captures and capture details](docs/images/README.md)
 
-| Vivi (genshin) | Victoria Rubin (zzz) | Vita (endfield) | Sakurada Fumiriya (genshin) | Darkness Shibu (zzz) |
-| --- | --- | --- | --- | --- |
-| <img src="docs/images/example-vivi-portrait.png" width="200" alt="Vivi in Minecraft with the genshin toon style"> | <img src="docs/images/example-victoria-rubin-portrait.png" width="200" alt="Victoria Rubin in Minecraft with the zenless-zone-zero toon style"> | <img src="docs/images/example-vita-portrait.png" width="200" alt="Vita in Minecraft with the endfield toon style"> | <img src="docs/images/example-sakurada-fumiriya-portrait.png" width="200" alt="Sakurada Fumiriya in Minecraft with the genshin toon style"> | <img src="docs/images/example-darkness-shibu-portrait.png" width="200" alt="Darkness Shibu in Minecraft with the zenless-zone-zero toon style"> |
+![Four VRoid sample avatars standing in Minecraft: Vivi, Victoria Rubin, Vita, and Shibu](docs/images/example-cast-hero.png)
+
+| Vivi (genshin) | Victoria Rubin (zzz) | Vita (endfield) | Shibu (genshin) |
+| --- | --- | --- | --- |
+| <img src="docs/images/example-vivi-portrait.png" width="200" alt="Vivi in Minecraft with the genshin toon style"> | <img src="docs/images/example-victoria-rubin-portrait.png" width="200" alt="Victoria Rubin in Minecraft with the zenless-zone-zero toon style"> | <img src="docs/images/example-vita-portrait.png" width="200" alt="Vita in Minecraft with the endfield toon style"> | <img src="docs/images/example-shibu-portrait.png" width="200" alt="Shibu in Minecraft with the genshin toon style"> |
 
 ![Vita standing, walking, and jumping in Minecraft](docs/images/example-vita-poses.png)
 

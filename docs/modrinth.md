@@ -1,6 +1,6 @@
 Play as your own VRM avatar in Minecraft Java. Celerant imports self-contained `.vrm` models from VRoid Studio or any VRM 0.x / 1.0 tool and uses them as your local player model on **Fabric** and **NeoForge** for **Minecraft 26.2**. The optional **Paper 26.2** relay lets clients share avatars with other players on a server.
 
-![Five CC0 VRoid sample avatars in Minecraft: Vivi, Victoria Rubin, Vita, Sakurada Fumiriya, and Darkness Shibu](https://cdn.modrinth.com/data/ff5U1PHn/images/28731bb1f1a75f5956c7d943cc0a41793f8810eb.png)
+![Vita facing the camera with relaxed, open arms in Minecraft, genshin toon style](https://cdn.modrinth.com/data/ff5U1PHn/images/ace47c8ebdb0dfef1edf76e0e4f89664db2793d0.png)
 
 ## Features
 
@@ -16,7 +16,9 @@ Play as your own VRM avatar in Minecraft Java. Celerant imports self-contained `
 
 ![Vita standing, walking, and jumping in Minecraft with the Endfield toon style](https://cdn.modrinth.com/data/ff5U1PHn/images/44d12078e61179e74958cc08a3ad5344225abe68.png)
 
-All five sample avatars from the screenshots, individually:
+![Four CC0 VRoid sample avatars in Minecraft: Vivi, Victoria Rubin, Vita, and Shibu](https://cdn.modrinth.com/data/ff5U1PHn/images/e5b7d11760a8f4fc2ce95ac4bee40f34ccd4e41c.png)
+
+All four sample avatars from the screenshots, individually:
 
 ![Vivi in Minecraft with the genshin toon style](https://cdn.modrinth.com/data/ff5U1PHn/images/5fda876684f706a9f92504b6b42db3f6b2cb9929.png)
 
@@ -24,9 +26,7 @@ All five sample avatars from the screenshots, individually:
 
 ![Vita in Minecraft with the endfield toon style](https://cdn.modrinth.com/data/ff5U1PHn/images/de0bbc902f18d57fc586c896bd6697ea66d7daf0.png)
 
-![Sakurada Fumiriya in Minecraft with the genshin toon style](https://cdn.modrinth.com/data/ff5U1PHn/images/892b40d04c65e1de857d279b17919343931a4a98.png)
-
-![Darkness Shibu in Minecraft with the zenless-zone-zero toon style](https://cdn.modrinth.com/data/ff5U1PHn/images/52bc519986a574ae8ebfeff69c7ef22c18e8e0b6.png)
+![Shibu in Minecraft with the genshin toon style](https://cdn.modrinth.com/data/ff5U1PHn/images/d6a0f69af3459bd76baf8d50e520d92169c76ac1.png)
 
 ## Requirements
 
@@ -82,7 +82,7 @@ See the [player guide](https://github.com/westernbear/celerant/blob/main/docs/RE
 
 ## Try a sample avatar
 
-The screenshots use five **VRoid Project** sample avatars released under [CC0 1.0](https://creativecommons.org/publicdomain/zero/1.0/): **Vivi** (`AvatarSample_E`, genshin style), **Victoria Rubin** (`AvatarSample_G`, zenless-zone-zero style), **Vita** (`AvatarSample_F`, endfield style), **Sakurada Fumiriya** (genshin style), and **Darkness Shibu** (`AvatarSample_D_Darkness`, zenless-zone-zero style), all captured in Minecraft with BSL 10.1.9 and Iris toon shading. Download the CC0 pack from [OpenGameArt](https://opengameart.org/content/vroid-studio-cc0-models), extract a ZIP (for example `avatarsample_f.zip` for Vita), and load the contained `.vrm`. Rename it to `avatar.vrm` if you follow the NeoForge commands above. Character models from commercial games are not used in these screenshots; load only models whose license you have verified.
+The screenshots use four **VRoid Project** sample avatars released under [CC0 1.0](https://creativecommons.org/publicdomain/zero/1.0/): **Vivi** (`AvatarSample_E`, genshin style), **Victoria Rubin** (`AvatarSample_G`, zenless-zone-zero style), **Vita** (`AvatarSample_F`, shown in the genshin style in the lead portrait and in the endfield style standing/walking/jumping), and **Shibu** (`AvatarSample_D`, genshin style), all captured in Minecraft with BSL 10.1.9 and Iris toon shading. Download the CC0 pack from [OpenGameArt](https://opengameart.org/content/vroid-studio-cc0-models), extract a ZIP (for example `avatarsample_f.zip` for Vita), and load the contained `.vrm`. Rename it to `avatar.vrm` if you follow the NeoForge commands above. Character models from commercial games are not used in these screenshots; load only models whose license you have verified.
 
 ## Avatar compatibility
 
@@ -118,6 +118,6 @@ Avatar replacement is client-side and works on ordinary servers. Shared avatar v
 
 Celerant is licensed under [AGPL-3.0-only](https://github.com/westernbear/celerant/blob/main/LICENSE).
 
-- Sample avatars: **Vivi**, **Victoria Rubin**, **Vita**, **Sakurada Fumiriya**, and **Darkness Shibu** by the VRoid Project, CC0 1.0.
+- Sample avatars: **Vivi**, **Victoria Rubin**, **Vita**, and **Shibu** by the VRoid Project, CC0 1.0.
 - Built with the [Celerant-compatible MCglTF build](https://github.com/westernbear/MCglTF), [Iris](https://modrinth.com/mod/iris), and [OneConfig](https://modrinth.com/mod/oneconfig).
 - Not affiliated with Mojang, Microsoft, pixiv, VRoid, or any ShaderPack author.
