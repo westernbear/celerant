@@ -39,11 +39,11 @@ class ToonStyleProfileTest {
 		assertEquals("zenless-zone-zero", root.get("celerantStyle").getAsString());
 		assertEquals(1.0, root.getAsJsonArray("lightDirectionMultiplier").get(0).getAsDouble());
 		assertEquals(0.70, root.getAsJsonArray("lightDirectionMultiplier").get(1).getAsDouble());
-		assertEquals(0.02, material.get("shadowOffset").getAsDouble());
-		assertEquals(0.255, material.get("shadowSmoothness").getAsDouble());
+		assertEquals(0.05, material.get("shadowOffset").getAsDouble());
+		assertEquals(0.216, material.get("shadowSmoothness").getAsDouble());
 		assertTrue(material.get("rimIntensity").getAsDouble() > 0.45);
-		assertEquals(4.25, material.get("rimPower").getAsDouble());
-		assertEquals(0.3375, material.get("blushIntensity").getAsDouble());
+		assertEquals(4.0, material.get("rimPower").getAsDouble());
+		assertEquals(0.2925, material.get("blushIntensity").getAsDouble(), 1.0E-9);
 		assertEquals(1.0, material.get("faceShadowStrength").getAsDouble());
 		assertEquals(1.0, material.get("baseColorFactor").getAsJsonArray().get(0).getAsDouble());
 		assertEquals("face.png", material.get("faceLightMap").getAsString());
@@ -65,13 +65,13 @@ class ToonStyleProfileTest {
 
 		assertEquals("endfield", root.get("celerantStyle").getAsString());
 		assertEquals(0.90, root.getAsJsonArray("lightDirectionMultiplier").get(1).getAsDouble());
-		assertEquals(0.415, material.get("shadowSmoothness").getAsDouble());
+		assertEquals(0.495, material.get("shadowSmoothness").getAsDouble());
 		assertTrue(material.get("shadowSmoothness").getAsDouble() > 0.30);
 		assertTrue(material.get("rimIntensity").getAsDouble() > 0.45);
 		assertTrue(material.get("rimPower").getAsDouble() < 5.0);
 		assertTrue(material.get("outlineWidth").getAsDouble() < 0.90);
-		assertEquals(0.68, material.get("faceShadowStrength").getAsDouble());
-		assertEquals(-0.14, material.get("faceShadowOffset").getAsDouble());
+		assertEquals(0.58, material.get("faceShadowStrength").getAsDouble());
+		assertEquals(-0.18, material.get("faceShadowOffset").getAsDouble());
 		assertEquals(1.0, material.get("baseColorFactor").getAsJsonArray().get(0).getAsDouble());
 		assertFalse(root.has("baseColorScale") && root.get("baseColorScale").getAsDouble() != 1.0);
 	}
@@ -87,9 +87,9 @@ class ToonStyleProfileTest {
 
 		assertEquals("zenless-zone-zero", root.get("celerantStyle").getAsString());
 		assertEquals(0.70, root.getAsJsonArray("lightDirectionMultiplier").get(1).getAsDouble());
-		assertEquals(0.02, material.get("shadowOffset").getAsDouble());
-		assertEquals(0.255, material.get("shadowSmoothness").getAsDouble());
-		assertEquals(4.25, material.get("rimPower").getAsDouble());
+		assertEquals(0.05, material.get("shadowOffset").getAsDouble());
+		assertEquals(0.216, material.get("shadowSmoothness").getAsDouble());
+		assertEquals(4.0, material.get("rimPower").getAsDouble());
 		assertTrue(root.has("celerantStyleBase"));
 
 		ToonStyleProfile.apply(profile, ToonStyle.GENSHIN);

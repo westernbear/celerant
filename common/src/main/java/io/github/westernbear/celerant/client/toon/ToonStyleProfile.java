@@ -158,47 +158,51 @@ public final class ToonStyleProfile {
 
 		switch (style) {
 			case ZENLESS_ZONE_ZERO -> {
-				setNumber(material, "shadowOffset", number(material, "shadowOffset", 0.0) + 0.02);
-				setNumber(material, "shadowSmoothness", number(material, "shadowSmoothness", 0.30) * 0.85);
+				// ZZZ is the punchier hybrid: tighter terminator bands pushed toward
+				// the lit side, strong matcap gloss on metal/leather, clear rim.
+				setNumber(material, "shadowOffset", number(material, "shadowOffset", 0.0) + 0.05);
+				setNumber(material, "shadowSmoothness", number(material, "shadowSmoothness", 0.30) * 0.72);
 				setNumber(material, "rimOffset", number(material, "rimOffset", 4.0));
 				setNumber(material, "rimThreshold", number(material, "rimThreshold", 0.15));
-				setNumber(material, "rimIntensity", number(material, "rimIntensity", 0.45) * 1.15 + 0.03);
-				setNumber(material, "rimPower", number(material, "rimPower", 5.0) * 0.85);
-				setNumber(material, "outlineWidth", number(material, "outlineWidth", 0.90) * 1.02);
+				setNumber(material, "rimIntensity", number(material, "rimIntensity", 0.45) * 1.25 + 0.05);
+				setNumber(material, "rimPower", number(material, "rimPower", 5.0) * 0.80);
+				setNumber(material, "outlineWidth", number(material, "outlineWidth", 0.90) * 1.08);
 				if (face) {
-					setNumber(material, "blushIntensity", number(material, "blushIntensity", 0.45) * 0.75);
+					setNumber(material, "blushIntensity", number(material, "blushIntensity", 0.45) * 0.65);
 					setNumber(material, "faceShadowStrength", number(material, "faceShadowStrength", 1.0));
 				}
 				if (hair) {
 					setNumber(material, "rimIntensity", number(material, "rimIntensity", 0.60) * 1.20);
-					setNumber(material, "nonMetalSpecular", number(material, "nonMetalSpecular", 0.80) * 1.10);
+					setNumber(material, "nonMetalSpecular", number(material, "nonMetalSpecular", 0.80) * 1.25);
 				}
 				if (metal || hasNumber(material, "metalSpecular")) {
-					setNumber(material, "metalSpecular", number(material, "metalSpecular", 0.90) * 1.05);
+					setNumber(material, "metalSpecular", number(material, "metalSpecular", 0.90) * 1.30);
 				}
-				scaleNumber(material, "specularShininess", 1.10);
+				scaleNumber(material, "specularShininess", 1.20);
 			}
 			case ENDFIELD -> {
+				// Endfield is the softer PBR-leaning hybrid: wide terminator bands,
+				// thin outlines, strong bounded rim, subdued face shadow.
 				setNumber(material, "shadowOffset", number(material, "shadowOffset", 0.0));
-				setNumber(material, "shadowSmoothness", number(material, "shadowSmoothness", 0.30) * 1.25 + 0.04);
+				setNumber(material, "shadowSmoothness", number(material, "shadowSmoothness", 0.30) * 1.45 + 0.06);
 				setNumber(material, "rimOffset", number(material, "rimOffset", 4.0));
 				setNumber(material, "rimThreshold", number(material, "rimThreshold", 0.15) * 0.85);
-				setNumber(material, "rimIntensity", number(material, "rimIntensity", 0.45) * 1.25 + 0.08);
-				setNumber(material, "rimPower", number(material, "rimPower", 5.0) * 0.75);
-				setNumber(material, "outlineWidth", number(material, "outlineWidth", 0.90) * 0.82);
+				setNumber(material, "rimIntensity", number(material, "rimIntensity", 0.45) * 1.35 + 0.10);
+				setNumber(material, "rimPower", number(material, "rimPower", 5.0) * 0.70);
+				setNumber(material, "outlineWidth", number(material, "outlineWidth", 0.90) * 0.70);
 				if (face) {
 					setNumber(material, "blushIntensity", number(material, "blushIntensity", 0.45) * 0.60);
-					setNumber(material, "faceShadowStrength", number(material, "faceShadowStrength", 1.0) * 0.68);
+					setNumber(material, "faceShadowStrength", number(material, "faceShadowStrength", 1.0) * 0.58);
 					if (!hasNumber(material, "faceShadowOffset")) {
-						material.addProperty("faceShadowOffset", -0.14);
+						material.addProperty("faceShadowOffset", -0.18);
 					}
 				}
 				if (hair) {
 					setNumber(material, "rimIntensity", number(material, "rimIntensity", 0.60) * 1.15);
 				}
-				scaleNumber(material, "nonMetalSpecular", 0.85);
+				scaleNumber(material, "nonMetalSpecular", 0.80);
 				if (metal || hasNumber(material, "metalSpecular")) {
-					scaleNumber(material, "metalSpecular", 0.90);
+					scaleNumber(material, "metalSpecular", 0.85);
 				}
 			}
 			default -> {

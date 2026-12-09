@@ -375,7 +375,7 @@
       "rimIntensity": 0.45,
       "rimPower": 5.0,
       "metalSpecular": 0.9,
-      "specularShininess": 30.0,
+      "specularShininess": 12.0,
       "matcapTexture": "sendagaya-toon-matcap-metal.png",
       "metallic": true
     },
@@ -435,7 +435,7 @@
       "rimIntensity": 0.45,
       "rimPower": 5.0,
       "metalSpecular": 0.9,
-      "specularShininess": 30.0,
+      "specularShininess": 12.0,
       "matcapTexture": "sendagaya-toon-matcap-metal.png",
       "metallic": true
     },
@@ -461,9 +461,9 @@
         1.0,
         1.0
       ],
-      "rimOffset": 3.0,
+      "rimOffset": 2.0,
       "rimThreshold": 0.15,
-      "rimIntensity": 0.3,
+      "rimIntensity": 0.18,
       "rimPower": 5.0,
       "nonMetalSpecular": 0.4,
       "specularShininess": 12.0
@@ -490,9 +490,9 @@
         1.0,
         1.0
       ],
-      "rimOffset": 3.0,
+      "rimOffset": 2.0,
       "rimThreshold": 0.15,
-      "rimIntensity": 0.3,
+      "rimIntensity": 0.18,
       "rimPower": 5.0,
       "nonMetalSpecular": 0.4,
       "specularShininess": 12.0
@@ -519,9 +519,9 @@
         1.0,
         1.0
       ],
-      "rimOffset": 3.0,
+      "rimOffset": 2.0,
       "rimThreshold": 0.15,
-      "rimIntensity": 0.3,
+      "rimIntensity": 0.18,
       "rimPower": 5.0,
       "nonMetalSpecular": 0.4,
       "specularShininess": 12.0
