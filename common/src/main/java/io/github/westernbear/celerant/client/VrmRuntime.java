@@ -123,7 +123,7 @@ public final class VrmRuntime {
 		return INSTANCE;
 	}
 
-	boolean load(String fileName, Vec3 fallbackPosition) {
+	public boolean load(String fileName, Vec3 fallbackPosition) {
 		Minecraft client = Minecraft.getInstance();
 		Path gameDirectory = client.gameDirectory.toPath();
 		return startLoad(client, () -> readModel(gameDirectory, fileName), fallbackPosition, null);
@@ -157,11 +157,11 @@ public final class VrmRuntime {
 		return true;
 	}
 
-	void place(Vec3 position) {
+	public void place(Vec3 position) {
 		this.position = position;
 	}
 
-	boolean setScale(float scale) {
+	public boolean setScale(float scale) {
 		if (!Float.isFinite(scale) || scale < 0.001F || scale > 100.0F) {
 			return false;
 		}
@@ -278,7 +278,7 @@ public final class VrmRuntime {
 		return expressions.values().stream().map(VrmExpression::name).toList();
 	}
 
-	boolean isLoading() {
+	public boolean isLoading() {
 		return loading;
 	}
 
@@ -286,7 +286,7 @@ public final class VrmRuntime {
 		return model != null;
 	}
 
-	String info() {
+	public String info() {
 		if (model == null) {
 			return loading ? "VRM: loading" : "VRM: not loaded";
 		}

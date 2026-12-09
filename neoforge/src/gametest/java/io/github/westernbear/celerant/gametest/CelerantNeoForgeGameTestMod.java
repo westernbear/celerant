@@ -16,6 +16,11 @@ public final class CelerantNeoForgeGameTestMod {
 		if (!Boolean.getBoolean("celerant.gametest")) {
 			return;
 		}
+		// Dev launches enable GlRenderPass.VALIDATION (IS_RUNNING_IN_IDE), whose
+		// loop over vertex format bindings crashes on Iris+Sodium shadow/multi
+		// draws in the NeoForge dev environment. This harness only captures
+		// screenshots, so run it with production validation behaviour.
+		net.minecraft.SharedConstants.IS_RUNNING_IN_IDE = false;
 		NeoForge.EVENT_BUS.addListener(CelerantNeoForgeGameTestMod::onClientTick);
 	}
 
