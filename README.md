@@ -4,9 +4,15 @@ Play as your own VRM avatar in Minecraft Java. Celerant imports self-contained `
 
 [Download](https://github.com/westernbear/celerant/releases/latest) · [Installation](#installation) · [Try a sample avatar](docs/README.md#try-a-sample-avatar) · [Get help](#support)
 
-![Sendagaya Shino facing the camera with relaxed, open arms in Minecraft](docs/images/example-sendagaya-shino-portrait.png)
+![Five VRoid sample avatars standing in Minecraft: Vivi, Victoria Rubin, Vita, Sakurada Fumiriya, and Darkness Shibu](docs/images/example-cast-hero.png)
 
-Sendagaya Shino shown in Minecraft with BSL 10.1.8 and Celerant's Endfield toon style. [Motion gallery and capture details](docs/images/README.md)
+Five CC0 VRoid Project sample avatars in Minecraft with BSL 10.1.9 and Celerant toon shading — Vivi (genshin style), Victoria Rubin (zenless-zone-zero), Vita (endfield), Sakurada Fumiriya (genshin), and Darkness Shibu (zenless-zone-zero). [All captures and capture details](docs/images/README.md)
+
+| Vivi (genshin) | Victoria Rubin (zzz) | Vita (endfield) | Sakurada Fumiriya (genshin) | Darkness Shibu (zzz) |
+| --- | --- | --- | --- | --- |
+| <img src="docs/images/example-vivi-portrait.png" width="200" alt="Vivi in Minecraft with the genshin toon style"> | <img src="docs/images/example-victoria-rubin-portrait.png" width="200" alt="Victoria Rubin in Minecraft with the zenless-zone-zero toon style"> | <img src="docs/images/example-vita-portrait.png" width="200" alt="Vita in Minecraft with the endfield toon style"> | <img src="docs/images/example-sakurada-fumiriya-portrait.png" width="200" alt="Sakurada Fumiriya in Minecraft with the genshin toon style"> | <img src="docs/images/example-darkness-shibu-portrait.png" width="200" alt="Darkness Shibu in Minecraft with the zenless-zone-zero toon style"> |
+
+![Vita standing, walking, and jumping in Minecraft](docs/images/example-vita-poses.png)
 
 ## What you can do
 
@@ -132,7 +138,7 @@ CELERANT_TOON_STYLE=endfield \
 ./scripts/toon-run-pack.sh /absolute/path/ShaderPack.zip
 ```
 
-As of 2026-08-25 on Iris 1.11.2 / MCglTF 2.3.2.8, the current Modrinth 26.2-compatible BSL R10.1.3, Complementary Reimagined r5.8.1, and Complementary Unbound r5.8.1 packs were inspected directly with a local validation VRM and each pack active. Height-matched comparisons against the official `UnityGenshinToonShader` images, ON/OFF/restored frames, opposed face lighting, and native plus 4× nearest-neighbour crops all passed the face SDF, material ramp, smooth normal, outline, rim/specular, and compositing gates after the Unity-aligned outline path and geometry-based blush/eye placement landed. All three packs kept source SHA-256 intact, `patched_entity_programs=0/9`, and restored pixel stability `1.000`. llvmpipe 1280×720 ON/OFF median frame times were BSL 753/785 ms, Reimagined 624/580 ms, and Unbound 716/630 ms. Those are software-renderer numbers, not real-GPU performance. Shipped README and example images use only the CC0 Sendagaya Shino sample under [`docs/examples/sendagaya-shino/`](docs/examples/sendagaya-shino/); copyrighted models stay in local-only validation runs.
+As of 2026-08-25 on Iris 1.11.2 / MCglTF 2.3.2.8, the current Modrinth 26.2-compatible BSL R10.1.3, Complementary Reimagined r5.8.1, and Complementary Unbound r5.8.1 packs were inspected directly with a local validation VRM and each pack active. Height-matched comparisons against the official `UnityGenshinToonShader` images, ON/OFF/restored frames, opposed face lighting, and native plus 4× nearest-neighbour crops all passed the face SDF, material ramp, smooth normal, outline, rim/specular, and compositing gates after the Unity-aligned outline path and geometry-based blush/eye placement landed. All three packs kept source SHA-256 intact, `patched_entity_programs=0/9`, and restored pixel stability `1.000`. llvmpipe 1280×720 ON/OFF median frame times were BSL 753/785 ms, Reimagined 624/580 ms, and Unbound 716/630 ms. Those are software-renderer numbers, not real-GPU performance. Shipped README and example images use only CC0 VRoid Project sample models, captured as described in [`docs/images/`](docs/images/README.md) (the Sendagaya Shino sidecar example remains under [`docs/examples/sendagaya-shino/`](docs/examples/sendagaya-shino/)); copyrighted models stay in local-only validation runs.
 
 Local MCglTF builds override Maven during capture and GameTest:
 

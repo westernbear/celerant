@@ -41,9 +41,9 @@ Both quickstarts change the player model on your client. Separate multiplayer av
 
 ## Try a sample avatar
 
-[Download Sendagaya Shino](https://opengameart.org/sites/default/files/sendagaya_shino.zip), extract the ZIP, and use the `.vrm` in the quickstart for your loader. Rename it to `avatar.vrm` if you follow the NeoForge commands above. Model by the VRoid Project, released under [CC0 1.0](https://creativecommons.org/publicdomain/zero/1.0/). [Official model terms](https://vroid.pixiv.help/hc/en-us/articles/360013482714-Sendagaya-Shino) · [Download mirror and attribution](https://opengameart.org/content/vroid-studio-cc0-models)
+[Download Vita (AvatarSample_F)](https://opengameart.org/sites/default/files/avatarsample_f.zip), extract the ZIP, and use the `.vrm` in the quickstart for your loader. Rename it to `avatar.vrm` if you follow the NeoForge commands above. Models by the VRoid Project, released under [CC0 1.0](https://creativecommons.org/publicdomain/zero/1.0/); the same CC0 pack also contains Vivi, Victoria Rubin, Sakurada Fumiriya, Darkness Shibu, and Sendagaya Shino samples. [Official model terms](https://vroid.pixiv.help/hc/en-us/articles/4402614652569-Do-VRoid-Studio-s-sample-models-come-with-conditions-of-use) · [Download mirror and attribution](https://opengameart.org/content/vroid-studio-cc0-models)
 
-![Sendagaya Shino standing, walking, and jumping in third person](images/example-sendagaya-shino-poses.png)
+![Vita standing, walking, and jumping in third person](images/example-vita-poses.png)
 
 The gallery uses an active Iris ShaderPack and the Endfield toon style. The first-avatar steps work with the extracted VRM. See [capture details](images/README.md) and [sidecar tools](examples/sendagaya-shino/README.md) for customizing its materials.
 

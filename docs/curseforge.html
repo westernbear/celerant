@@ -1,0 +1,97 @@
+<!-- Paste into the CurseForge Authors Console description editor (HTML mode), replacing the old description. Mirrors docs/modrinth.md; image URLs are the Modrinth gallery CDN copies. -->
+<p>Currently in early beta stage, please report any issues you have met.</p>
+<p>Play as your own VRM avatar in Minecraft Java. Celerant imports self-contained <code>.vrm</code> models from VRoid Studio or any VRM 0.x / 1.0 tool and uses them as your local player model on <strong>Fabric</strong> and <strong>NeoForge</strong> for <strong>Minecraft 26.2</strong>. The optional <strong>Paper 26.2</strong> relay lets clients share avatars with other players on a server.</p>
+<p><img alt="Five CC0 VRoid sample avatars in Minecraft: Vivi, Victoria Rubin, Vita, Sakurada Fumiriya, and Darkness Shibu" src="https://cdn.modrinth.com/data/ff5U1PHn/images/28731bb1f1a75f5956c7d943cc0a41793f8810eb.png" /></p>
+<h2>Features</h2>
+<ul>
+<li>Use a VRM 0.x or 1.0 model as your player avatar in first and third person.</li>
+<li>Minecraft walk, sprint, jump, crouch, ride, swim, attack, and elytra poses are retargeted to the VRM humanoid rig.</li>
+<li>Spring bone simulation with gravity, stiffness, drag, and sphere/capsule colliders.</li>
+<li>Place an avatar in the world to preview its scale, expressions, and materials.</li>
+<li>Iris-compatible toon shading with authored or automatically generated material profiles, face SDF, ramps, rim light, outlines, and metal/matcap response.</li>
+<li>Toon styles: <code>genshin</code>, <code>zenless-zone-zero</code> (<code>zzz</code>), and <code>endfield</code>.</li>
+<li>OneConfig control center: press <code>V</code> in game to load, place, style, or unload an avatar.</li>
+<li>Commands: <code>/celerant vrm load</code>, <code>avatar</code>, <code>here</code>, <code>unload</code>, and related subcommands.</li>
+<li>Optional Paper 26.2 relay for shared avatars on multiplayer servers.</li>
+</ul>
+<p><img alt="Vita standing, walking, and jumping in Minecraft with the Endfield toon style" src="https://cdn.modrinth.com/data/ff5U1PHn/images/44d12078e61179e74958cc08a3ad5344225abe68.png" /></p>
+<p>All five sample avatars from the screenshots, individually:</p>
+<p><img alt="Vivi in Minecraft with the genshin toon style" src="https://cdn.modrinth.com/data/ff5U1PHn/images/5fda876684f706a9f92504b6b42db3f6b2cb9929.png" /></p>
+<p><img alt="Victoria Rubin in Minecraft with the zenless-zone-zero toon style" src="https://cdn.modrinth.com/data/ff5U1PHn/images/8e39f2152ed7707060a9abddb074878431abf314.png" /></p>
+<p><img alt="Vita in Minecraft with the endfield toon style" src="https://cdn.modrinth.com/data/ff5U1PHn/images/de0bbc902f18d57fc586c896bd6697ea66d7daf0.png" /></p>
+<p><img alt="Sakurada Fumiriya in Minecraft with the genshin toon style" src="https://cdn.modrinth.com/data/ff5U1PHn/images/892b40d04c65e1de857d279b17919343931a4a98.png" /></p>
+<p><img alt="Darkness Shibu in Minecraft with the zenless-zone-zero toon style" src="https://cdn.modrinth.com/data/ff5U1PHn/images/52bc519986a574ae8ebfeff69c7ef22c18e8e0b6.png" /></p>
+<h2>Requirements</h2>
+<ul>
+<li><strong>Minecraft Java 26.2</strong> and <strong>Java 25</strong>.</li>
+<li><strong>Fabric Loader 0.19.3+</strong> or <strong>NeoForge 26.2.0.1-beta+</strong>.</li>
+<li><strong>MCglTF 26.2-2.4.0 (Celerant-compatible build)</strong> for both loaders. Use the JARs from the <a href="https://github.com/westernbear/MCglTF/releases/tag/v26.2-2.4.0">westernbear/MCglTF release</a>; other MCglTF builds do not include the ToonShader API Celerant needs.</li>
+<li><strong>Paper 26.2</strong> and <strong>Java 25</strong> for the optional server relay.</li>
+</ul>
+<h3>Fabric</h3>
+<p>Install these alongside <code>Celerant-Fabric-*.jar</code>:</p>
+<ul>
+<li><a href="https://modrinth.com/mod/fabric-api">Fabric API</a></li>
+<li><a href="https://modrinth.com/mod/iris">Iris</a> with <a href="https://modrinth.com/mod/sodium">Sodium</a></li>
+<li><a href="https://modrinth.com/mod/oneconfig">OneConfig</a></li>
+<li><a href="https://github.com/westernbear/MCglTF/releases/tag/v26.2-2.4.0">MCglTF Fabric 26.2-2.4.0</a></li>
+</ul>
+<p>Fabric requires Iris and OneConfig for startup. ShaderPacks can stay disabled when loading an avatar.</p>
+<h3>NeoForge</h3>
+<p>Install <code>Celerant-NeoForge-*.jar</code> with <a href="https://github.com/westernbear/MCglTF/releases/tag/v26.2-2.4.0">MCglTF NeoForge 26.2-2.4.0</a>.</p>
+<p><a href="https://modrinth.com/mod/iris">Iris</a> and <a href="https://modrinth.com/mod/sodium">Sodium</a> are optional and only needed for toon shading with a ShaderPack.</p>
+<h2>Installation</h2>
+<p>Download the client JAR for your loader from the <strong>Versions</strong> tab and place it in the instance's <code>mods</code> folder with the dependencies above. The Paper JAR goes in the server's <code>plugins/</code> folder.</p>
+<h3>Fabric</h3>
+<ol>
+<li>Enter a world and press <code>V</code> to open the <strong>Celerant VRM</strong> control center.</li>
+<li>Under <strong>VRM model</strong>, choose a self-contained <code>.vrm</code> file and select <strong>Load selected VRM</strong>.</li>
+<li>Enable <strong>Replace local player</strong> under <strong>Avatar</strong>, then switch to third person with <code>F5</code>.</li>
+</ol>
+<h3>NeoForge</h3>
+<ol>
+<li>Put your avatar in <code>celerant/models/</code> inside the Minecraft instance directory.</li>
+<li>Run <code>/celerant vrm load avatar.vrm</code> and <code>/celerant vrm avatar true</code>.</li>
+<li>Switch to third person with <code>F5</code>.</li>
+</ol>
+<h3>Paper</h3>
+<p>The Paper plugin is optional and only needed for shared avatars.</p>
+<ol>
+<li>Download the Paper JAR from the <strong>Versions</strong> tab and place it in the server's <code>plugins/</code> folder.</li>
+<li>Restart the server.</li>
+<li>Clients with Celerant installed can share avatars through the relay. Clients without the mod ignore the channels.</li>
+</ol>
+<p>The relay stores only opaque ciphertext and never writes plaintext VRM data.</p>
+<p>See the <a href="https://github.com/westernbear/celerant/blob/main/docs/README.md">player guide</a> for the full walkthrough, troubleshooting, and multiplayer scope.</p>
+<h2>Try a sample avatar</h2>
+<p>The screenshots use five <strong>VRoid Project</strong> sample avatars released under <a href="https://creativecommons.org/publicdomain/zero/1.0/">CC0 1.0</a>: <strong>Vivi</strong> (<code>AvatarSample_E</code>, genshin style), <strong>Victoria Rubin</strong> (<code>AvatarSample_G</code>, zenless-zone-zero style), <strong>Vita</strong> (<code>AvatarSample_F</code>, endfield style), <strong>Sakurada Fumiriya</strong> (genshin style), and <strong>Darkness Shibu</strong> (<code>AvatarSample_D_Darkness</code>, zenless-zone-zero style), all captured in Minecraft with BSL 10.1.9 and Iris toon shading. Download the CC0 pack from <a href="https://opengameart.org/content/vroid-studio-cc0-models">OpenGameArt</a>, extract a ZIP (for example <code>avatarsample_f.zip</code> for Vita), and load the contained <code>.vrm</code>. Rename it to <code>avatar.vrm</code> if you follow the NeoForge commands above. Character models from commercial games are not used in these screenshots; load only models whose license you have verified.</p>
+<h2>Avatar compatibility</h2>
+<ul>
+<li>VRM 0.x and VRM 1.0 humanoid models with at least <code>hips</code>, <code>spine</code>, <code>head</code>, both upper/lower arms and hands, and both upper/lower legs and feet (15 joints) in a valid hierarchy.</li>
+<li>Assets must be self-contained. Directory escapes, symlink escapes, files over 256 MiB, and glTF assets that need external references are rejected.</li>
+<li>Humanoid-node glTF matrices are supported when they decompose losslessly to TRS.</li>
+<li>VRM first-person annotations hide head meshes, and a non-zero VRM0 <code>firstPersonBoneOffset</code> is converted to the Minecraft eye anchor.</li>
+<li>Vanilla armor, held items, capes, and elytra render layers are hidden in avatar mode; their poses still drive the VRM rig.</li>
+</ul>
+<p>Celerant does not bundle avatars. You are responsible for the license and terms of the models you load.</p>
+<h2>Toon shading</h2>
+<p>With Iris active, Celerant draws the avatar through MCglTF's separate ToonShader path and composites it over the ShaderPack scene. It does not modify, store, or redistribute ShaderPack ZIPs, GLSL, or G-buffer data, and unknown ShaderPack storage formats are never guessed.</p>
+<p>If a model has no <code>model.vrm.toon.json</code> sidecar, Celerant derives one and its LightMap, face SDF, ramp, and matcap textures beside the <code>.vrm</code> on load. Existing profiles keep their textures and receive the selected numeric toon style. <strong>Generate Toon assets</strong> under <strong>Rendering</strong> can retry derivation and reports when no face material was identified.</p>
+<p>ShaderPacks are optional; without one, MCglTF's standard MToon rendering is used.</p>
+<h2>Multiplayer</h2>
+<p>Avatar replacement is client-side and works on ordinary servers. Shared avatar visibility requires a Celerant client (Fabric or NeoForge) plus the optional Paper 26.2 relay; install the Paper JAR from the <strong>Versions</strong> tab on the server. Clients without the mod ignore its plugin channels.</p>
+<h2>Links</h2>
+<ul>
+<li><a href="https://github.com/westernbear/celerant">Source code</a></li>
+<li><a href="https://github.com/westernbear/celerant/blob/main/docs/README.md">Player guide</a></li>
+<li><a href="https://github.com/westernbear/celerant/blob/main/CHANGELOG.md">Changelog</a></li>
+<li><a href="https://github.com/westernbear/celerant/issues">Issue tracker</a></li>
+<li><a href="https://github.com/westernbear/celerant/blob/main/api/README.md">Public API for mod developers</a></li>
+</ul>
+<h2>License and credits</h2>
+<p>Celerant is licensed under <a href="https://github.com/westernbear/celerant/blob/main/LICENSE">AGPL-3.0-only</a>.</p>
+<ul>
+<li>Sample avatars: <strong>Vivi</strong>, <strong>Victoria Rubin</strong>, <strong>Vita</strong>, <strong>Sakurada Fumiriya</strong>, and <strong>Darkness Shibu</strong> by the VRoid Project, CC0 1.0.</li>
+<li>Built with the <a href="https://github.com/westernbear/MCglTF">Celerant-compatible MCglTF build</a>, <a href="https://modrinth.com/mod/iris">Iris</a>, and <a href="https://modrinth.com/mod/oneconfig">OneConfig</a>.</li>
+<li>Not affiliated with Mojang, Microsoft, pixiv, VRoid, or any ShaderPack author.</li>
+</ul>

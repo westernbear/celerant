@@ -9,7 +9,7 @@
 - Local avatar locomotion lowers the arms from each VRM's rest pose and applies eye counter-rotation with either locomotion path.
 - Toon styles (`genshin`, `zenless-zone-zero`, `endfield`) now record the numeric baseline in the profile and restore it before re-applying, so switching a style no longer compounds multipliers on an already-styled profile.
 - Fix the `명조` alias, which incorrectly selected the Zenless Zone Zero style while Wuthering Waves has no style mapping.
-- Show the CC0 Sendagaya Shino model standing, walking, and jumping with the Endfield style and Complementary Unbound r5.10.1 active.
+- Show five CC0 VRoid Project sample avatars (Vivi, Victoria Rubin, Vita, Sakurada Fumiriya, Darkness Shibu) in the genshin, zenless-zone-zero, and endfield toon styles with BSL 10.1.9 active, including Vita walking and jumping; refresh the Modrinth gallery, icon, and social preview to match.
 - Migrate to Fabric + NeoForge multiloader layout (`api`, `common`, `fabric`, `neoforge`) aligned with MCglTF 26.2-2.4.0.
 - Add public `celerant-api` module (`CelerantApi`, `VrmAvatarHandle`, lifecycle listeners, `LocoParams`).
 - Introduce `ICelerantPlatformHelper` / `ServiceLoader` platform bridge for rendering, networking, config, and Iris probes.
