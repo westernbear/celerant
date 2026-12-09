@@ -2,6 +2,7 @@ plugins {
 	id 'multiloader-loader'
 	id 'net.neoforged.moddev'
 	id 'com.modrinth.minotaur'
+	id 'net.darkhax.curseforgegradle'
 }
 
 base {
@@ -163,4 +164,25 @@ modrinth {
 	dependencies {
 		optional.project 'iris'
 	}
+}
+
+tasks.register('curseforge', net.darkhax.curseforgegradle.TaskPublishCurseForge) {
+	group = 'publishing'
+	description = 'Upload the NeoForge JAR to CurseForge'
+	apiToken = rootProject.curseforgeToken()
+	disableVersionDetection()
+	doFirst {
+		if (!apiToken) throw new GradleException('CURSEFORGE_API_TOKEN is not set')
+		if (!rootProject.curseforgeProjectId()) throw new GradleException('CURSEFORGE_PROJECT_ID (or -Pcurseforge_project_id) is not set')
+	}
+	def main = upload(rootProject.curseforgeProjectId() ?: '0', jar)
+	main.displayName = "${mod_name} ${project.version} (NeoForge)"
+	main.releaseType = rootProject.modrinthVersionType(project.version.toString()) == 'release' ? 'release' : 'beta'
+	main.changelog = rootProject.modrinthChangelog()
+	main.changelogType = 'markdown'
+	main.addModLoader('NeoForge')
+	main.addJavaVersion('Java 25')
+	main.addGameVersion(minecraft_version)
+	main.addEnvironment('Client')
+		main.addOptional('irisshaders')
 }

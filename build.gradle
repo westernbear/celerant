@@ -2,6 +2,7 @@ plugins {
 	id 'net.fabricmc.fabric-loom' version '1.17.17' apply false
 	id 'net.neoforged.moddev' version '2.0.141' apply false
 	id 'com.modrinth.minotaur' version '2.10.0' apply false
+	id 'net.darkhax.curseforgegradle' version '1.3.33' apply false
 }
 
 // Shared by the loader Modrinth tasks.
@@ -31,6 +32,18 @@ tasks.register('runNeoForgeClientGameTest') {
 	group = 'verification'
 	description = 'Run NeoForge client GameTest smoke harness'
 	dependsOn ':neoforge:runClientGameTest'
+}
+
+// CurseForge project ID (numeric); the project itself must be created in the CurseForge Authors Console.
+ext.curseforgeProjectId = {
+	System.getenv('CURSEFORGE_PROJECT_ID') ?: providers.gradleProperty('curseforge_project_id').orNull
+}
+ext.curseforgeToken = { System.getenv('CURSEFORGE_API_TOKEN') }
+
+tasks.register('publishCurseForge') {
+	group = 'publish'
+	description = 'Upload the Fabric and NeoForge release JARs to CurseForge (requires CURSEFORGE_API_TOKEN and CURSEFORGE_PROJECT_ID)'
+	dependsOn ':fabric:curseforge', ':neoforge:curseforge'
 }
 
 tasks.register('publishModrinth') {

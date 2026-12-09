@@ -35,6 +35,8 @@ jobs:
     timeout-minutes: 60
     env:
       MODRINTH_ACCESS_TOKEN: ${{ secrets.MODRINTH_ACCESS_TOKEN }}
+      CURSEFORGE_API_TOKEN: ${{ secrets.CURSEFORGE_API_TOKEN }}
+      CURSEFORGE_PROJECT_ID: ${{ vars.CURSEFORGE_PROJECT_ID }}
     steps:
       - uses: actions/checkout@v6
       - uses: actions/setup-java@v5
@@ -74,6 +76,13 @@ jobs:
           name: celerant-fabric-${{ needs.version.outputs.version }}
           path: release/fabric/*.jar
           if-no-files-found: error
+      - name: Publish Fabric to CurseForge
+        if: ${{ env.CURSEFORGE_API_TOKEN != '' && env.CURSEFORGE_PROJECT_ID != '' }}
+        run: |
+          ./gradlew :fabric:curseforge --no-daemon --stacktrace \
+            -PlocalMcgltfApi="$LOCAL_MCGLTF_API" \
+            -PlocalMcgltfCommon="$LOCAL_MCGLTF_COMMON" \
+            -PlocalMcgltfFabric="$LOCAL_MCGLTF_FABRIC"
       - name: Publish Fabric to Modrinth
         if: ${{ env.MODRINTH_ACCESS_TOKEN != '' }}
         run: |
@@ -88,6 +97,8 @@ jobs:
     timeout-minutes: 60
     env:
       MODRINTH_ACCESS_TOKEN: ${{ secrets.MODRINTH_ACCESS_TOKEN }}
+      CURSEFORGE_API_TOKEN: ${{ secrets.CURSEFORGE_API_TOKEN }}
+      CURSEFORGE_PROJECT_ID: ${{ vars.CURSEFORGE_PROJECT_ID }}
     steps:
       - uses: actions/checkout@v6
       - uses: actions/setup-java@v5
@@ -129,6 +140,13 @@ jobs:
           name: celerant-neoforge-${{ needs.version.outputs.version }}
           path: release/neoforge/*.jar
           if-no-files-found: error
+      - name: Publish NeoForge to CurseForge
+        if: ${{ env.CURSEFORGE_API_TOKEN != '' && env.CURSEFORGE_PROJECT_ID != '' }}
+        run: |
+          ./gradlew :neoforge:curseforge --no-daemon --stacktrace \
+            -PlocalMcgltfApi="$LOCAL_MCGLTF_API" \
+            -PlocalMcgltfCommon="$LOCAL_MCGLTF_COMMON" \
+            -PlocalMcgltfNeoForge="$LOCAL_MCGLTF_NEOFORGE"
       - name: Publish NeoForge to Modrinth
         if: ${{ env.MODRINTH_ACCESS_TOKEN != '' }}
         run: |

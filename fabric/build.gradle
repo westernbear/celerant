@@ -2,6 +2,7 @@ plugins {
 	id 'net.fabricmc.fabric-loom'
 	id 'multiloader-loader'
 	id 'com.modrinth.minotaur'
+	id 'net.darkhax.curseforgegradle'
 }
 
 base {
@@ -151,4 +152,25 @@ modrinth {
 		required.project 'iris'
 		required.project 'oneconfig'
 	}
+}
+
+tasks.register('curseforge', net.darkhax.curseforgegradle.TaskPublishCurseForge) {
+	group = 'publishing'
+	description = 'Upload the Fabric JAR to CurseForge'
+	apiToken = rootProject.curseforgeToken()
+	disableVersionDetection()
+	doFirst {
+		if (!apiToken) throw new GradleException('CURSEFORGE_API_TOKEN is not set')
+		if (!rootProject.curseforgeProjectId()) throw new GradleException('CURSEFORGE_PROJECT_ID (or -Pcurseforge_project_id) is not set')
+	}
+	def main = upload(rootProject.curseforgeProjectId() ?: '0', jar)
+	main.displayName = "${mod_name} ${project.version} (Fabric)"
+	main.releaseType = rootProject.modrinthVersionType(project.version.toString()) == 'release' ? 'release' : 'beta'
+	main.changelog = rootProject.modrinthChangelog()
+	main.changelogType = 'markdown'
+	main.addModLoader('Fabric')
+	main.addJavaVersion('Java 25')
+	main.addGameVersion(minecraft_version)
+	main.addEnvironment('Client')
+		main.addRequirement('fabric-api', 'irisshaders', 'oneconfig')
 }

@@ -23,3 +23,15 @@ The Paper plugin is a separate build, so publish it separately:
 ```bash
 MODRINTH_ACCESS_TOKEN=... ./gradlew -p celerant-paper build modrinth
 ```
+
+## Publishing to CurseForge
+
+CurseForge project ID `1860473` is set as `curseforge_project_id` in `gradle.properties` (override with `CURSEFORGE_PROJECT_ID`). Tag pushes upload the Fabric and NeoForge JARs when the `CURSEFORGE_API_TOKEN` repository secret is set; the project ID can also be provided as a `CURSEFORGE_PROJECT_ID` repository variable. Create the token as an upload API token in the CurseForge Authors Console.
+
+```bash
+CURSEFORGE_API_TOKEN=... ./gradlew publishCurseForge \
+  -PlocalMcgltfApi=... -PlocalMcgltfCommon=... \
+  -PlocalMcgltfFabric=... -PlocalMcgltfNeoForge=...
+```
+
+The Paper plugin is not published to CurseForge (it would need a separate Bukkit project).
