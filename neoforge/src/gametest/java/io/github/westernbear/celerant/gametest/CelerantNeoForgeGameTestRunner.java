@@ -39,7 +39,7 @@ public final class CelerantNeoForgeGameTestRunner {
 	private static boolean failed;
 	private static boolean worldRequested;
 	private static String captureName;
-	private static boolean shotDone;
+	private static volatile boolean shotDone;
 	private static int captureStep;
 
 	private CelerantNeoForgeGameTestRunner() {
@@ -98,6 +98,8 @@ public final class CelerantNeoForgeGameTestRunner {
 		switch (phase) {
 			case WAIT_WORLD -> {
 				if (client.level != null && client.player != null) {
+					require(!Boolean.getBoolean("celerant.gametest.requireShaderPack")
+						|| Services.PLATFORM.isShaderPackInUse(), "configured Iris ShaderPack must be active");
 					next(visualMode() ? Phase.PREP_MODEL : Phase.RUN_SMOKE);
 				} else if (!worldRequested && client.gui.overlay() == null) {
 					// NeoForge has no client GameTest harness; open a fresh flat test world ourselves.
@@ -182,31 +184,23 @@ public final class CelerantNeoForgeGameTestRunner {
 				if (phaseTicks == 1) {
 					client.player.setYRot(180.0F);
 					client.player.setXRot(5.0F);
+					switch (captureStep) {
+						case 0, 2 -> ToonShader.setEnabled(true);
+						case 1 -> ToonShader.setEnabled(false);
+						case 3 -> send(client, "time set 1000");
+						case 4 -> send(client, "time set 11000");
+						default -> throw new IllegalStateException("unexpected capture step " + captureStep);
+					}
 				}
 				if (!shotDone && phaseTicks == 40) {
+					// Read the framebuffer after the new render state has reached it.
 					switch (captureStep) {
-						case 0 -> {
-							ToonShader.setEnabled(true);
-							capture(client, "on");
-						}
-						case 1 -> {
-							ToonShader.setEnabled(false);
-							capture(client, "off");
-						}
-						case 2 -> {
-							ToonShader.setEnabled(true);
-							capture(client, "restored");
-						}
-						case 3 -> {
-							send(client, "time set 1000");
-							capture(client, "east");
-						}
-						case 4 -> {
-							send(client, "time set 11000");
-							capture(client, "west");
-						}
-						default -> {
-						}
+						case 0 -> capture(client, "on");
+						case 1 -> capture(client, "off");
+						case 2 -> capture(client, "restored");
+						case 3 -> capture(client, "east");
+						case 4 -> capture(client, "west");
+						default -> throw new IllegalStateException("unexpected capture step " + captureStep);
 					}
 				} else if (shotDone && captureName != null) {
 					captureName = null;

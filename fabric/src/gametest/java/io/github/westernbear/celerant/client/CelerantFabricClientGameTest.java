@@ -3,6 +3,7 @@ package io.github.westernbear.celerant.client;
 import java.awt.image.BufferedImage;
 import java.io.IOException;
 import java.lang.reflect.Field;
+import java.lang.reflect.Method;
 import java.net.URISyntaxException;
 import java.nio.ByteBuffer;
 import java.nio.ByteOrder;
@@ -373,8 +374,13 @@ public final class CelerantFabricClientGameTest implements FabricClientGameTest 
 	private static void selectOneConfigFile(ClientGameTestContext context, Path selected) {
 		lastOneConfigFileDialog = null;
 		nextOneConfigFileSelection = selected;
-		clickUiRowControl(context, "VRM model", "OnClick :");
-		context.waitFor(client -> lastOneConfigFileDialog != null && selected.toString().equals(
+		clickUiRowControl(context, "VRM model", "ContentDescription : [Browse]");
+		try {
+			context.waitFor(client -> lastOneConfigFileDialog != null, 400);
+		} catch (AssertionError exception) {
+			throw new AssertionError("OneConfig Browse did not open the file picker", exception);
+		}
+		context.waitFor(client -> selected.toString().equals(
 			CelerantConfig.INSTANCE.getTree().getProp("modelPath").get()), 400);
 	}
 
@@ -396,11 +402,29 @@ public final class CelerantFabricClientGameTest implements FabricClientGameTest 
 			case "Interface" -> "Runtime status";
 			default -> throw new AssertionError("unknown OneConfig category: " + category);
 		};
-		context.waitFor(client -> hasUiText(client, marker), 200);
+		// OneConfig composes the next category while it is still sliding into view.
+		UiBounds[] previous = {null};
+		int[] stableTicks = {0};
+		try {
+			context.waitFor(client -> {
+				UiBounds current = semanticNodes(client).stream()
+					.filter(node -> hasExactText(semanticConfig(node), marker))
+					.map(CelerantFabricClientGameTest::semanticBounds)
+					.filter(UiBounds::hasArea)
+					.findFirst().orElse(null);
+				stableTicks[0] = current != null && current.equals(previous[0]) ? stableTicks[0] + 1 : 0;
+				previous[0] = current;
+				return stableTicks[0] >= 3;
+			}, 200);
+		} catch (AssertionError exception) {
+			throw new AssertionError("OneConfig category did not settle: " + category, exception);
+		}
 	}
 
 	private static void clickUiRowControl(ClientGameTestContext context, String title, String semanticKey) {
-		clickUiBounds(context, context.computeOnClient(client -> findRowControlBounds(client, title, semanticKey)));
+		UiBounds bounds = context.computeOnClient(client -> findRowControlBounds(client, title, semanticKey));
+		require(bounds.hasArea(), "OneConfig control is clipped: " + title + " / " + semanticKey);
+		clickUiBounds(context, bounds);
 		context.waitTicks(3);
 	}
 
@@ -433,8 +457,11 @@ public final class CelerantFabricClientGameTest implements FabricClientGameTest 
 	}
 
 	private static void assertUiText(ClientGameTestContext context, String text) {
-		require(context.computeOnClient(client -> hasUiText(client, text)),
-			"OneConfig screen must expose: " + text);
+		try {
+			context.waitFor(client -> hasUiText(client, text), 400);
+		} catch (AssertionError exception) {
+			throw new AssertionError("OneConfig screen must expose: " + text, exception);
+		}
 	}
 
 	private static void assertCelerantOneConfigRoute(ClientGameTestContext context) {
@@ -548,15 +575,26 @@ public final class CelerantFabricClientGameTest implements FabricClientGameTest 
 	}
 
 	private static UiBounds findRowControlBounds(Minecraft client, String title, String semanticKey) {
+		return semanticBounds(findRowControlNode(client, title, semanticKey));
+	}
+
+	private static Object findRowControlNode(Minecraft client, String title, String semanticKey) {
 		Object row = findSettingRow(client, title);
-		UiBounds best = null;
+		Object best = null;
+		float bestLeft = 0.0F;
 		for (Object node : descendants(row)) {
-			if (!semanticConfig(node).contains(semanticKey)) {
+			String config = semanticConfig(node);
+			if (!config.contains(semanticKey)) {
 				continue;
 			}
-			UiBounds bounds = semanticBounds(node);
-			if (best == null || bounds.left() > best.left()) {
-				best = bounds;
+			// The row's trailing overflow button ("More actions") is not the row control.
+			if (semanticKey.startsWith("OnClick") && config.contains("ContentDescription : [More actions.")) {
+				continue;
+			}
+			float left = semanticBounds(node).left();
+			if (best == null || left > bestLeft) {
+				best = node;
+				bestLeft = left;
 			}
 		}
 		if (best == null) {
@@ -602,13 +640,38 @@ public final class CelerantFabricClientGameTest implements FabricClientGameTest 
 
 	private static List<Object> semanticNodes(Minecraft client) {
 		try {
-			Object scene = reflectedField(client.gui.screen(), "sceneOrNull");
-			Object owner = reflectedField(scene, "mainOwner");
+			Object scene = composeScene(client.gui.screen());
+			Object owner = mainOwner(scene);
 			Object semanticsOwner = owner.getClass().getMethod("getSemanticsOwner").invoke(owner);
 			Object root = semanticsOwner.getClass().getMethod("getUnmergedRootSemanticsNode").invoke(semanticsOwner);
 			return descendants(root);
 		} catch (ReflectiveOperationException exception) {
 			throw new AssertionError("could not inspect OneConfig semantics", exception);
+		}
+	}
+
+	private static Object composeScene(Object screen) throws ReflectiveOperationException {
+		// PolyCompose 3.x ComposeScreen holds sceneHandle (SceneHandle#getScene);
+		// older versions exposed sceneOrNull directly.
+		try {
+			Object handle = reflectedField(screen, "sceneHandle");
+			if (handle != null) {
+				return handle.getClass().getMethod("getScene").invoke(handle);
+			}
+		} catch (ReflectiveOperationException ignored) {
+			// Fall through to the legacy field.
+		}
+		return reflectedField(screen, "sceneOrNull");
+	}
+
+	private static Object mainOwner(Object scene) throws ReflectiveOperationException {
+		try {
+			return reflectedField(scene, "mainOwner");
+		} catch (NoSuchFieldException ignored) {
+			// PlatformLayersComposeSceneImpl creates the owner lazily via getMainOwner().
+			Method method = scene.getClass().getDeclaredMethod("getMainOwner");
+			method.setAccessible(true);
+			return method.invoke(scene);
 		}
 	}
 
@@ -700,6 +763,10 @@ public final class CelerantFabricClientGameTest implements FabricClientGameTest 
 	private record UiPoint(float x, float y) { }
 
 	private record UiBounds(float left, float top, float right, float bottom) {
+		boolean hasArea() {
+			return width() > 0.0F && height() > 0.0F;
+		}
+
 		float width() {
 			return right - left;
 		}
@@ -1928,6 +1995,8 @@ public final class CelerantFabricClientGameTest implements FabricClientGameTest 
 
 	private static void verifyRuntimeToonShader(ClientGameTestContext context) {
 		Path[] screenshots = captureToonComparison(context, "celerant-vrm-toon");
+		assertMagenta(screenshots[0], "toon ON screenshot must contain the VRM");
+		assertMagenta(screenshots[2], "restored toon screenshot must contain the VRM");
 		assertToonMaterialChanged(screenshots[0], screenshots[1], screenshots[2]);
 	}
 

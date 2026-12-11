@@ -1,8 +1,10 @@
 # Changelog
 
-## Unreleased
+## 1.3.0
 
 - Migrate to Minecraft 26.3: Fabric API 0.169.0, Fabric Loader 0.19.5, Iris 1.12.3, Sodium 0.9.4, OneConfig 1.11.2, NeoForge 26.3.0.119, and MCglTF 26.3-2.5.0, including the Renderpearl/SDL API changes (`PoseStack.rotate`, `InputConstants.Type.KEYBOARD`, `FirstPersonHandsAndItemsRenderer`).
+- Fix VRM visibility with ToonShader on RenderPearl and MToon rendering with ShaderPacks disabled.
+- Update OneConfig GameTest interactions for 1.11.2 and make Fabric GameTest failures exit without a crash popup.
 - Release tags upload the Fabric and NeoForge JARs to Modrinth automatically when `MODRINTH_ACCESS_TOKEN` is configured.
 - The Paper relay targets Paper 26.3 and Java 25, and is published alongside the Fabric and NeoForge releases.
 - Loading a valid VRM derives its Toon sidecar and textures automatically when they are missing. Existing profiles retain their textures and receive numeric style settings on load.

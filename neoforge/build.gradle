@@ -104,20 +104,23 @@ tasks.withType(Javadoc).configureEach {
 }
 
 def shaderPack = providers.gradleProperty('shaderPack')
+def gameTestRunDirectory = layout.projectDirectory.dir('runs/clientGameTest')
 
 tasks.register('prepareIrisGameTest') {
 	onlyIf { shaderPack.isPresent() }
 	inputs.file(shaderPack)
-	outputs.dir(layout.buildDirectory.dir('runs/clientGameTest/shaderpacks'))
-	outputs.file(layout.buildDirectory.file('runs/clientGameTest/config/iris.properties'))
+	outputs.dir(gameTestRunDirectory.dir('shaderpacks'))
+	outputs.file(gameTestRunDirectory.file('config/iris.properties'))
 	doLast {
 		def pack = file(shaderPack.get())
-		def runDirectory = layout.projectDirectory.dir('runs/clientGameTest').asFile
-		copy {
-			from pack
-			into new File(runDirectory, 'shaderpacks')
+		def packDirectory = gameTestRunDirectory.dir('shaderpacks').asFile
+		if (pack.canonicalFile != new File(packDirectory, pack.name).canonicalFile) {
+			copy {
+				from pack
+				into packDirectory
+			}
 		}
-		def configDirectory = new File(runDirectory, 'config')
+		def configDirectory = gameTestRunDirectory.dir('config').asFile
 		configDirectory.mkdirs()
 		new File(configDirectory, 'iris.properties').text = "shaderPack=${pack.name}\nenableShaders=true\n"
 	}
@@ -126,6 +129,9 @@ tasks.register('prepareIrisGameTest') {
 tasks.named('runClientGameTest') {
 	dependsOn tasks.named('prepareIrisGameTest')
 	jvmArgs '-Dcelerant.gametest=true'
+	if (shaderPack.isPresent()) {
+		jvmArgs '-Dcelerant.gametest.requireShaderPack=true'
+	}
 	if (providers.gradleProperty('irisRuntime').orElse('false').get().toBoolean()) {
 		dependsOn configurations.runtimeClasspath
 	}

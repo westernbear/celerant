@@ -102,6 +102,7 @@ tasks.register('prepareIrisGameTest') {
 
 tasks.named('runClientGameTest') {
 	dependsOn tasks.named('prepareIrisGameTest')
+	jvmArgs '-Dfabric.noGui=true'
 }
 
 loom {
