@@ -5,7 +5,7 @@ Relays Celerant avatar ciphertext chunks, session keys, and locomotion parameter
 ## Important
 
 - **Never stores plaintext VRM** — only opaque plugin-message bytes.
-- Requires **Paper 26.2** and **Java 25**.
+- Requires **Paper 26.3** and **Java 25**.
 - Install it alongside the Celerant client mod. Clients without the mod ignore these channels.
 - Avatar replacement is client-side; the relay is only needed for shared avatar visibility.
 

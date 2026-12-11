@@ -37,7 +37,7 @@ done
 
 if [[ "$needs_build" == true ]]; then
 	rm -rf /tmp/mcgltf-src
-	git clone --depth 1 --branch feat/multiloader-fabric-neoforge-api \
+	git clone --depth 1 --branch 26.3 \
 		"https://github.com/${REPO}" /tmp/mcgltf-src
 	tasks=( :api:jar :common:jar )
 	case "$LOADER" in

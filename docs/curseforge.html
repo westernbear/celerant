@@ -1,6 +1,6 @@
 <!-- Paste into the CurseForge Authors Console description editor (HTML mode), replacing the old description. Mirrors docs/modrinth.md; image URLs are the Modrinth gallery CDN copies. -->
 <p>Currently in early beta stage, please report any issues we have met.</p>
-<p>Play as your own VRM avatar in Minecraft Java. Celerant imports self-contained <code>.vrm</code> models from VRoid Studio or any VRM 0.x / 1.0 tool and uses them as your local player model on <strong>Fabric</strong> and <strong>NeoForge</strong> for <strong>Minecraft 26.2</strong>. The optional <strong>Paper 26.2</strong> relay lets clients share avatars with other players on a server.</p>
+<p>Play as your own VRM avatar in Minecraft Java. Celerant imports self-contained <code>.vrm</code> models from VRoid Studio or any VRM 0.x / 1.0 tool and uses them as your local player model on <strong>Fabric</strong> and <strong>NeoForge</strong> for <strong>Minecraft 26.3</strong>. The optional <strong>Paper 26.3</strong> relay lets clients share avatars with other players on a server.</p>
 <p><img alt="Lyra Archmage facing the camera with relaxed arms in Minecraft, genshin toon style" src="https://cdn.modrinth.com/data/ff5U1PHn/images/99d3a97c78ea6ada8408304a0d317088f5f382f7.png" /></p>
 <h2>Features</h2>
 <ul>
@@ -12,7 +12,7 @@
 <li>Toon styles: <code>genshin</code>, <code>zenless-zone-zero</code> (<code>zzz</code>), and <code>endfield</code>.</li>
 <li>OneConfig control center: press <code>V</code> in game to load, place, style, or unload an avatar.</li>
 <li>Commands: <code>/celerant vrm load</code>, <code>avatar</code>, <code>here</code>, <code>unload</code>, and related subcommands.</li>
-<li>Optional Paper 26.2 relay for shared avatars on multiplayer servers.</li>
+<li>Optional Paper 26.3 relay for shared avatars on multiplayer servers.</li>
 </ul>
 <p><img alt="Vita standing, walking, and jumping in Minecraft with the Endfield toon style" src="https://cdn.modrinth.com/data/ff5U1PHn/images/44d12078e61179e74958cc08a3ad5344225abe68.png" /></p>
 <p><img alt="Four CC0 VRoid sample avatars in Minecraft: Vivi, Victoria Rubin, Vita, and Shibu" src="https://cdn.modrinth.com/data/ff5U1PHn/images/e5b7d11760a8f4fc2ce95ac4bee40f34ccd4e41c.png" /></p>
@@ -23,10 +23,10 @@
 <p><img alt="Shibu in Minecraft with the genshin toon style" src="https://cdn.modrinth.com/data/ff5U1PHn/images/d6a0f69af3459bd76baf8d50e520d92169c76ac1.png" /></p>
 <h2>Requirements</h2>
 <ul>
-<li><strong>Minecraft Java 26.2</strong> and <strong>Java 25</strong>.</li>
-<li><strong>Fabric Loader 0.19.3+</strong> or <strong>NeoForge 26.2.0.1-beta+</strong>.</li>
-<li><strong>MCglTF 26.2-2.4.0 (Celerant-compatible build)</strong> for both loaders. Use the JARs from the <a href="https://github.com/westernbear/MCglTF/releases/tag/v26.2-2.4.0">westernbear/MCglTF release</a>; other MCglTF builds do not include the ToonShader API Celerant needs.</li>
-<li><strong>Paper 26.2</strong> and <strong>Java 25</strong> for the optional server relay.</li>
+<li><strong>Minecraft Java 26.3</strong> and <strong>Java 25</strong>.</li>
+<li><strong>Fabric Loader 0.19.5+</strong> or <strong>NeoForge 26.3.0.119+</strong>.</li>
+<li><strong>MCglTF 26.3-2.5.0 (Celerant-compatible build)</strong> for both loaders. Use the JARs from the <a href="https://github.com/westernbear/MCglTF/releases/tag/v26.3-2.5.0">westernbear/MCglTF release</a>; other MCglTF builds do not include the ToonShader API Celerant needs.</li>
+<li><strong>Paper 26.3</strong> and <strong>Java 25</strong> for the optional server relay.</li>
 </ul>
 <h3>Fabric</h3>
 <p>Install these alongside <code>Celerant-Fabric-*.jar</code>:</p>
@@ -34,11 +34,11 @@
 <li><a href="https://modrinth.com/mod/fabric-api">Fabric API</a></li>
 <li><a href="https://modrinth.com/mod/iris">Iris</a> with <a href="https://modrinth.com/mod/sodium">Sodium</a></li>
 <li><a href="https://modrinth.com/mod/oneconfig">OneConfig</a></li>
-<li><a href="https://github.com/westernbear/MCglTF/releases/tag/v26.2-2.4.0">MCglTF Fabric 26.2-2.4.0</a></li>
+<li><a href="https://github.com/westernbear/MCglTF/releases/tag/v26.3-2.5.0">MCglTF Fabric 26.3-2.5.0</a></li>
 </ul>
 <p>Fabric requires Iris and OneConfig for startup. ShaderPacks can stay disabled when loading an avatar.</p>
 <h3>NeoForge</h3>
-<p>Install <code>Celerant-NeoForge-*.jar</code> with <a href="https://github.com/westernbear/MCglTF/releases/tag/v26.2-2.4.0">MCglTF NeoForge 26.2-2.4.0</a>.</p>
+<p>Install <code>Celerant-NeoForge-*.jar</code> with <a href="https://github.com/westernbear/MCglTF/releases/tag/v26.3-2.5.0">MCglTF NeoForge 26.3-2.5.0</a>.</p>
 <p><a href="https://modrinth.com/mod/iris">Iris</a> and <a href="https://modrinth.com/mod/sodium">Sodium</a> are optional and only needed for toon shading with a ShaderPack.</p>
 <h2>Installation</h2>
 <p>Download the client JAR for your loader from the <strong>Versions</strong> tab and place it in the instance's <code>mods</code> folder with the dependencies above. The Paper JAR goes in the server's <code>plugins/</code> folder.</p>
@@ -79,7 +79,7 @@
 <p>If a model has no <code>model.vrm.toon.json</code> sidecar, Celerant derives one and its LightMap, face SDF, ramp, and matcap textures beside the <code>.vrm</code> on load. Existing profiles keep their textures and receive the selected numeric toon style. <strong>Generate Toon assets</strong> under <strong>Rendering</strong> can retry derivation and reports when no face material was identified.</p>
 <p>ShaderPacks are optional; without one, MCglTF's standard MToon rendering is used.</p>
 <h2>Multiplayer</h2>
-<p>Avatar replacement is client-side and works on ordinary servers. Shared avatar visibility requires a Celerant client (Fabric or NeoForge) plus the optional Paper 26.2 relay; install the Paper JAR from the <strong>Versions</strong> tab on the server. Clients without the mod ignore its plugin channels.</p>
+<p>Avatar replacement is client-side and works on ordinary servers. Shared avatar visibility requires a Celerant client (Fabric or NeoForge) plus the optional Paper 26.3 relay; install the Paper JAR from the <strong>Versions</strong> tab on the server. Clients without the mod ignore its plugin channels.</p>
 <h2>Links</h2>
 <ul>
 <li><a href="https://github.com/westernbear/celerant">Source code</a></li>

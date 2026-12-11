@@ -15,9 +15,9 @@ public class CelerantFabricClient implements ClientModInitializer {
 	private static final KeyMapping.Category INTERFACE_CATEGORY =
 		KeyMapping.Category.register(Identifier.fromNamespaceAndPath("celerant", "interface"));
 	private static final KeyMapping OPEN_UI_KEY = new KeyMapping("key.celerant.open_ui",
-		InputConstants.Type.KEYSYM, InputConstants.KEY_V, INTERFACE_CATEGORY);
+		InputConstants.Type.KEYBOARD, InputConstants.KEY_V, INTERFACE_CATEGORY);
 	private static final KeyMapping OPEN_RADIAL_KEY = new KeyMapping("key.celerant.open_radial",
-		InputConstants.Type.KEYSYM, InputConstants.KEY_B, INTERFACE_CATEGORY);
+		InputConstants.Type.KEYBOARD, InputConstants.KEY_B, INTERFACE_CATEGORY);
 	private volatile boolean disconnectPending;
 
 	@Override

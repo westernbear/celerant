@@ -49,7 +49,7 @@ import net.minecraft.core.BlockPos;
 
 import org.polyfrost.oneconfig.api.notifications.v1.NotificationType;
 import org.polyfrost.oneconfig.api.notifications.v1.NotificationsManager;
-import org.lwjgl.glfw.GLFW;
+import org.lwjgl.sdl.SDLMouse;
 public final class CelerantFabricClientGameTest implements FabricClientGameTest {
 	private static final String PACK_NAME = "CelerantTest";
 	private static final String ONECONFIG_SCREEN =
@@ -144,7 +144,7 @@ public final class CelerantFabricClientGameTest implements FabricClientGameTest 
 		resetUiOption(context, "toonEnabled", true);
 		context.runOnClient(client -> {
 			var key = CelerantFabricClient.uiKey();
-			require(key.getDefaultKey().equals(InputConstants.Type.KEYSYM.getOrCreate(InputConstants.KEY_V)),
+			require(key.getDefaultKey().equals(InputConstants.Type.KEYBOARD.getOrCreate(InputConstants.KEY_V)),
 				"Celerant UI key default must be V");
 			require(!key.isUnbound() && !KeyMappingHelper.getBoundKeyOf(key).equals(InputConstants.UNKNOWN),
 				"Celerant UI key must survive Client GameTest option restore");
@@ -270,7 +270,7 @@ public final class CelerantFabricClientGameTest implements FabricClientGameTest 
 		context.waitFor(client -> !VrmRuntime.getInstance().isLocalAvatarActive()
 			&& Boolean.FALSE.equals(CelerantConfig.INSTANCE.getTree().getProp("avatarEnabled").get()), 200);
 
-		context.getInput().pressKey(GLFW.GLFW_KEY_ESCAPE);
+		context.getInput().pressKey(InputConstants.KEY_ESCAPE);
 		context.waitFor(client -> client.gui.screen() == null, 400);
 		context.waitTicks(3);
 		context.getInput().pressKey(CelerantFabricClient.uiKey());
@@ -284,7 +284,7 @@ public final class CelerantFabricClientGameTest implements FabricClientGameTest 
 			"OneConfig values must survive closing and reopening the screen");
 		require(context.computeOnClient(client -> rowControlConfig(client, "Model scale", "SetText :"))
 			.contains("InputText : 2"), "reopened OneConfig must display the persisted scale");
-		context.getInput().pressKey(GLFW.GLFW_KEY_ESCAPE);
+		context.getInput().pressKey(InputConstants.KEY_ESCAPE);
 		context.waitFor(client -> client.gui.screen() == null, 400);
 		require(context.computeOnClient(client -> Iris.getPipelineManager().getPipeline().orElseThrow()) == pipeline,
 			"opening and closing OneConfig must preserve the active Iris pipeline");
@@ -322,7 +322,7 @@ public final class CelerantFabricClientGameTest implements FabricClientGameTest 
 
 		clearNotifications(context);
 		// Start the missing-avatar scenario with a fresh Compose scene after the unload flow.
-		context.getInput().pressKey(GLFW.GLFW_KEY_ESCAPE);
+		context.getInput().pressKey(InputConstants.KEY_ESCAPE);
 		context.waitFor(client -> client.gui.screen() == null, 400);
 		context.getInput().pressKey(CelerantFabricClient.uiKey());
 		waitForOneConfigScreen(context);
@@ -331,7 +331,7 @@ public final class CelerantFabricClientGameTest implements FabricClientGameTest 
 		context.waitFor(client -> Boolean.FALSE.equals(
 			CelerantConfig.INSTANCE.getTree().getProp("avatarEnabled").get()), 200);
 		waitForNotification(context, "Cannot enable avatar", NotificationType.ERROR);
-		context.getInput().pressKey(GLFW.GLFW_KEY_ESCAPE);
+		context.getInput().pressKey(InputConstants.KEY_ESCAPE);
 		context.waitFor(client -> client.gui.screen() == null, 400);
 	}
 
@@ -339,7 +339,7 @@ public final class CelerantFabricClientGameTest implements FabricClientGameTest 
 		try {
 			String version = FabricLoader.getInstance().getModContainer("oneconfigbootstrap").orElseThrow()
 				.getMetadata().getVersion().getFriendlyString();
-			require("1.1.6".equals(version), "Celerant must run against OneConfig 1.1.6, got " + version);
+			require("1.11.2".equals(version), "Celerant must run against OneConfig 1.11.2, got " + version);
 			var file = CelerantConfig.class.getDeclaredField("modelPath")
 				.getAnnotation(org.polyfrost.oneconfig.api.config.v1.annotations.File.class);
 			require(file != null && Arrays.asList(file.types()).contains(".vrm"),
@@ -407,12 +407,12 @@ public final class CelerantFabricClientGameTest implements FabricClientGameTest 
 	private static void replaceUiText(ClientGameTestContext context, String title, int oldLength, String value) {
 		clickUiBounds(context, context.computeOnClient(client -> findRowControlBounds(client, title, "SetText :")));
 		context.waitFor(client -> rowControlConfig(client, title, "SetText :").contains("Focused : true"), 100);
-		context.getInput().pressKey(GLFW.GLFW_KEY_END);
+		context.getInput().pressKey(InputConstants.KEY_END);
 		for (int index = 0; index < oldLength; index++) {
-			context.getInput().pressKey(GLFW.GLFW_KEY_BACKSPACE);
+			context.getInput().pressKey(InputConstants.KEY_BACKSPACE);
 		}
 		context.getInput().typeChars(value);
-		context.getInput().pressKey(GLFW.GLFW_KEY_ENTER);
+		context.getInput().pressKey(InputConstants.KEY_RETURN);
 		context.waitTicks(3);
 	}
 
@@ -420,16 +420,16 @@ public final class CelerantFabricClientGameTest implements FabricClientGameTest 
 		UiPoint point = context.computeOnClient(client -> findSliderPoint(client, title, fraction));
 		context.getInput().setCursorPos(point.x(), point.y());
 		context.waitTicks(1);
-		context.getInput().holdMouse(GLFW.GLFW_MOUSE_BUTTON_LEFT);
+		context.getInput().holdMouse(SDLMouse.SDL_BUTTON_LEFT);
 		context.waitTicks(2);
-		context.getInput().releaseMouse(GLFW.GLFW_MOUSE_BUTTON_LEFT);
+		context.getInput().releaseMouse(SDLMouse.SDL_BUTTON_LEFT);
 		context.waitTicks(2);
 	}
 
 	private static void clickUiBounds(ClientGameTestContext context, UiBounds bounds) {
 		context.getInput().setCursorPos(bounds.centerX(), bounds.centerY());
 		context.waitTicks(1);
-		context.getInput().pressMouse(GLFW.GLFW_MOUSE_BUTTON_LEFT);
+		context.getInput().pressMouse(SDLMouse.SDL_BUTTON_LEFT);
 	}
 
 	private static void assertUiText(ClientGameTestContext context, String text) {
@@ -964,7 +964,7 @@ public final class CelerantFabricClientGameTest implements FabricClientGameTest 
 		context.waitFor(client ->
 			com.modularmods.mcgltf.ToonShader.isBloomEnabled() == bloomBefore, 100);
 
-		context.getInput().pressKey(GLFW.GLFW_KEY_ESCAPE);
+		context.getInput().pressKey(InputConstants.KEY_ESCAPE);
 		context.waitFor(client -> client.gui.screen() == null, 200);
 		resetUiOption(context, "locomotionEnabled", true);
 		resetUiOption(context, "breathingEnabled", true);
@@ -1009,7 +1009,7 @@ public final class CelerantFabricClientGameTest implements FabricClientGameTest 
 		context.waitFor(client -> client.gui.screen() != null
 			&& ONECONFIG_SCREEN.equals(client.gui.screen().getClass().getName()), 400);
 		assertCelerantOneConfigRoute(context);
-		context.getInput().pressKey(GLFW.GLFW_KEY_ESCAPE);
+		context.getInput().pressKey(InputConstants.KEY_ESCAPE);
 		context.waitFor(client -> client.gui.screen() == null, 200);
 
 		openRadialMenu(context);
@@ -1028,7 +1028,7 @@ public final class CelerantFabricClientGameTest implements FabricClientGameTest 
 		clearNotifications(context);
 		clickUiRowControl(context, "Clear remote cache", "OnClick :");
 		waitForNotification(context, "Remote avatar cache cleared", NotificationType.SUCCESS);
-		context.getInput().pressKey(GLFW.GLFW_KEY_ESCAPE);
+		context.getInput().pressKey(InputConstants.KEY_ESCAPE);
 		context.waitFor(client -> client.gui.screen() == null, 200);
 	}
 
@@ -1050,7 +1050,7 @@ public final class CelerantFabricClientGameTest implements FabricClientGameTest 
 		});
 		context.getInput().setCursorPos(windowPos[0], windowPos[1]);
 		context.waitTicks(2);
-		context.getInput().pressMouse(GLFW.GLFW_MOUSE_BUTTON_LEFT);
+		context.getInput().pressMouse(SDLMouse.SDL_BUTTON_LEFT);
 		context.waitTicks(2);
 	}
 
@@ -1977,7 +1977,7 @@ public final class CelerantFabricClientGameTest implements FabricClientGameTest 
 		input.pressKey(options -> options.keyCommand);
 		context.waitForScreen(ChatScreen.class);
 		input.typeChars(command);
-		input.pressKey(GLFW.GLFW_KEY_ENTER);
+		input.pressKey(InputConstants.KEY_RETURN);
 		context.waitFor(client -> !(client.gui.screen() instanceof ChatScreen), 100);
 		context.waitFor(client -> chatContains(client, expectedMessage), 200);
 	}

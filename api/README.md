@@ -6,7 +6,7 @@ Compile-only surface for mods that integrate with Celerant at runtime.
 
 ```gradle
 dependencies {
-    compileOnly "io.github.westernbear.celerant:celerant-api-26.2:26.2-1.3.0"
+    compileOnly "io.github.westernbear.celerant:celerant-api-26.3:1.3.0"
     // runtime: install Celerant-Fabric or Celerant-NeoForge for the active loader
 }
 ```

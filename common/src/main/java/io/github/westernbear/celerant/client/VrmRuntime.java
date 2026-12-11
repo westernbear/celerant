@@ -330,7 +330,7 @@ public final class VrmRuntime {
 		try {
 			poseStack.translate(position.x - camera.pos.x, position.y - camera.pos.y, position.z - camera.pos.z);
 			if (vrm0) {
-				poseStack.mulPose(Axis.YP.rotationDegrees(180.0F));
+				poseStack.rotate(Axis.YP.rotationDegrees(180.0F));
 			}
 			poseStack.scale(scale, scale, scale);
 			model.submit(sceneIndex, poseStack, context.submitNodeCollector(), light, vrmOverlay());
@@ -353,7 +353,9 @@ public final class VrmRuntime {
 		}
 
 		float partialTick = client.getDeltaTracker().getGameTimeDeltaPartialTick(false);
-		AvatarRenderer<AbstractClientPlayer> renderer = client.getEntityRenderDispatcher().getPlayerRenderer(client.player);
+		@SuppressWarnings("unchecked")
+		AvatarRenderer<AbstractClientPlayer> renderer = (AvatarRenderer<AbstractClientPlayer>) (Object) client
+			.getEntityRenderDispatcher().getRenderer(client.player);
 		AvatarRenderState state = renderer.createRenderState(client.player, partialTick);
 		if (state.isInvisible || state.isSpectator) {
 			return;
@@ -407,7 +409,7 @@ public final class VrmRuntime {
 		poseStack.pushPose();
 		try {
 			if (!vrm0) {
-				poseStack.mulPose(Axis.YP.rotationDegrees(180.0F));
+				poseStack.rotate(Axis.YP.rotationDegrees(180.0F));
 			}
 			poseStack.scale(scale, scale, scale);
 			if (anchor != null) {

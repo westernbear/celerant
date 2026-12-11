@@ -1,6 +1,6 @@
 # Celerant VRM for Minecraft
 
-Play as your own VRM avatar in Minecraft Java. Celerant imports self-contained `.vrm` models from VRoid Studio or other VRM tools and uses them as your local player model in **Minecraft 26.2** on **Fabric** and **NeoForge**.
+Play as your own VRM avatar in Minecraft Java. Celerant imports self-contained `.vrm` models from VRoid Studio or other VRM tools and uses them as your local player model in **Minecraft 26.3** on **Fabric** and **NeoForge**.
 
 [Download](https://github.com/westernbear/celerant/releases/latest) · [Installation](#installation) · [Try a sample avatar](docs/README.md#try-a-sample-avatar) · [Get help](#support)
 
@@ -24,7 +24,7 @@ Lyra Archmage by [LBG Studios](https://sdesharches.itch.io/cyber-fantasy-avatar-
 
 ## Installation
 
-Use **Minecraft Java 26.2** with **Java 25**. Download the JAR for your loader from [GitHub Releases](https://github.com/westernbear/celerant/releases/latest), then put it and its dependencies in the instance's `mods` folder.
+Use **Minecraft Java 26.3** with **Java 25**. Download the JAR for your loader from [GitHub Releases](https://github.com/westernbear/celerant/releases/latest), then put it and its dependencies in the instance's `mods` folder.
 
 | Loader | Player download | Dependencies and first launch |
 | --- | --- | --- |
@@ -81,10 +81,10 @@ Local builds use MCglTF multiloader JARs.
 
 ```bash
 ./gradlew buildAll \
-  -PlocalMcgltfApi=/path/mcgltf-api-26.2-26.2-2.4.0.jar \
-  -PlocalMcgltfCommon=/path/mcgltf-common-26.2-2.4.0.jar \
-  -PlocalMcgltfFabric=/path/MCglTF-Fabric-26.2-2.4.0.jar \
-  -PlocalMcgltfNeoForge=/path/MCglTF-NeoForge-26.2-2.4.0.jar
+  -PlocalMcgltfApi=/path/mcgltf-api-26.3-26.3-2.5.0.jar \
+  -PlocalMcgltfCommon=/path/mcgltf-common-26.3-26.3-2.5.0.jar \
+  -PlocalMcgltfFabric=/path/MCglTF-Fabric-26.3-2.5.0.jar \
+  -PlocalMcgltfNeoForge=/path/MCglTF-NeoForge-26.3-2.5.0.jar
 ```
 
 CI downloads the same artifacts from the MCglTF GitHub Release or builds `mcgltf-common` if the artifact is unavailable.
@@ -154,7 +154,7 @@ Local MCglTF builds override Maven during capture and GameTest:
 The main branch and pull requests run `:common:test`, `:fabric:runClientGameTest`, and `:neoforge:runClientGameTest`. Create a release from a clean, synced `main` branch:
 
 ```bash
-./scripts/release.sh 26.2-1.3.0
+./scripts/release.sh 1.3.0
 ```
 
 The Release workflow for `v*` tags builds and tests each loader in parallel jobs, uploads separate Actions artifacts (`celerant-fabric-*`, `celerant-neoforge-*`, `celerant-api-*`), then publishes the main **Celerant-Fabric**, **Celerant-NeoForge**, and **celerant-api** JARs (no sources/javadoc) with SHA-256 checksums on the GitHub Release.

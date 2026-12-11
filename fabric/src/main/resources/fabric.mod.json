@@ -27,7 +27,7 @@
 		"java": ">=${java_version}",
 		"fabric-api": "*",
 		"mcgltf": ">=${mcgltf_version}",
-		"iris": ">=1.11.2",
-		"oneconfig": ">=1.1.6"
+		"iris": ">=1.12.3",
+		"oneconfig": ">=1.11.2"
 	}
 }

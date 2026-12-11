@@ -3,7 +3,7 @@ set -euo pipefail
 
 version="${1:?Usage: ./scripts/release.sh <version>}"
 [[ "$version" =~ ^[0-9]+\.[0-9]+\.[0-9]+(-[0-9A-Za-z.-]+)?$ ]] || {
-	echo "Version must be SemVer, for example 1.0.1 or 26.2-1.3.0" >&2
+	echo "Version must be SemVer, for example 1.3.0" >&2
 	exit 2
 }
 

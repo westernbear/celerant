@@ -4,16 +4,16 @@ Use an existing VRM 0.x or 1.0 avatar in Minecraft Java. Start with [Fabric](#fa
 
 ## Install
 
-Use Minecraft Java **26.2** and **Java 25**. Select your loader's player JAR under **Assets** on the [latest release](https://github.com/westernbear/celerant/releases/latest). Place that JAR and the dependencies below in your instance's `mods` folder. The `celerant-api-*.jar` is a compile-time dependency for mod developers.
+Use Minecraft Java **26.3** and **Java 25**. Select your loader's player JAR under **Assets** on the [latest release](https://github.com/westernbear/celerant/releases/latest). Place that JAR and the dependencies below in your instance's `mods` folder. The `celerant-api-*.jar` is a compile-time dependency for mod developers.
 
 ### Fabric
 
-Set up [Fabric Loader 0.19.3 or later](https://fabricmc.net/use/installer/). Install `Celerant-Fabric-*.jar` with these mods.
+Set up [Fabric Loader 0.19.5 or later](https://fabricmc.net/use/installer/). Install `Celerant-Fabric-*.jar` with these mods.
 
-- [Fabric API 0.156.0+26.2](https://modrinth.com/mod/fabric-api/version/3gT0I5vt)
-- [MCglTF 26.2-2.4.0 for Fabric](https://github.com/westernbear/MCglTF/releases/download/v26.2-2.4.0/MCglTF-Fabric-26.2-2.4.0.jar)
-- [Iris 1.11.2 for Fabric 26.2](https://modrinth.com/mod/iris/version/oaD6KQls) with [Sodium 0.9.1 for Fabric 26.2](https://modrinth.com/mod/sodium/version/2Yom1N68)
-- [OneConfig 1.1.6 for Fabric 26.2](https://modrinth.com/mod/oneconfig/version/UCFu181L) with [Compose Multiplatform 1.0.2](https://modrinth.com/mod/polycompose/version/7dEwiSeB) and [Fabric Language Kotlin 1.13.13](https://modrinth.com/mod/fabric-language-kotlin/version/bdhiINYC)
+- [Fabric API 0.169.0+26.3](https://modrinth.com/mod/fabric-api/version/nhe4QKNC)
+- [MCglTF 26.3-2.5.0 for Fabric](https://github.com/westernbear/MCglTF/releases/download/v26.3-2.5.0/MCglTF-Fabric-26.3-2.5.0.jar)
+- [Iris 1.12.3 for Fabric 26.3](https://modrinth.com/mod/iris/version/fvZhQOqk) with [Sodium 0.9.4 for Fabric 26.3](https://modrinth.com/mod/sodium/version/WpLMZKBh)
+- [OneConfig 1.11.2 for Fabric 26.3](https://modrinth.com/mod/oneconfig/version/bLwmVvHA) with [PolyCompose 3.1.5](https://modrinth.com/mod/polycompose/version/m4uSNYKb) and [Fabric Language Kotlin 1.14.4](https://modrinth.com/mod/fabric-language-kotlin/version/5gm6MHc3)
 
 Fabric requires Iris and OneConfig for startup. You can leave ShaderPacks disabled when loading an avatar.
 
@@ -23,9 +23,9 @@ Fabric requires Iris and OneConfig for startup. You can leave ShaderPacks disabl
 
 ### NeoForge
 
-Set up [NeoForge 26.2.0.1-beta or later for Minecraft 26.2](https://projects.neoforged.net/neoforged/neoforge) and install `Celerant-NeoForge-*.jar` with [MCglTF 26.2-2.4.0 for NeoForge](https://github.com/westernbear/MCglTF/releases/download/v26.2-2.4.0/MCglTF-NeoForge-26.2-2.4.0.jar).
+Set up [NeoForge 26.3.0.119 or later for Minecraft 26.3](https://projects.neoforged.net/neoforged/neoforge) and install `Celerant-NeoForge-*.jar` with [MCglTF 26.3-2.5.0 for NeoForge](https://github.com/westernbear/MCglTF/releases/download/v26.3-2.5.0/MCglTF-NeoForge-26.3-2.5.0.jar).
 
-For optional Iris toon shading, add [Iris 1.11.4 for NeoForge 26.2](https://modrinth.com/mod/iris/version/k55HdONq) and [Sodium 0.9.2 for NeoForge 26.2](https://modrinth.com/mod/sodium/version/DmnNKsfS).
+For optional Iris toon shading, add [Iris 1.12.3 for NeoForge 26.3](https://modrinth.com/mod/iris/version/FXnlSFOS) and [Sodium 0.9.4 for NeoForge 26.3](https://modrinth.com/mod/sodium/version/oDyChBjA).
 
 1. Put a self-contained `.vrm` named `avatar.vrm` in `celerant/models/` under your Minecraft instance directory. Create the folder if needed.
 2. Enter a world and run both commands.
@@ -49,7 +49,7 @@ The gallery uses an active Iris ShaderPack and the Endfield toon style. The firs
 
 ## Troubleshooting
 
-- **Minecraft stops during startup.** Check Java 25 and match all JARs to Minecraft 26.2 and the same loader. Remove duplicate or older Celerant and MCglTF JARs from the instance's `mods` folder.
+- **Minecraft stops during startup.** Check Java 25 and match all JARs to Minecraft 26.3 and the same loader. Remove duplicate or older Celerant and MCglTF JARs from the instance's `mods` folder.
 - **The Fabric control center stays closed.** Enter a world and check the `V` binding in Minecraft Controls or OneConfig's keybinds. Once open, **Runtime status** shows the loaded model and ShaderPack.
 - **The model loads but the player stays vanilla.** Enable **Replace local player** or run `/celerant vrm avatar true`, then check in third person. Use a self-contained VRM with a humanoid rig. [Model requirements](../README.md#model-compatibility)
 - **A problem persists.** [Report it with your loader, mod versions, and reproduction steps](https://github.com/westernbear/celerant/issues/new?template=bug.yml).

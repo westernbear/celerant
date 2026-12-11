@@ -1,4 +1,4 @@
-Play as your own VRM avatar in Minecraft Java. Celerant imports self-contained `.vrm` models from VRoid Studio or any VRM 0.x / 1.0 tool and uses them as your local player model on **Fabric** and **NeoForge** for **Minecraft 26.2**. The optional **Paper 26.2** relay lets clients share avatars with other players on a server.
+Play as your own VRM avatar in Minecraft Java. Celerant imports self-contained `.vrm` models from VRoid Studio or any VRM 0.x / 1.0 tool and uses them as your local player model on **Fabric** and **NeoForge** for **Minecraft 26.3**. The optional **Paper 26.3** relay lets clients share avatars with other players on a server.
 
 ![Lyra Archmage facing the camera with relaxed arms in Minecraft, genshin toon style](https://cdn.modrinth.com/data/ff5U1PHn/images/99d3a97c78ea6ada8408304a0d317088f5f382f7.png)
 
@@ -12,7 +12,7 @@ Play as your own VRM avatar in Minecraft Java. Celerant imports self-contained `
 - Toon styles: `genshin`, `zenless-zone-zero` (`zzz`), and `endfield`.
 - OneConfig control center: press `V` in game to load, place, style, or unload an avatar.
 - Commands: `/celerant vrm load`, `avatar`, `here`, `unload`, and related subcommands.
-- Optional Paper 26.2 relay for shared avatars on multiplayer servers.
+- Optional Paper 26.3 relay for shared avatars on multiplayer servers.
 
 ![Vita standing, walking, and jumping in Minecraft with the Endfield toon style](https://cdn.modrinth.com/data/ff5U1PHn/images/44d12078e61179e74958cc08a3ad5344225abe68.png)
 
@@ -30,10 +30,10 @@ All four sample avatars from the screenshots, individually:
 
 ## Requirements
 
-- **Minecraft Java 26.2** and **Java 25**.
-- **Fabric Loader 0.19.3+** or **NeoForge 26.2.0.1-beta+**.
-- **MCglTF 26.2-2.4.0 (Celerant-compatible build)** for both loaders. Use the JARs from the [westernbear/MCglTF release](https://github.com/westernbear/MCglTF/releases/tag/v26.2-2.4.0); other MCglTF builds do not include the ToonShader API Celerant needs.
-- **Paper 26.2** and **Java 25** for the optional server relay.
+- **Minecraft Java 26.3** and **Java 25**.
+- **Fabric Loader 0.19.5+** or **NeoForge 26.3.0.119+**.
+- **MCglTF 26.3-2.5.0 (Celerant-compatible build)** for both loaders. Use the JARs from the [westernbear/MCglTF release](https://github.com/westernbear/MCglTF/releases/tag/v26.3-2.5.0); other MCglTF builds do not include the ToonShader API Celerant needs.
+- **Paper 26.3** and **Java 25** for the optional server relay.
 
 ### Fabric
 
@@ -42,13 +42,13 @@ Install these alongside `Celerant-Fabric-*.jar`:
 - [Fabric API](https://modrinth.com/mod/fabric-api)
 - [Iris](https://modrinth.com/mod/iris) with [Sodium](https://modrinth.com/mod/sodium)
 - [OneConfig](https://modrinth.com/mod/oneconfig)
-- [MCglTF Fabric 26.2-2.4.0](https://github.com/westernbear/MCglTF/releases/tag/v26.2-2.4.0)
+- [MCglTF Fabric 26.3-2.5.0](https://github.com/westernbear/MCglTF/releases/tag/v26.3-2.5.0)
 
 Fabric requires Iris and OneConfig for startup. ShaderPacks can stay disabled when loading an avatar.
 
 ### NeoForge
 
-Install `Celerant-NeoForge-*.jar` with [MCglTF NeoForge 26.2-2.4.0](https://github.com/westernbear/MCglTF/releases/tag/v26.2-2.4.0).
+Install `Celerant-NeoForge-*.jar` with [MCglTF NeoForge 26.3-2.5.0](https://github.com/westernbear/MCglTF/releases/tag/v26.3-2.5.0).
 
 [Iris](https://modrinth.com/mod/iris) and [Sodium](https://modrinth.com/mod/sodium) are optional and only needed for toon shading with a ShaderPack.
 
@@ -104,7 +104,7 @@ ShaderPacks are optional; without one, MCglTF's standard MToon rendering is used
 
 ## Multiplayer
 
-Avatar replacement is client-side and works on ordinary servers. Shared avatar visibility requires a Celerant client (Fabric or NeoForge) plus the optional Paper 26.2 relay; install the Paper JAR from the **Versions** tab on the server. Clients without the mod ignore its plugin channels.
+Avatar replacement is client-side and works on ordinary servers. Shared avatar visibility requires a Celerant client (Fabric or NeoForge) plus the optional Paper 26.3 relay; install the Paper JAR from the **Versions** tab on the server. Clients without the mod ignore its plugin channels.
 
 ## Links
 

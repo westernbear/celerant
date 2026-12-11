@@ -18,6 +18,6 @@
 	"depends": {
 		"celerant": "*",
 		"fabric-client-gametest-api-v1": "*",
-		"iris": "1.11.2+mc26.2"
+		"iris": "1.12.3+mc26.3"
 	}
 }

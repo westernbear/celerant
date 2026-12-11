@@ -11,7 +11,9 @@ import net.minecraft.client.input.MouseButtonEvent;
 import net.minecraft.network.chat.Component;
 import net.minecraft.util.Mth;
 
-import org.lwjgl.glfw.GLFW;
+import org.lwjgl.sdl.SDLMouse;
+
+import com.mojang.blaze3d.platform.InputConstants;
 
 /**
  * VRChat-style radial picker: B opens this screen; mouse angle highlights a wedge; click activates.
@@ -77,7 +79,7 @@ public final class RadialMenuScreen extends Screen {
 
 	@Override
 	public boolean mouseClicked(MouseButtonEvent event, boolean doubleClick) {
-		if (event.button() != GLFW.GLFW_MOUSE_BUTTON_LEFT) {
+		if (event.button() != SDLMouse.SDL_BUTTON_LEFT) {
 			return super.mouseClicked(event, doubleClick);
 		}
 		List<RadialMenuActions.Slice> slices = RadialMenuActions.slices();
@@ -92,7 +94,7 @@ public final class RadialMenuScreen extends Screen {
 
 	@Override
 	public boolean keyPressed(KeyEvent event) {
-		if (event.key() == GLFW.GLFW_KEY_ESCAPE) {
+		if (event.key() == InputConstants.KEY_ESCAPE) {
 			onClose();
 			return true;
 		}

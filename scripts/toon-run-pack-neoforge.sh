@@ -9,9 +9,9 @@ CELERANT_VISUAL_VRM=$(realpath -e "${CELERANT_VISUAL_VRM:?Set the VRM path}")
 [[ -f "$CELERANT_VISUAL_VRM" && "${CELERANT_VISUAL_VRM,,}" == *.vrm ]]
 
 cd -- "$(dirname -- "$0")/.."
-gradle_args=(-PlocalMcgltfApi="${LOCAL_MCGLTF_API:-$HOME/.celerant/mcgltf/mcgltf-api-26.2-26.2-2.5.0.jar}"
-  -PlocalMcgltfCommon="${LOCAL_MCGLTF_COMMON:-$HOME/.celerant/mcgltf/mcgltf-common-26.2-26.2-2.5.0.jar}"
-  -PlocalMcgltfNeoForge="${LOCAL_MCGLTF_NEOFORGE:-$HOME/.celerant/mcgltf/MCglTF-NeoForge-26.2-2.5.0.jar}"
+gradle_args=(-PlocalMcgltfApi="${LOCAL_MCGLTF_API:-$HOME/.celerant/mcgltf/mcgltf-api-26.3-26.3-2.5.0.jar}"
+  -PlocalMcgltfCommon="${LOCAL_MCGLTF_COMMON:-$HOME/.celerant/mcgltf/mcgltf-common-26.3-26.3-2.5.0.jar}"
+  -PlocalMcgltfNeoForge="${LOCAL_MCGLTF_NEOFORGE:-$HOME/.celerant/mcgltf/MCglTF-NeoForge-26.3-2.5.0.jar}"
   -PirisRuntime=true
   "-PshaderPack=$zip")
 

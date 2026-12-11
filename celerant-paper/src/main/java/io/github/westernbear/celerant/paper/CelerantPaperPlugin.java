@@ -12,7 +12,7 @@ import org.bukkit.plugin.messaging.PluginMessageListener;
  * Paper relay for Celerant custom channels.
  * Stores ciphertext only; fans out loco params; issues session keys to viewers.
  *
- * Version note: align Paper API with your server. Fabric Celerant targets MC 26.2;
+ * Version note: align Paper API with your server. Fabric Celerant targets MC 26.3;
  * deploy matching Paper when available, or bridge via a compatible proxy version.
  */
 public final class CelerantPaperPlugin extends JavaPlugin implements PluginMessageListener {

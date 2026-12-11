@@ -56,7 +56,7 @@ dependencies {
 		runtimeOnly "maven.modrinth:iris:${iris_neoforge_version}"
 		runtimeOnly "maven.modrinth:sodium:${sodium_neoforge_version}"
 	}
-	compileOnly("org.polyfrost.oneconfig:26.2-fabric:${oneconfig_api_version}") { transitive = false }
+	compileOnly("org.polyfrost.oneconfig:26.3-fabric:${oneconfig_api_version}") { transitive = false }
 	compileOnly("org.polyfrost.oneconfig:config:${oneconfig_api_version}") { transitive = false }
 	compileOnly("org.polyfrost.oneconfig:config-impl:${oneconfig_api_version}") { transitive = false }
 	compileOnly("org.polyfrost.oneconfig:notifications:${oneconfig_api_version}") { transitive = false }

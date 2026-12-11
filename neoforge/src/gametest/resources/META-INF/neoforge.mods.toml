@@ -19,6 +19,6 @@ side = "CLIENT"
 [[dependencies.celerant_gametest]]
 modId = "neoforge"
 type = "required"
-versionRange = "[26.2,)"
+versionRange = "[26.3,)"
 ordering = "NONE"
 side = "CLIENT"
