@@ -104,6 +104,12 @@ public final class VrmRuntime {
 	private boolean avatarEnabled;
 	private boolean vrm0;
 	private boolean springBoneEnabled = true;
+	// Pose/physics are prepared once per frame and reused by every submit in that frame
+	// (entity-renderer submit and first-person collect can both fire in one frame).
+	private long lastPoseFrameNs = Long.MIN_VALUE;
+	private long poseAnchorFrameNs = Long.MIN_VALUE;
+	private boolean posePrepared;
+	private final float[] poseAnchor = new float[3];
 	private String vrmVersion = "-";
 	private String activeExpression;
 	private float activeExpressionWeight;
@@ -194,6 +200,10 @@ public final class VrmRuntime {
 			return false;
 		}
 		avatarEnabled = enabled;
+		if (!enabled && posePrepared && rig != null) {
+			rig.restore();
+			posePrepared = false;
+		}
 		return true;
 	}
 
@@ -317,6 +327,11 @@ public final class VrmRuntime {
 		if (model == null || position == null || client.level == null || model.renderedGltfScenes.isEmpty()) {
 			return;
 		}
+		// Placed rendering expects the rest pose; a posed local avatar may have left nodes posed.
+		if (posePrepared && rig != null) {
+			rig.restore();
+			posePrepared = false;
+		}
 
 		CameraRenderState camera = context.cameraRenderState();
 		PoseStack poseStack = context.poseStack();
@@ -379,6 +394,48 @@ public final class VrmRuntime {
 
 	private void submitPosed(AvatarRenderState state, PlayerModel playerModel, PoseStack poseStack,
 		SubmitNodeCollector collector, RenderedGltfModel.RenderView view, FirstPersonAnchor cameraAnchor) {
+		long frameNs = Minecraft.getInstance().getFrameTimeNs();
+		if (!posePrepared || frameNs != lastPoseFrameNs) {
+			preparePose(state, playerModel, view);
+			lastPoseFrameNs = frameNs;
+			posePrepared = true;
+			poseAnchorFrameNs = Long.MIN_VALUE;
+		}
+		float[] anchor = null;
+		if (cameraAnchor != null) {
+			if (poseAnchorFrameNs != frameNs) {
+				float[] current = cameraAnchor.position();
+				poseAnchor[0] = current[0];
+				poseAnchor[1] = current[1];
+				poseAnchor[2] = current[2];
+				poseAnchorFrameNs = frameNs;
+			}
+			anchor = poseAnchor;
+			if (!finite(anchor)) {
+				rig.restore();
+				posePrepared = false;
+				return;
+			}
+		}
+		poseStack.pushPose();
+		try {
+			if (!vrm0) {
+				poseStack.rotate(Axis.YP.rotationDegrees(180.0F));
+			}
+			poseStack.scale(scale, scale, scale);
+			if (anchor != null) {
+				poseStack.translate(-anchor[0], -anchor[1], -anchor[2]);
+			}
+			model.renderedGltfScenes.get(sceneIndex).submit(poseStack, collector, state.lightCoords, vrmOverlay(), view);
+		} finally {
+			poseStack.popPose();
+			// The pose stays applied for the rest of the frame (MCglTF snapshots node transforms
+			// once per frame); the next preparePose restores first via VrmRig.apply/applyLocoOnly.
+		}
+	}
+
+	private void preparePose(AvatarRenderState state, PlayerModel playerModel,
+		RenderedGltfModel.RenderView view) {
 		AbstractClientPlayer player = Minecraft.getInstance().player;
 		boolean airborne = player != null && !player.onGround() && !player.getAbilities().flying
 			&& !player.onClimbable() && !state.isInWater && state.swimAmount <= 0.0F
@@ -401,25 +458,6 @@ public final class VrmRuntime {
 		float dt = Minecraft.getInstance().getDeltaTracker().getGameTimeDeltaTicks() / 20.0F;
 		// Skip head-attached spring chains in first person (joints already culled from submit).
 		springBones.step(dt, view.hiddenJoints());
-		float[] anchor = cameraAnchor == null ? null : cameraAnchor.position();
-		if (anchor != null && !finite(anchor)) {
-			rig.restore();
-			return;
-		}
-		poseStack.pushPose();
-		try {
-			if (!vrm0) {
-				poseStack.rotate(Axis.YP.rotationDegrees(180.0F));
-			}
-			poseStack.scale(scale, scale, scale);
-			if (anchor != null) {
-				poseStack.translate(-anchor[0], -anchor[1], -anchor[2]);
-			}
-			model.renderedGltfScenes.get(sceneIndex).submit(poseStack, collector, state.lightCoords, vrmOverlay(), view);
-		} finally {
-			poseStack.popPose();
-			rig.restore();
-		}
 	}
 
 	private static io.github.westernbear.celerant.loco.LocoParams localLocoParams(
@@ -438,11 +476,9 @@ public final class VrmRuntime {
 		if (rig == null || playerModel == null) {
 			return;
 		}
-		java.util.Map<String, float[]> head = new java.util.LinkedHashMap<>();
-		head.put("head", new float[] {playerModel.head.xRot, playerModel.head.yRot, playerModel.head.zRot});
-		head.put("neck", new float[] {
-			playerModel.head.xRot * 0.35F, playerModel.head.yRot * 0.35F, playerModel.head.zRot * 0.35F});
-		rig.applyLocoDeltas(head);
+		rig.rotateEuler("head", playerModel.head.xRot, playerModel.head.yRot, playerModel.head.zRot);
+		rig.rotateEuler("neck",
+			playerModel.head.xRot * 0.35F, playerModel.head.yRot * 0.35F, playerModel.head.zRot * 0.35F);
 	}
 
 	private void finishLoad(long ticket, ParsedModel parsed, Throwable error, Vec3 fallbackPosition,
@@ -510,6 +546,9 @@ public final class VrmRuntime {
 	private void releaseModel() {
 		runCleanup(cleanup);
 		model = null;
+		posePrepared = false;
+		lastPoseFrameNs = Long.MIN_VALUE;
+		poseAnchorFrameNs = Long.MIN_VALUE;
 		rig = null;
 		springBones = io.github.westernbear.celerant.client.physics.BoneClothSimulator.empty();
 		firstPersonView = RenderedGltfModel.FULL_VIEW;

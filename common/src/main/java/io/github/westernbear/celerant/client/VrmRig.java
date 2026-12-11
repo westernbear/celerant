@@ -1,6 +1,5 @@
 package io.github.westernbear.celerant.client;
 
-import java.util.ArrayList;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
@@ -29,12 +28,45 @@ final class VrmRig {
 	private final String problem;
 	private final float leftArmDown;
 	private final float rightArmDown;
+	private final Bone[] spineChain;
+	private final float spineWeight;
+	private final Bone[] neckChain;
+	private final float neckWeight;
+	private final Bone hipsBone;
+	private final Bone leftEyeBone;
+	private final Bone rightEyeBone;
+	// Render-thread scratch: VrmRig is only driven from submitPosed on the render thread.
+	private final Quaternionf scratchDelta = new Quaternionf();
+	private final Quaternionf scratchCurrent = new Quaternionf();
+	private final Quaternionf scratchParent = new Quaternionf();
+	private final Quaternionf scratchConjugate = new Quaternionf();
+	private final Quaternionf scratchRest = new Quaternionf();
+	private final Quaternionf scratchTarget = new Quaternionf();
 
 	private VrmRig(Map<String, Bone> bones, String problem) {
 		this.bones = Map.copyOf(bones);
 		this.problem = problem;
 		leftArmDown = problem == null ? armDownRoll(bones.get("leftUpperArm"), bones.get("leftLowerArm")) : 0.0F;
 		rightArmDown = problem == null ? armDownRoll(bones.get("rightUpperArm"), bones.get("rightLowerArm")) : 0.0F;
+		spineChain = chain(bones, "spine", "chest", "upperChest");
+		spineWeight = spineChain.length == 0 ? 0.0F : 1.0F / spineChain.length;
+		neckChain = chain(bones, "neck", "head");
+		neckWeight = neckChain.length == 0 ? 0.0F : 1.0F / neckChain.length;
+		hipsBone = bones.get("hips");
+		leftEyeBone = bones.get("leftEye");
+		rightEyeBone = bones.get("rightEye");
+	}
+
+	private static Bone[] chain(Map<String, Bone> bones, String... names) {
+		Bone[] present = new Bone[names.length];
+		int count = 0;
+		for (String name : names) {
+			Bone bone = bones.get(name);
+			if (bone != null) {
+				present[count++] = bone;
+			}
+		}
+		return count == present.length ? present : java.util.Arrays.copyOf(present, count);
 	}
 
 	static VrmRig create(GltfModel model, Map<String, Integer> mapping) {
@@ -86,8 +118,8 @@ final class VrmRig {
 	void apply(PlayerModel source, AvatarRenderState state, float verticalSpeed, boolean airborne) {
 		restore();
 
-		applyChain(source.body, "spine", "chest", "upperChest");
-		applyChain(source.head, "neck", "head");
+		applyChain(source.body, spineChain, spineWeight);
+		applyChain(source.head, neckChain, neckWeight);
 		applyArm("leftUpperArm", source.leftArm, leftArmDown);
 		applyArm("rightUpperArm", source.rightArm, rightArmDown);
 		applyPart("leftUpperLeg", source.leftLeg, 1.0F);
@@ -96,14 +128,13 @@ final class VrmRig {
 			applyAirPose(verticalSpeed);
 		}
 
-		if (state.isCrouching) {
-			Bone hips = bones.get("hips");
-			float[] translation = hips.translation().clone();
-			float[] offset = hips.crouchTranslation();
+		if (state.isCrouching && hipsBone != null) {
+			float[] translation = hipsBone.translation().clone();
+			float[] offset = hipsBone.crouchTranslation();
 			translation[0] += offset[0];
 			translation[1] += offset[1];
 			translation[2] += offset[2];
-			hips.node().setTranslation(translation);
+			hipsBone.node().setTranslation(translation);
 		}
 	}
 
@@ -120,9 +151,9 @@ final class VrmRig {
 		if (amount == 0.0F) {
 			return;
 		}
-		Quaternionf gaze = new Quaternionf().rotationXYZ(pitchRadians * amount, yawRadians * amount, 0.0F);
-		rotateCurrent("leftEye", gaze);
-		rotateCurrent("rightEye", gaze);
+		scratchDelta.rotationXYZ(pitchRadians * amount, yawRadians * amount, 0.0F);
+		rotateCurrentBone(leftEyeBone, scratchDelta);
+		rotateCurrentBone(rightEyeBone, scratchDelta);
 	}
 
 	/**
@@ -134,10 +165,11 @@ final class VrmRig {
 		}
 		for (var entry : eulerDeltas.entrySet()) {
 			float[] xyz = entry.getValue();
-			if (xyz == null || xyz.length < 3) {
+			if (xyz == null || xyz.length < 3 || (xyz[0] == 0.0F && xyz[1] == 0.0F && xyz[2] == 0.0F)) {
 				continue;
 			}
-			rotateCurrent(entry.getKey(), new Quaternionf().rotationXYZ(xyz[0], xyz[1], xyz[2]));
+			scratchDelta.rotationXYZ(xyz[0], xyz[1], xyz[2]);
+			rotateCurrentBone(bones.get(entry.getKey()), scratchDelta);
 		}
 	}
 
@@ -147,33 +179,49 @@ final class VrmRig {
 	void applyLocoOnly(java.util.Map<String, float[]> eulerDeltas, boolean crouching) {
 		restore();
 		applyLocoDeltas(eulerDeltas);
-		rotateCurrent("leftUpperArm", new Quaternionf().rotationZ(leftArmDown));
-		rotateCurrent("rightUpperArm", new Quaternionf().rotationZ(rightArmDown));
-		if (crouching) {
-			Bone hips = bones.get("hips");
-			if (hips != null) {
-				float[] translation = hips.translation().clone();
-				float[] offset = hips.crouchTranslation();
-				translation[0] += offset[0];
-				translation[1] += offset[1];
-				translation[2] += offset[2];
-				hips.node().setTranslation(translation);
-			}
+		scratchDelta.rotationZ(leftArmDown);
+		rotateCurrentBone(bones.get("leftUpperArm"), scratchDelta);
+		scratchDelta.rotationZ(rightArmDown);
+		rotateCurrentBone(bones.get("rightUpperArm"), scratchDelta);
+		if (crouching && hipsBone != null) {
+			float[] translation = hipsBone.translation().clone();
+			float[] offset = hipsBone.crouchTranslation();
+			translation[0] += offset[0];
+			translation[1] += offset[1];
+			translation[2] += offset[2];
+			hipsBone.node().setTranslation(translation);
 		}
+	}
+
+	/**
+	 * Rotates one bone by an XYZ Euler delta (radians) on top of the current pose.
+	 * Allocation-free equivalent of a one-entry {@link #applyLocoDeltas} call.
+	 */
+	void rotateEuler(String boneName, float x, float y, float z) {
+		if (x == 0.0F && y == 0.0F && z == 0.0F) {
+			return;
+		}
+		scratchDelta.rotationXYZ(x, y, z);
+		rotateCurrentBone(bones.get(boneName), scratchDelta);
 	}
 
 	private void applyAirPose(float verticalSpeed) {
 		float rise = clamp01(verticalSpeed / 0.42F);
 		float fall = clamp01(-verticalSpeed / 0.50F);
-		rotateCurrent("spine", new Quaternionf().rotationX(0.18F * rise - 0.12F * fall));
-		rotateCurrent("leftUpperArm", new Quaternionf().rotationXYZ(
-			-0.65F * rise - 0.10F * fall, 0.0F, -0.15F * rise - 0.95F * fall));
-		rotateCurrent("rightUpperArm", new Quaternionf().rotationXYZ(
-			-0.65F * rise - 0.10F * fall, 0.0F, 0.15F * rise + 0.95F * fall));
-		rotateCurrent("leftUpperLeg", new Quaternionf().rotationX(-1.00F * rise + 0.22F * fall));
-		rotateCurrent("rightUpperLeg", new Quaternionf().rotationX(0.25F * rise + 0.22F * fall));
-		rotateCurrent("leftLowerLeg", new Quaternionf().rotationX(1.10F * rise - 0.42F * fall));
-		rotateCurrent("rightLowerLeg", new Quaternionf().rotationX(-0.35F * rise - 0.42F * fall));
+		scratchDelta.rotationX(0.18F * rise - 0.12F * fall);
+		rotateCurrentBone(bones.get("spine"), scratchDelta);
+		scratchDelta.rotationXYZ(-0.65F * rise - 0.10F * fall, 0.0F, -0.15F * rise - 0.95F * fall);
+		rotateCurrentBone(bones.get("leftUpperArm"), scratchDelta);
+		scratchDelta.rotationXYZ(-0.65F * rise - 0.10F * fall, 0.0F, 0.15F * rise + 0.95F * fall);
+		rotateCurrentBone(bones.get("rightUpperArm"), scratchDelta);
+		scratchDelta.rotationX(-1.00F * rise + 0.22F * fall);
+		rotateCurrentBone(bones.get("leftUpperLeg"), scratchDelta);
+		scratchDelta.rotationX(0.25F * rise + 0.22F * fall);
+		rotateCurrentBone(bones.get("rightUpperLeg"), scratchDelta);
+		scratchDelta.rotationX(1.10F * rise - 0.42F * fall);
+		rotateCurrentBone(bones.get("leftLowerLeg"), scratchDelta);
+		scratchDelta.rotationX(-0.35F * rise - 0.42F * fall);
+		rotateCurrentBone(bones.get("rightLowerLeg"), scratchDelta);
 	}
 
 	void restore() {
@@ -187,29 +235,31 @@ final class VrmRig {
 		return value == null ? null : value.lastRotation().clone();
 	}
 
-	private void applyChain(ModelPart source, String... names) {
-		List<String> present = new ArrayList<>(names.length);
-		for (String name : names) {
-			if (bones.containsKey(name)) {
-				present.add(name);
-			}
-		}
-		float weight = 1.0F / present.size();
-		for (String name : present) {
-			applyPart(name, source, weight);
+	private void applyChain(ModelPart source, Bone[] chainBones, float weight) {
+		for (Bone bone : chainBones) {
+			applyPartBone(bone, source, weight);
 		}
 	}
 
 	private void applyPart(String name, ModelPart source, float weight) {
-		applyRotation(name, new Quaternionf().rotationXYZ(
-			source.xRot * weight, source.yRot * weight, source.zRot * weight));
+		Bone bone = bones.get(name);
+		if (bone != null) {
+			applyPartBone(bone, source, weight);
+		}
+	}
+
+	private void applyPartBone(Bone bone, ModelPart source, float weight) {
+		scratchDelta.rotationXYZ(source.xRot * weight, source.yRot * weight, source.zRot * weight);
+		setNormalizedRotation(bone, scratchDelta);
 	}
 
 	private void applyArm(String name, ModelPart source, float armDown) {
-		Quaternionf delta = new Quaternionf()
-			.rotationXYZ(source.xRot, source.yRot, source.zRot)
-			.rotateZ(armDown);
-		applyRotation(name, delta);
+		Bone bone = bones.get(name);
+		if (bone == null) {
+			return;
+		}
+		scratchDelta.rotationXYZ(source.xRot, source.yRot, source.zRot).rotateZ(armDown);
+		setNormalizedRotation(bone, scratchDelta);
 	}
 
 	private static float armDownRoll(Bone shoulder, Bone elbow) {
@@ -223,22 +273,13 @@ final class VrmRig {
 		return Math.hypot(x, y) > 1.0E-6 ? (float) -Math.atan2(x, -y) : 0.0F;
 	}
 
-	private void applyRotation(String name, Quaternionf delta) {
-		Bone bone = bones.get(name);
-		if (bone == null) {
-			return;
-		}
-		setNormalizedRotation(bone, delta);
-	}
-
-	private void rotateCurrent(String name, Quaternionf delta) {
-		Bone bone = bones.get(name);
+	private void rotateCurrentBone(Bone bone, Quaternionf delta) {
 		if (bone == null) {
 			return;
 		}
 		float[] current = bone.normalizedRotation();
-		setNormalizedRotation(bone,
-			new Quaternionf(current[0], current[1], current[2], current[3]).mul(delta));
+		scratchCurrent.set(current[0], current[1], current[2], current[3]).mul(delta);
+		setNormalizedRotation(bone, scratchCurrent);
 	}
 
 	private void setNormalizedRotation(Bone bone, Quaternionf delta) {
@@ -246,15 +287,27 @@ final class VrmRig {
 		if (!finite(delta)) {
 			return;
 		}
-		Quaternionf target = retarget(
-			quaternion(bone.parentWorldRotation()), delta, quaternion(bone.rotation())).normalize();
-		if (!finite(target)) {
+		float dx = delta.x;
+		float dy = delta.y;
+		float dz = delta.z;
+		float dw = delta.w;
+		float[] parentWorld = bone.parentWorldRotation();
+		scratchParent.set(parentWorld[0], parentWorld[1], parentWorld[2], parentWorld[3]);
+		scratchConjugate.set(scratchParent).conjugate();
+		float[] rest = bone.rotation();
+		scratchRest.set(rest[0], rest[1], rest[2], rest[3]);
+		scratchTarget.set(scratchConjugate).mul(delta).mul(scratchParent).mul(scratchRest).normalize();
+		if (!finite(scratchTarget)) {
 			return;
 		}
-		float[] rotation = {target.x, target.y, target.z, target.w};
+		float[] rotation = bone.writeRotation();
+		rotation[0] = scratchTarget.x;
+		rotation[1] = scratchTarget.y;
+		rotation[2] = scratchTarget.z;
+		rotation[3] = scratchTarget.w;
 		bone.node().setRotation(rotation);
 		bone.setLastRotation(rotation);
-		bone.setNormalizedRotation(new float[] {delta.x, delta.y, delta.z, delta.w});
+		bone.setNormalizedComponents(dx, dy, dz, dw);
 	}
 
 	private static Quaternionf retarget(Quaternionf parentWorldRest, Quaternionf normalizedDelta,
@@ -395,6 +448,8 @@ final class VrmRig {
 		private final boolean valid;
 		private float[] lastRotation;
 		private float[] normalizedRotation = {0.0F, 0.0F, 0.0F, 1.0F};
+		/** Stable per-bone slot handed to {@code NodeModel#setRotation} (jgltf stores the reference). */
+		private final float[] writeRotation = new float[4];
 
 		private Bone(NodeModel node, float[] translation, float[] rotation, float[] scale,
 				float[] parentWorldRotation, float[] crouchTranslation, boolean matrixBacked, boolean valid) {
@@ -467,10 +522,15 @@ final class VrmRig {
 		}
 
 		void restore() {
-			node.setTranslation(translation.clone());
-			node.setRotation(rotation.clone());
-			node.setScale(scale.clone());
-			normalizedRotation = new float[] {0.0F, 0.0F, 0.0F, 1.0F};
+			// jgltf DefaultNodeModel stores array references, and this rig never mutates the
+			// stored rest arrays in place (poses write to writeRotation), so no clones needed.
+			node.setTranslation(translation);
+			node.setRotation(rotation);
+			node.setScale(scale);
+			normalizedRotation[0] = 0.0F;
+			normalizedRotation[1] = 0.0F;
+			normalizedRotation[2] = 0.0F;
+			normalizedRotation[3] = 1.0F;
 		}
 
 		NodeModel node() {
@@ -506,15 +566,23 @@ final class VrmRig {
 		}
 
 		void setLastRotation(float[] value) {
-			lastRotation = value.clone();
+			// Callers pass the stable writeRotation slot; rotation() clones on read.
+			lastRotation = value;
+		}
+
+		float[] writeRotation() {
+			return writeRotation;
 		}
 
 		float[] normalizedRotation() {
 			return normalizedRotation;
 		}
 
-		void setNormalizedRotation(float[] value) {
-			normalizedRotation = value.clone();
+		void setNormalizedComponents(float x, float y, float z, float w) {
+			normalizedRotation[0] = x;
+			normalizedRotation[1] = y;
+			normalizedRotation[2] = z;
+			normalizedRotation[3] = w;
 		}
 
 		private static float[] copyOr(float[] value, float[] fallback) {

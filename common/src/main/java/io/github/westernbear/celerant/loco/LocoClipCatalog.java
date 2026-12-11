@@ -55,10 +55,10 @@ public final class LocoClipCatalog {
 	public static Map<String, float[]> boneEulerDeltas(LocoParams params, Weights w) {
 		Map<String, float[]> out = new LinkedHashMap<>();
 		float t = params.timeSeconds();
-		float phase = t * (6.5F + 4.0F * w.run() + 2.0F * w.walk());
-		float swing = (float) Math.sin(phase);
-		float swingOpp = -swing;
 		float walkAmp = 0.55F * w.walk() + 0.85F * w.run();
+		float phase = t * (6.5F + 4.0F * w.run() + 2.0F * w.walk());
+		float swing = walkAmp == 0.0F ? 0.0F : (float) Math.sin(phase);
+		float swingOpp = -swing;
 		float crouchAmp = 0.25F * w.crouch();
 
 		add(out, "leftUpperLeg", walkAmp * swing, 0, 0);
@@ -68,11 +68,11 @@ public final class LocoClipCatalog {
 		add(out, "leftUpperArm", -walkAmp * swing * 0.7F, 0, -0.05F);
 		add(out, "rightUpperArm", -walkAmp * swingOpp * 0.7F, 0, 0.05F);
 
-		float breath = w.breathe() * 0.04F * (float) Math.sin(t * 2.2F);
+		float breath = w.breathe() == 0.0F ? 0.0F : w.breathe() * 0.04F * (float) Math.sin(t * 2.2F);
 		add(out, "spine", breath, 0, 0);
 		add(out, "chest", breath * 0.6F, 0, 0);
 
-		float sway = w.sway() * 0.03F * (float) Math.sin(t * 1.1F);
+		float sway = w.sway() == 0.0F ? 0.0F : w.sway() * 0.03F * (float) Math.sin(t * 1.1F);
 		add(out, "hips", 0, sway, 0);
 
 		if (w.crouch() > 0.0F) {
@@ -98,6 +98,9 @@ public final class LocoClipCatalog {
 	}
 
 	private static void add(Map<String, float[]> out, String bone, float x, float y, float z) {
+		if (x == 0.0F && y == 0.0F && z == 0.0F) {
+			return;
+		}
 		float[] prev = out.get(bone);
 		if (prev == null) {
 			out.put(bone, new float[] {x, y, z});

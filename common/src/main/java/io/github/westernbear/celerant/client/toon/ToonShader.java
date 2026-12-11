@@ -1,18 +1,23 @@
 package io.github.westernbear.celerant.client.toon;
 
+import java.lang.reflect.Field;
 import java.util.concurrent.atomic.AtomicBoolean;
 
 public final class ToonShader {
 	private static final System.Logger LOGGER = System.getLogger(ToonShader.class.getName());
 	private static final AtomicBoolean WARNED = new AtomicBoolean();
+	private static final boolean TEST_DISABLED = Boolean.getBoolean("celerant.testing.disableToonShader");
 	private static volatile boolean enabled = true;
 	private static volatile ToonStyle style = ToonStyle.GENSHIN;
+	private static volatile boolean immediateResolved;
+	private static volatile Field bypassField;
+	private static volatile Field renderingLevelField;
 
 	private ToonShader() {
 	}
 
 	public static boolean isEnabled() {
-		return enabled && !Boolean.getBoolean("celerant.testing.disableToonShader");
+		return enabled && !TEST_DISABLED;
 	}
 
 	public static void setEnabled(boolean enabled) {
@@ -48,21 +53,53 @@ public final class ToonShader {
 		}
 	}
 
+	private static Field immediateField(String name) {
+		ensureImmediateFields();
+		return "bypass".equals(name) ? bypassField : renderingLevelField;
+	}
+
 	private static boolean immediateBoolean(String field, boolean fallback) {
+		Field resolved = immediateField(field);
+		if (resolved == null) {
+			return fallback;
+		}
 		try {
-			Class<?> state = Class.forName("net.irisshaders.iris.vertices.ImmediateState");
-			return state.getField(field).getBoolean(null);
+			return resolved.getBoolean(null);
 		} catch (ReflectiveOperationException exception) {
 			return fallback;
 		}
 	}
 
 	private static void setImmediateBoolean(String field, boolean value) {
+		Field resolved = immediateField(field);
+		if (resolved == null) {
+			// Iris not present — MCglTF ToonShader still runs without ImmediateState tweaks.
+			return;
+		}
 		try {
-			Class<?> state = Class.forName("net.irisshaders.iris.vertices.ImmediateState");
-			state.getField(field).setBoolean(null, value);
+			resolved.setBoolean(null, value);
 		} catch (ReflectiveOperationException exception) {
 			// Iris not present — MCglTF ToonShader still runs without ImmediateState tweaks.
+		}
+	}
+
+	private static void ensureImmediateFields() {
+		if (immediateResolved) {
+			return;
+		}
+		synchronized (ToonShader.class) {
+			if (immediateResolved) {
+				return;
+			}
+			try {
+				Class<?> state = Class.forName("net.irisshaders.iris.vertices.ImmediateState");
+				bypassField = state.getField("bypass");
+				renderingLevelField = state.getField("isRenderingLevel");
+			} catch (ReflectiveOperationException | LinkageError exception) {
+				bypassField = null;
+				renderingLevelField = null;
+			}
+			immediateResolved = true;
 		}
 	}
 }

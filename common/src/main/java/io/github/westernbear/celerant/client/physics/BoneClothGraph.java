@@ -32,6 +32,11 @@ public final class BoneClothGraph {
 	private final float[] x;
 	private final float[] xPrev;
 	private final List<BoundCollider> colliders;
+	/** Per-step collider world cache, or null when a collider sits inside the spring chain. */
+	private final Matrix4f[] colliderWorlds;
+	private final Matrix4f prevGlobal = new Matrix4f();
+	private NodeModel prevGlobalBone;
+	private boolean prevGlobalValid;
 	private final NodeModel center;
 	private final Matrix4f centerWorld = new Matrix4f();
 	private final Matrix4f centerWorldInv = new Matrix4f();
@@ -68,6 +73,7 @@ public final class BoneClothGraph {
 		this.boneAxis = boneAxis;
 		this.boneLength = boneLength;
 		this.colliders = List.copyOf(colliders);
+		this.colliderWorlds = cacheableColliders(this.colliders, nodes);
 		this.center = center;
 		int n = nodes.length;
 		this.x = new float[n * 3];
@@ -103,11 +109,43 @@ public final class BoneClothGraph {
 
 	void reset() {
 		initialized = false;
+		prevGlobalValid = false;
 	}
 
 	void restoreRest() {
 		restoreRestRotations();
 		initialized = false;
+		prevGlobalValid = false;
+	}
+
+	/**
+	 * Collider worlds can be cached for a whole step only when no collider node is
+	 * inside (or below) a spring joint, so joint updates cannot move them mid-step.
+	 */
+	private static Matrix4f[] cacheableColliders(List<BoundCollider> colliders, NodeModel[] nodes) {
+		if (colliders.isEmpty()) {
+			return null;
+		}
+		for (BoundCollider bound : colliders) {
+			for (NodeModel current = bound.node(); current != null; current = current.getParent()) {
+				for (NodeModel joint : nodes) {
+					if (current == joint) {
+						return null;
+					}
+				}
+			}
+		}
+		Matrix4f[] worlds = new Matrix4f[colliders.size()];
+		for (int i = 0; i < worlds.length; i++) {
+			worlds[i] = new Matrix4f();
+		}
+		return worlds;
+	}
+
+	private void refreshColliderWorlds() {
+		for (int i = 0; i < colliders.size(); i++) {
+			colliderWorlds[i].set(colliders.get(i).node().computeGlobalTransform(matScratch));
+		}
 	}
 
 	void step(float dt) {
@@ -125,9 +163,14 @@ public final class BoneClothGraph {
 			captureInitialTails();
 			initialized = true;
 		}
+		prevGlobalValid = false;
+		if (colliderWorlds != null) {
+			refreshColliderWorlds();
+		}
 		// Root → tip so each child sees parent spring rotations already written.
 		for (int joint = 0; joint < nodes.length - 1; joint++) {
 			if (nodes[joint] == null || !writable[joint]) {
+				prevGlobalValid = false;
 				continue;
 			}
 			updateJoint(joint, clamped);
@@ -162,8 +205,12 @@ public final class BoneClothGraph {
 
 	private void updateJoint(int joint, float dt) {
 		NodeModel bone = nodes[joint];
-		if (bone.getParent() != null) {
-			parentWorld.set(bone.getParent().computeGlobalTransform(matScratch));
+		NodeModel parent = bone.getParent();
+		if (parent != null && prevGlobalValid && parent == prevGlobalBone
+			&& bone.getMatrix() == null && parent.getMatrix() == null) {
+			parentWorld.set(prevGlobal);
+		} else if (parent != null) {
+			parentWorld.set(parent.computeGlobalTransform(matScratch));
 		} else {
 			parentWorld.identity();
 		}
@@ -172,9 +219,17 @@ public final class BoneClothGraph {
 		initialLocal.translationRotateScale(translationOf(bone), restQuat, scaleOf(bone));
 		worldInitial.set(parentWorld).mul(initialLocal);
 
-		tmpMatrix.set(bone.computeGlobalTransform(matScratch));
-		head.set(tmpMatrix.m30(), tmpMatrix.m31(), tmpMatrix.m32());
-		float worldLen = worldBoneLength(joint, tmpMatrix);
+		// This bone still carries its rest rotation (restored at step start; only ancestors
+		// changed since), so its world matrix equals worldInitial unless it is matrix-backed.
+		Matrix4f boneWorld;
+		if (bone.getMatrix() != null) {
+			tmpMatrix.set(bone.computeGlobalTransform(matScratch));
+			boneWorld = tmpMatrix;
+		} else {
+			boneWorld = worldInitial;
+		}
+		head.set(boneWorld.m30(), boneWorld.m31(), boneWorld.m32());
+		float worldLen = worldBoneLength(joint, boneWorld);
 		if (worldLen < 1.0E-6F) {
 			worldLen = DEFAULT_TIP_LENGTH;
 		}
@@ -210,6 +265,9 @@ public final class BoneClothGraph {
 		tmp.set(nextTail);
 		tmpMatrix.transformPosition(tmp);
 		if (tmp.lengthSquared() < 1.0E-12F) {
+			prevGlobal.set(worldInitial);
+			prevGlobalBone = bone;
+			prevGlobalValid = bone.getMatrix() == null;
 			return;
 		}
 		tmp.normalize();
@@ -230,6 +288,12 @@ public final class BoneClothGraph {
 		x[to] = tmp.x;
 		x[to + 1] = tmp.y;
 		x[to + 2] = tmp.z;
+
+		// Publish this bone's global (with the spring rotation just written) for the child joint.
+		initialLocal.translationRotateScale(translationOf(bone), outQuat, scaleOf(bone));
+		prevGlobal.set(parentWorld).mul(initialLocal);
+		prevGlobalBone = bone;
+		prevGlobalValid = bone.getMatrix() == null;
 	}
 
 	private float worldBoneLength(int joint, Matrix4f boneWorld) {
@@ -250,9 +314,11 @@ public final class BoneClothGraph {
 		if (colliders.isEmpty()) {
 			return;
 		}
-		for (BoundCollider bound : colliders) {
-			tmpMatrix.set(bound.node().computeGlobalTransform(matScratch));
-			if (bound.collider().pushOut(tmpMatrix, tail.x, tail.y, tail.z, radius, tmp2, tmp)) {
+		for (int i = 0; i < colliders.size(); i++) {
+			BoundCollider bound = colliders.get(i);
+			Matrix4f world = colliderWorlds != null ? colliderWorlds[i]
+				: tmpMatrix.set(bound.node().computeGlobalTransform(matScratch));
+			if (bound.collider().pushOut(world, tail.x, tail.y, tail.z, radius, tmp2, tmp)) {
 				tail.set(tmp2);
 				constrainLength(tail, headPos, worldLen);
 			}
