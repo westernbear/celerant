@@ -1,5 +1,13 @@
 # Changelog
 
+## Unreleased
+
+- Extend the public `VrmAvatarHandle` API with simultaneous expression mixes (`setExpressions`/`clearExpressions`), manual humanoid pose overrides with optional per-bone local translation deltas (`setPose(euler, translations)`/`clearPose`), actual rest-pose `skeletonProfile()` joints for accurate two-bone IK calibration, and spring-bone physics toggling (`springBonesEnabled`/`setSpringBonesEnabled`).
+- `VrmRig.applyPoseOverride` applies pose translation deltas through a stable per-bone translation slot while restoring rest transforms on clear/unload; `skeletonProfile()` returns canonical avatar-local joint positions after the arm-down stance.
+- `VrmRuntime.setExpressionMix` applies additive VRM morph layers and honours VRM 1.0 `isBinary`, `overrideMouth`, `overrideBlink` and `overrideLookAt` (`block`/`blend`) rules between emotion and procedural lip-sync/blink/gaze groups.
+- `VrmRuntime.setPoseOverride` replaces automatic player/locomotion retargeting with parent-rest-space Euler bone deltas for cinematic posing while keeping idle breathing/sway layers and VRM spring-bone simulation active. Loaded/disabled states restore cleanly.
+- `setSpringBoneEnabled`/`springBonesEnabled` are now public runtime hooks so addons can ensure physics during captures and restore the user's setting afterwards.
+
 ## 1.3.1
 
 - Optimize the MCglTF/Vrm toon pipeline: persistent indexed and resident vertex buffers, vertex-stage GPU skinning with sparse morph targets, a rim G-buffer with half-resolution rim mask, per-material shader variants, bbox-scissored post passes, a smaller bloom pyramid with an RGBA8 HDR fallback when bloom is off, cached material UBOs and texture views, and distance-based outline/accessory LOD.

@@ -116,6 +116,8 @@ public final class VrmRuntime {
 	private String vrmVersion = "-";
 	private String activeExpression;
 	private float activeExpressionWeight;
+	private volatile Map<String, float[]> poseOverride;
+	private volatile Map<String, float[]> poseOverrideTranslations;
 
 	private VrmRuntime() {
 	}
@@ -224,12 +226,13 @@ public final class VrmRuntime {
 		return true;
 	}
 
-	void setSpringBoneEnabled(boolean enabled) {
+	public boolean setSpringBoneEnabled(boolean enabled) {
 		springBoneEnabled = enabled;
 		springBones.setEnabled(enabled);
+		return true;
 	}
 
-	boolean springBonesEnabled() {
+	public boolean springBonesEnabled() {
 		return springBones.isEnabled();
 	}
 
@@ -281,17 +284,75 @@ public final class VrmRuntime {
 
 		float appliedWeight = expressionWeight(expression.binary(), weight);
 		restoreBaseWeights();
-		for (MorphBinding binding : expression.bindings()) {
-			float[] weights = binding.node().getWeights();
-			weights[binding.target()] = clamp01(weights[binding.target()] + binding.weight() * appliedWeight);
-		}
-		// ponytail: one active expression; add blend slots only when simultaneous facial layers are needed.
+		applyExpressionBindings(expression, appliedWeight);
 		activeExpression = expression.name();
 		activeExpressionWeight = appliedWeight;
 		return true;
 	}
 
-	boolean clearExpression() {
+	/**
+	 * Applies multiple expressions at once. Weights are clamped to 0..1, binary expressions use
+	 * the VRM 0.5 threshold, and VRM 1.0 overrideMouth/overrideBlink/overrideLookAt rules are
+	 * applied between the emotion override and procedural mouth/blink/gaze expression groups.
+	 */
+	public boolean setExpressionMix(Map<String, Float> weights) {
+		if (model == null || weights == null) {
+			return false;
+		}
+		restoreBaseWeights();
+		List<ActiveExpression> active = new ArrayList<>();
+		for (Map.Entry<String, Float> entry : weights.entrySet()) {
+			if (entry.getKey() == null || entry.getValue() == null) {
+				continue;
+			}
+			VrmExpression expression = expressions.get(normalizeName(entry.getKey()));
+			float value = entry.getValue();
+			if (expression == null || !Float.isFinite(value) || value <= 0.0F) {
+				continue;
+			}
+			float applied = expressionWeight(expression.binary(), value);
+			if (applied > 0.0F || expression.binary()) {
+				active.add(new ActiveExpression(expression, applied));
+			}
+		}
+		if (active.isEmpty()) {
+			activeExpression = null;
+			activeExpressionWeight = 0.0F;
+			return weights.isEmpty();
+		}
+
+		float mouthFactor = overrideFactor(active, ExpressionGroup.MOUTH);
+		float blinkFactor = overrideFactor(active, ExpressionGroup.BLINK);
+		float lookFactor = overrideFactor(active, ExpressionGroup.LOOK_AT);
+		String dominantName = null;
+		float dominantWeight = 0.0F;
+		for (ActiveExpression candidate : active) {
+			float factor = switch (groupOf(candidate.expression().name())) {
+				case MOUTH -> mouthFactor;
+				case BLINK -> blinkFactor;
+				case LOOK_AT -> lookFactor;
+				case CUSTOM -> 1.0F;
+			};
+			float effective = candidate.weight() * factor;
+			if (effective <= 0.0F) {
+				continue;
+			}
+			applyExpressionBindings(candidate.expression(), effective);
+			if (effective > dominantWeight + 1e-6F) {
+				dominantWeight = effective;
+				dominantName = candidate.expression().name();
+			}
+		}
+		activeExpression = dominantName;
+		activeExpressionWeight = dominantWeight;
+		return true;
+	}
+
+	public boolean clearExpressionMix() {
+		return clearExpression();
+	}
+
+	public boolean clearExpression() {
 		if (model == null) {
 			return false;
 		}
@@ -299,6 +360,113 @@ public final class VrmRuntime {
 		activeExpression = null;
 		activeExpressionWeight = 0.0F;
 		return true;
+	}
+
+	private static float overrideFactor(List<ActiveExpression> active, ExpressionGroup targetGroup) {
+		float factor = 1.0F;
+		for (ActiveExpression candidate : active) {
+			VrmExpression expression = candidate.expression();
+			OverrideMode mode = switch (targetGroup) {
+				case MOUTH -> expression.overrideMouth();
+				case BLINK -> expression.overrideBlink();
+				case LOOK_AT -> expression.overrideLookAt();
+				case CUSTOM -> OverrideMode.NONE;
+			};
+			if (mode == OverrideMode.NONE || candidate.weight() <= 0.0F) {
+				continue;
+			}
+			if (mode == OverrideMode.BLOCK) {
+				return 0.0F;
+			}
+			factor *= 1.0F - clamp01(candidate.weight());
+		}
+		return clamp01(factor);
+	}
+
+	private static ExpressionGroup groupOf(String expressionName) {
+		String name = normalizeName(expressionName);
+		return switch (name) {
+			case "aa", "ih", "ou", "ee", "oh", "a", "i", "u", "e", "o" -> ExpressionGroup.MOUTH;
+			case "blink", "blinkleft", "blinkright", "blink_l", "blink_r" -> ExpressionGroup.BLINK;
+			case "lookup", "lookdown", "lookleft", "lookright" -> ExpressionGroup.LOOK_AT;
+			default -> ExpressionGroup.CUSTOM;
+		};
+	}
+
+	private void applyExpressionBindings(VrmExpression expression, float appliedWeight) {
+		for (MorphBinding binding : expression.bindings()) {
+			float[] weights = binding.node().getWeights();
+			weights[binding.target()] = clamp01(weights[binding.target()] + binding.weight() * appliedWeight);
+		}
+	}
+
+	/**
+	 * Installs a manual humanoid pose override. The override suppresses the automatic player
+	 * retarget/locomotion base pose until {@link #clearPoseOverride()} is called, while idle
+	 * breathing/sway layers and VRM spring-bone physics keep running.
+	 */
+	public boolean setPoseOverride(Map<String, float[]> eulerDeltas) {
+		return setPoseOverride(eulerDeltas, Map.of());
+	}
+
+	/** Installs manual humanoid pose deltas plus optional per-bone local translation deltas. */
+	public boolean setPoseOverride(Map<String, float[]> eulerDeltas, Map<String, float[]> translationDeltas) {
+		if (eulerDeltas == null) {
+			return clearPoseOverride();
+		}
+		if (rig == null || !rig.isUsable()) {
+			return false;
+		}
+		LinkedHashMap<String, float[]> copy = new LinkedHashMap<>();
+		for (Map.Entry<String, float[]> entry : eulerDeltas.entrySet()) {
+			if (entry.getKey() == null || entry.getKey().isBlank() || entry.getValue() == null
+				|| entry.getValue().length < 3) {
+				continue;
+			}
+			float[] xyz = entry.getValue();
+			if (!Float.isFinite(xyz[0]) || !Float.isFinite(xyz[1]) || !Float.isFinite(xyz[2])) {
+				continue;
+			}
+			copy.put(entry.getKey(), new float[] {xyz[0], xyz[1], xyz[2]});
+		}
+		LinkedHashMap<String, float[]> translationCopy = new LinkedHashMap<>();
+		if (translationDeltas != null) {
+			for (Map.Entry<String, float[]> entry : translationDeltas.entrySet()) {
+				if (entry.getKey() == null || entry.getKey().isBlank() || entry.getValue() == null
+					|| entry.getValue().length < 3) {
+					continue;
+				}
+				float[] xyz = entry.getValue();
+				if (!Float.isFinite(xyz[0]) || !Float.isFinite(xyz[1]) || !Float.isFinite(xyz[2])) {
+					continue;
+				}
+				translationCopy.put(entry.getKey(), new float[] {xyz[0], xyz[1], xyz[2]});
+			}
+		}
+		poseOverride = Collections.unmodifiableMap(copy);
+		poseOverrideTranslations = Collections.unmodifiableMap(translationCopy);
+		return true;
+	}
+
+	/** Returns actual humanoid joint positions (canonical avatar-local frame, model units). */
+	public Map<String, float[]> skeletonProfile() {
+		if (rig == null || !rig.isUsable()) {
+			return Map.of();
+		}
+		return rig.restProfile();
+	}
+
+	public boolean clearPoseOverride() {
+		if (rig == null) {
+			return false;
+		}
+		poseOverride = null;
+		poseOverrideTranslations = null;
+		return true;
+	}
+
+	public boolean hasPoseOverride() {
+		return poseOverride != null;
 	}
 
 	List<String> expressionNames() {
@@ -489,7 +657,14 @@ public final class VrmRuntime {
 		io.github.westernbear.celerant.loco.LocoParams locoParams = localLocoParams(player, state, airborne);
 		java.util.Map<String, float[]> locoDeltas =
 			io.github.westernbear.celerant.loco.VrmLocomotion.evaluate(locoParams);
-		if (io.github.westernbear.celerant.loco.VrmLocomotion.locomotionEnabled()) {
+		java.util.Map<String, float[]> manualPose = poseOverride;
+		if (manualPose != null) {
+			rig.applyPoseOverride(manualPose, poseOverrideTranslations);
+			if (io.github.westernbear.celerant.loco.VrmLocomotion.locomotionEnabled()) {
+				rig.applyLocoDeltas(io.github.westernbear.celerant.loco.VrmLocomotion.evaluate(
+					io.github.westernbear.celerant.loco.LocoParams.IDLE));
+			}
+		} else if (io.github.westernbear.celerant.loco.VrmLocomotion.locomotionEnabled()) {
 			rig.applyLocoOnly(locoDeltas, state.isCrouching);
 			// Keep head/look from vanilla retarget on top of L3 body motion.
 			applyHeadFromPlayer(playerModel);
@@ -618,6 +793,8 @@ public final class VrmRuntime {
 		vrm0 = false;
 		activeExpression = null;
 		activeExpressionWeight = 0.0F;
+		poseOverride = null;
+		poseOverrideTranslations = null;
 	}
 
 	private void restoreBaseWeights() {
@@ -1080,14 +1257,36 @@ public final class VrmRuntime {
 					}
 				}
 			}
-			addRawExpression(output, entry.getKey(), bindings, bool(expression, "isBinary", false));
+			addRawExpression(output, entry.getKey(), bindings, bool(expression, "isBinary", false),
+				overrideMode(expression, "overrideMouth"),
+				overrideMode(expression, "overrideBlink"),
+				overrideMode(expression, "overrideLookAt"));
 		}
+	}
+
+	private static OverrideMode overrideMode(JsonObject expression, String key) {
+		String value = string(expression, key);
+		if (value == null) {
+			return OverrideMode.NONE;
+		}
+		return switch (value.trim().toLowerCase(Locale.ROOT)) {
+			case "block" -> OverrideMode.BLOCK;
+			case "blend" -> OverrideMode.BLEND;
+			default -> OverrideMode.NONE;
+		};
 	}
 
 	private static void addRawExpression(LinkedHashMap<String, RawExpression> output, String name,
 		List<RawBinding> bindings, boolean binary) {
+		addRawExpression(output, name, bindings, binary, OverrideMode.NONE, OverrideMode.NONE, OverrideMode.NONE);
+	}
+
+	private static void addRawExpression(LinkedHashMap<String, RawExpression> output, String name,
+		List<RawBinding> bindings, boolean binary, OverrideMode overrideMouth, OverrideMode overrideBlink,
+		OverrideMode overrideLookAt) {
 		if (name != null && !name.isBlank() && !bindings.isEmpty()) {
-			output.putIfAbsent(normalizeName(name), new RawExpression(name, List.copyOf(bindings), binary));
+			output.putIfAbsent(normalizeName(name), new RawExpression(name, List.copyOf(bindings), binary,
+				overrideMouth, overrideBlink, overrideLookAt));
 		}
 	}
 
@@ -1110,8 +1309,10 @@ public final class VrmRuntime {
 				}
 			}
 			if (!bindings.isEmpty()) {
+				RawExpression rawExpression = entry.getValue();
 				resolved.put(entry.getKey(), new VrmExpression(
-					entry.getValue().name(), List.copyOf(bindings), entry.getValue().binary()));
+					rawExpression.name(), List.copyOf(bindings), rawExpression.binary(),
+					rawExpression.overrideMouth(), rawExpression.overrideBlink(), rawExpression.overrideLookAt()));
 			}
 		}
 		return resolved;
@@ -1323,16 +1524,34 @@ public final class VrmRuntime {
 		THIRD_PERSON_ONLY
 	}
 
-	private record VrmExpression(String name, List<MorphBinding> bindings, boolean binary) {
+	private record VrmExpression(String name, List<MorphBinding> bindings, boolean binary,
+		OverrideMode overrideMouth, OverrideMode overrideBlink, OverrideMode overrideLookAt) {
+	}
+
+	private record ActiveExpression(VrmExpression expression, float weight) {
 	}
 
 	private record MorphBinding(NodeModel node, int target, float weight) {
 	}
 
+	enum OverrideMode {
+		NONE,
+		BLOCK,
+		BLEND
+	}
+
+	enum ExpressionGroup {
+		MOUTH,
+		BLINK,
+		LOOK_AT,
+		CUSTOM
+	}
+
 	record RawExpressions(String version, LinkedHashMap<String, RawExpression> expressions) {
 	}
 
-	record RawExpression(String name, List<RawBinding> bindings, boolean binary) {
+	record RawExpression(String name, List<RawBinding> bindings, boolean binary,
+		OverrideMode overrideMouth, OverrideMode overrideBlink, OverrideMode overrideLookAt) {
 	}
 
 	record RawBinding(int node, int mesh, int target, float weight) {

@@ -95,5 +95,46 @@ public final class CelerantApiImpl extends CelerantApi {
 		public float activeExpressionWeight() {
 			return runtime.activeExpressionWeight();
 		}
+
+		@Override
+		public boolean setExpressions(java.util.Map<String, Float> weights) {
+			return runtime.setExpressionMix(weights);
+		}
+
+		@Override
+		public boolean clearExpressions() {
+			return runtime.clearExpressionMix();
+		}
+
+		@Override
+		public boolean setPose(java.util.Map<String, float[]> eulerDeltas) {
+			return runtime.setPoseOverride(eulerDeltas);
+		}
+
+		@Override
+		public boolean setPose(java.util.Map<String, float[]> eulerDeltas,
+				java.util.Map<String, float[]> translationDeltas) {
+			return runtime.setPoseOverride(eulerDeltas, translationDeltas);
+		}
+
+		@Override
+		public java.util.Map<String, float[]> skeletonProfile() {
+			return runtime.skeletonProfile();
+		}
+
+		@Override
+		public boolean clearPose() {
+			return runtime.clearPoseOverride();
+		}
+
+		@Override
+		public boolean springBonesEnabled() {
+			return runtime.springBonesEnabled();
+		}
+
+		@Override
+		public boolean setSpringBonesEnabled(boolean enabled) {
+			return runtime.setSpringBoneEnabled(enabled);
+		}
 	}
 }

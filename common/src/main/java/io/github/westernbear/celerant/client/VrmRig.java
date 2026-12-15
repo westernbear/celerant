@@ -166,6 +166,114 @@ final class VrmRig {
 		applyCrouchTranslation(crouching);
 	}
 
+	/**
+	 * Restores the rest pose, lowers the arms to a relaxed stance and composes manual humanoid
+	 * Euler deltas in parent-rest space. Does not touch the player model retarget.
+	 */
+	void applyPoseOverride(java.util.Map<String, float[]> eulerDeltas) {
+		applyPoseOverride(eulerDeltas, java.util.Map.of());
+	}
+
+	/**
+	 * Restores the rest pose, lowers the arms to a relaxed stance, composes manual humanoid
+	 * Euler deltas and adds optional per-bone local translation deltas (for example VMD center
+	 * motion) in model units. Does not touch the player model retarget.
+	 */
+	void applyPoseOverride(java.util.Map<String, float[]> eulerDeltas,
+			java.util.Map<String, float[]> translationDeltas) {
+		restore();
+		applyArmDown();
+		applyLocoDeltas(eulerDeltas);
+		applyTranslations(translationDeltas);
+	}
+
+	private void applyArmDown() {
+		scratchDelta.rotationZ(leftArmDown);
+		rotateCurrentBone(bones.get("leftUpperArm"), scratchDelta);
+		scratchDelta.rotationZ(rightArmDown);
+		rotateCurrentBone(bones.get("rightUpperArm"), scratchDelta);
+	}
+
+	private void applyTranslations(java.util.Map<String, float[]> translationDeltas) {
+		if (translationDeltas == null || translationDeltas.isEmpty()) {
+			return;
+		}
+		for (var entry : translationDeltas.entrySet()) {
+			Bone bone = bones.get(entry.getKey());
+			float[] delta = entry.getValue();
+			if (bone == null || delta == null || delta.length < 3
+				|| !Float.isFinite(delta[0]) || !Float.isFinite(delta[1]) || !Float.isFinite(delta[2])) {
+				continue;
+			}
+			if (delta[0] == 0.0F && delta[1] == 0.0F && delta[2] == 0.0F) {
+				continue;
+			}
+			bone.setTranslationDelta(delta);
+		}
+	}
+
+	/**
+	 * Captures the actual VRM humanoid joint positions in a canonical avatar-local frame
+	 * (x right, y up, z forward, model units) after arms are lowered to the pose-override rest
+	 * stance. Used by addons to calibrate IK against the real avatar proportions.
+	 */
+	java.util.Map<String, float[]> restProfile() {
+		if (!isUsable()) {
+			return java.util.Map.of();
+		}
+		restore();
+		applyArmDown();
+		try {
+			java.util.Map<String, float[]> raw = new LinkedHashMap<>();
+			for (String name : REQUIRED_BONES) {
+				Bone bone = bones.get(name);
+				if (bone == null || !bone.valid()) {
+					continue;
+				}
+				float[] transform = bone.node().computeGlobalTransform(new float[16]);
+				raw.put(name, new float[] {transform[12], transform[13], transform[14]});
+			}
+			float[] hips = raw.get("hips");
+			float[] head = raw.get("head");
+			float[] leftShoulder = raw.get("leftUpperArm");
+			float[] rightShoulder = raw.get("rightUpperArm");
+			if (hips == null || leftShoulder == null || rightShoulder == null) {
+				return java.util.Map.of();
+			}
+			Vector3f up = new Vector3f(0.0F, 1.0F, 0.0F);
+			if (head != null) {
+				Vector3f headDir = new Vector3f(head[0] - hips[0], head[1] - hips[1], head[2] - hips[2]);
+				if (headDir.lengthSquared() > 1.0E-8F) {
+					up.set(headDir).normalize();
+				}
+			}
+			Vector3f right = new Vector3f(rightShoulder[0] - leftShoulder[0],
+				rightShoulder[1] - leftShoulder[1], rightShoulder[2] - leftShoulder[2]);
+			float projection = right.dot(up);
+			right.x -= up.x * projection;
+			right.y -= up.y * projection;
+			right.z -= up.z * projection;
+			if (right.lengthSquared() < 1.0E-8F) {
+				right.set(1.0F, 0.0F, 0.0F);
+			} else {
+				right.normalize();
+			}
+			Vector3f forward = new Vector3f(right).cross(up).normalize();
+			java.util.Map<String, float[]> canonical = new LinkedHashMap<>();
+			for (var entry : raw.entrySet()) {
+				float[] point = entry.getValue();
+				canonical.put(entry.getKey(), new float[] {
+					point[0] * right.x + point[1] * right.y + point[2] * right.z,
+					point[0] * up.x + point[1] * up.y + point[2] * up.z,
+					point[0] * forward.x + point[1] * forward.y + point[2] * forward.z
+				});
+			}
+			return java.util.Collections.unmodifiableMap(canonical);
+		} finally {
+			restore();
+		}
+	}
+
 	private void applyCrouchTranslation(boolean crouching) {
 		if (crouching && hipsBone != null) {
 			float[] translation = hipsBone.translation().clone();
@@ -339,6 +447,8 @@ final class VrmRig {
 		private float[] normalizedRotation = {0.0F, 0.0F, 0.0F, 1.0F};
 		/** Stable per-bone slot handed to {@code NodeModel#setRotation} (jgltf stores the reference). */
 		private final float[] writeRotation = new float[4];
+		/** Stable per-bone slot handed to {@code NodeModel#setTranslation} for pose translation deltas. */
+		private final float[] writeTranslation = new float[3];
 
 		private Bone(NodeModel node, float[] translation, float[] rotation, float[] scale,
 				float[] parentWorldRotation, float[] crouchTranslation, boolean matrixBacked, boolean valid) {
@@ -420,6 +530,13 @@ final class VrmRig {
 			normalizedRotation[1] = 0.0F;
 			normalizedRotation[2] = 0.0F;
 			normalizedRotation[3] = 1.0F;
+		}
+
+		void setTranslationDelta(float[] delta) {
+			writeTranslation[0] = translation[0] + delta[0];
+			writeTranslation[1] = translation[1] + delta[1];
+			writeTranslation[2] = translation[2] + delta[2];
+			node.setTranslation(writeTranslation);
 		}
 
 		NodeModel node() {
