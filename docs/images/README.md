@@ -25,3 +25,18 @@ The same capture is used for `modrinth-icon.png` and `github-social-preview.png`
 - Visual baseline: [UnityGenshinToonShader](https://github.com/kaze-mio/UnityGenshinToonShader) `Images/image_1.png`
 - Source evidence TSVs: `autoresearch/impl-261215-1120/evidence/3pack-*.tsv` and
   `BSL_v10.1.9-ShinoToon-P3-P10-300s.tsv`.
+
+### Time-of-day and motion captures (2026-12-16)
+
+`example-shino-times-of-day.png`, `example-shino-motion.gif`, and `example-shino-daynight.gif`
+extend the gallery with the same **Sendagaya Shino** CC0 model, derived v2 toon sidecar, and
+tangent-augmented capture copy, with BSL 10.1.9 active in a fresh Minecraft 26.3 / Iris 1.12.3 /
+MCglTF 26.3-2.5.1 process. Toon ON, genshin style, clear weather.
+
+- `example-shino-times-of-day.png`: 2x2 collage of the placed-avatar matrix camera at
+  morning (tick 1000), noon (6000), sunset (12500), and night (15000).
+- `example-shino-motion.gif`: 35 frames of the local avatar in third-person front (idle,
+  walk, jump) at noon, cropped to 640x360 from the 1280x720 captures.
+- `example-shino-daynight.gif`: 12 frames across ticks 0–22000, 960x540, 0.6 s per frame.
+- Capture run: 2026-12-16, Fabric GameTest with the CC0 Shino example; no `Skipping ToonShader`
+  warnings and `toon_signal=true` in the matrix TSV.

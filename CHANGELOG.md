@@ -7,6 +7,7 @@
 - `VrmRuntime.setExpressionMix` applies additive VRM morph layers and honours VRM 1.0 `isBinary`, `overrideMouth`, `overrideBlink` and `overrideLookAt` (`block`/`blend`) rules between emotion and procedural lip-sync/blink/gaze groups.
 - `VrmRuntime.setPoseOverride` replaces automatic player/locomotion retargeting with parent-rest-space Euler bone deltas for cinematic posing while keeping idle breathing/sway layers and VRM spring-bone simulation active. Loaded/disabled states restore cleanly.
 - `setSpringBoneEnabled`/`springBonesEnabled` are now public runtime hooks so addons can ensure physics during captures and restore the user's setting afterwards.
+- Refresh the README, Modrinth, and CurseForge galleries with CC0 Sendagaya Shino time-of-day stills, a walking/jumping GIF, and a day/night cycle GIF captured with BSL 10.1.9 active.
 
 ## 1.3.1
 

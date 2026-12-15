@@ -18,6 +18,16 @@ Play as your own VRM avatar in Minecraft Java. Celerant imports self-contained `
 
 Toon shading **OFF** (same camera and pose, BSL 10.1.9) for comparison.
 
+### Time of day and motion
+
+![Sendagaya Shino at morning, noon, sunset, and night in Minecraft](docs/images/example-shino-times-of-day.png)
+
+Morning, noon, sunset, and night with BSL 10.1.9 active.
+
+<img src="docs/images/example-shino-motion.gif" width="480" alt="Sendagaya Shino walking and jumping in Minecraft"> <img src="docs/images/example-shino-daynight.gif" width="480" alt="Sendagaya Shino through a Minecraft day and night cycle">
+
+Walking and jumping in third person, and a full day/night cycle, both with BSL 10.1.9 active.
+
 ## What you can do
 
 - Use a VRM 0.x or 1.0 model as your avatar in first or third person, with walking, jumping, and spring bone motion.
