@@ -1,20 +1,26 @@
 # Graph Report - celerant  (2026-12-15)
 
 ## Corpus Check
-- 199 files · ~109,769 words
+- 171 files · ~116,605 words
 - Verdict: corpus is large enough that graph structure adds value.
 - Unclassified: 16 file(s) not represented in the graph (top: (none) 4, .js-yaml 2, .mcfunction 2)
 
 ## Summary
-- 2300 nodes · 4849 edges · 175 communities (117 shown, 58 thin omitted)
-- Extraction: 91% EXTRACTED · 9% INFERRED · 0% AMBIGUOUS · INFERRED: 424 edges (avg confidence: 0.85)
+- 2344 nodes · 4853 edges · 166 communities (119 shown, 47 thin omitted)
+- Extraction: 93% EXTRACTED · 7% INFERRED · 0% AMBIGUOUS · INFERRED: 357 edges (avg confidence: 0.85)
 - Token cost: 0 input · 0 output
+
+## Graph Freshness
+- Built from commit: `5374a93a`
+- Run `git rev-parse HEAD` and compare to check if the graph is stale.
+- Run `graphify update .` after code changes (no API cost).
 
 ## Community Hubs (Navigation)
 - VRM Runtime Core
 - Toon Assets Python Tooling
 - VRM Rig and Mixins
-- Fabric Gametest Harness
+- CelerantFabricClientGameTest
+- Minecraft Rendering Types
 - API Lifecycle and Spring State
 - Worldgen Validation Scripts
 - Bone Cloth Graph Physics
@@ -23,22 +29,23 @@
 - js-yaml Minified Copy B
 - Worldgen JSON Validation
 - Minecraft Commands Reference
-- Loco Params Wire Format
+- CelerantNetworking
 - CI Build Workflow
 - Public API Interfaces
 - Minified JS Bundle A
 - Minified JS Bundle B
-- Client Bootstrap and Keys
+- NeoForgePlatformHelper.java
 - Radial Menu Actions
-- OneConfig UI Test Helpers
+- 5. Adoption plan
 - Config Toon Toggles
 - Datapack Model Validation
 - Remote Cache Management
 - Toon Style Profiles
-- NeoForge CI Jobs
+- net.minecraft.network.protocol.common.custom.CustomPacketPayload
+- steps
 - Hardened Avatar Upload
-- Avatar Lifecycle Events
-- ToonShader Iris Bridge
+- CelerantApiImpl
+- LevelRenderBridge
 - VRM JSON Parsing Helpers
 - Celerant Config Screen
 - Publishing Gradle Patterns
@@ -53,16 +60,17 @@
 - Minified JS Bundle F
 - Resource Pack Assets
 - Server Admin Checklists
-- First Person Anchor Math
+- Brigadier Command Types
+- .resolveRenderViews
 - Minified JS Bundle G
 - Minified JS Bundle H
 - Toon Sidecar Derivation Docs
-- Loco Layer Mixer
+- VrmLocomotion
 - EssentialsX Ops Checklists
 - Worldgen JSON Formats
-- Avatar Handle Interface
+- with
 - Spring Bone Colliders
-- Client Commands Tree
+- .register
 - GitHub SEO Planning
 - Issue Template Forms
 - Fabric API Patterns
@@ -72,9 +80,9 @@
 - Minified JS Bundle J
 - Resource Pack Validation
 - WorldEdit Safety Checklists
-- MCglTF Fetch Script
-- Release Workflow
-- NeoForge Platform Helper
+- fetch-mcgltf.sh
+- jobs
+- NeoForgePlatformHelper
 - Multiloader Registration Patterns
 - Architectury Layout Reference
 - Datapack Validation Scripts
@@ -82,46 +90,41 @@
 - Community and Contributing Docs
 - NeoForge Modding Patterns
 - AGENTS Visual Gates
-- Toon Style Profile Tests
-- VRM Locomotion Facade
+- org.junit.jupiter.api.Test
+- CelerantFabricClient
 - Sendagaya Example Tooling
 - CI Secret Environment
 - NeoForge Item Patterns
 - Forge Data Generation
 - Toon Capture Protocol
+- neoforge
 - Paper Plugin Main Class
 - Changelog Migration Notes
+- FabricPlatformHelper
 - Simulator Step Tests
 - Sendagaya Cloth ILM Map
 - Untangle Decision Concepts
-- NeoForge Gametest Phases
-- Language Parity Test
+- LangParityTest
 - Sendagaya Face SDF Map
 - Genshin ILM Channel Packing
 - Sendagaya Eye ILM Regions
 - Sendagaya Eye Material ILM
 - Sendagaya Hair Crown ILM
 - Cast Hero Avatar Lineup
-- Frame Time Recorder
 - Presented Window Capture
 - ShaderPack Fail-Closed Gates
-- Minified JS Bundle K
-- Minified JS Bundle L
 - Paper Plugin Descriptor
 - Sendagaya Material 2 ILM
 - Sendagaya Material 4 ILM
 - Toon Ramp Band Rows
 - Sendagaya Hair Ramp Texture
 - Loco Facade Concepts
-- Toon Signal Measurement
 - CI Environment Variables
 - Release Version Outputs
-- NeoForge Command Adapter
 - Image Prompt Patterns
 - Asset Brief Scaffolding
 - Build Check Scripts
 - Version Sanity Scripts
-- Loco Clip Catalog
 - Sendagaya Face Shadow Encoding
 - Sendagaya Material 11 ILM
 - Sendagaya Material 12 ILM
@@ -134,7 +137,6 @@
 - Vita Portrait
 - Vita Poses Collage
 - Locomotion Implementation Plan
-- Level Render Bridge
 - Sendagaya Material 0 ILM
 - Sendagaya Material 16 ILM
 - Sendagaya Material 3 ILM
@@ -142,7 +144,6 @@
 - Vivi Portrait
 - GitHub Social Banner
 - Paper Plugin Avatar Relay
-- CI Trigger Events
 - RCON Backup Scripts
 - Sendagaya Material 5 ILM
 - Shibu Portrait
@@ -151,7 +152,6 @@
 - Publish CI Job
 - Minified JS Bundle M
 - Minified JS Bundle N
-- Remote Loco Summarizer
 - Celerant Brand Icon
 - Modrinth Project Icon
 - BoneCloth Runtime Hook Docs
@@ -164,8 +164,8 @@
 - NeoForge Toon Run Script
 
 ## God Nodes (most connected - your core abstractions)
-1. `CelerantFabricClientGameTest` - 114 edges
-2. `VrmRuntime` - 104 edges
+1. `CelerantFabricClientGameTest` - 111 edges
+2. `VrmRuntime` - 103 edges
 3. `BoneClothGraph` - 31 edges
 4. `VrmRig` - 30 edges
 5. `CelerantNetworking` - 30 edges
@@ -178,69 +178,69 @@
 ## Surprising Connections (you probably didn't know these)
 - `Modrinth page toon shading boundary` --semantically_similar_to--> `ToonShader compositing boundary`  [INFERRED] [semantically similar]
   docs/modrinth.md → README.md
-- `Removed sample avatars Sakurada Fumiriya and Darkness Shibu` --semantically_similar_to--> `ToonShader capture protocol`  [INFERRED] [semantically similar]
-  docs/images/README.md → AGENTS.md
-- `CC0 VRoid sample avatars Vivi Victoria Rubin Vita Shibu` --semantically_similar_to--> `CC0 sample avatar gallery Lyra Vivi Victoria Rubin Vita Shibu`  [INFERRED] [semantically similar]
-  docs/modrinth.md → README.md
 - `Modrinth publishing with publishModrinth` --conceptually_related_to--> `docs/modrinth.md Modrinth page copy`  [INFERRED]
   CONTRIBUTING.md → docs/modrinth.md
-- `Procedural face SDF with no third-party textures` --conceptually_related_to--> `Face SDF binary visual gate`  [INFERRED]
-  docs/examples/sendagaya-shino/README.md → AGENTS.md
+- `CC0 VRoid sample avatars Vivi Victoria Rubin Vita Shibu` --semantically_similar_to--> `CC0 sample avatar gallery Lyra Vivi Victoria Rubin Vita Shibu`  [INFERRED] [semantically similar]
+  docs/modrinth.md → README.md
+- `Removed sample avatars Sakurada Fumiriya and Darkness Shibu` --semantically_similar_to--> `ToonShader capture protocol`  [INFERRED] [semantically similar]
+  docs/images/README.md → AGENTS.md
+- `celerant-api public module` --conceptually_related_to--> `CelerantApi facade`  [INFERRED]
+  CHANGELOG.md → api/README.md
 
 ## Import Cycles
 - None detected.
 
 ## Hyperedges (group relationships)
-- **Architectury Multiloader Architecture** — _agents_skills_minecraft_multiloader_skill_expectplatform_abstraction, _agents_skills_minecraft_multiloader_skill_shared_common_code, _agents_skills_minecraft_multiloader_skill_multiloader_project_layout, _agents_skills_minecraft_multiloader_skill_fabric_and_neoforge_entrypoints, _agents_skills_minecraft_multiloader_references_architectury_reference_shared_code_boundaries [INFERRED 0.85]
-- **Loader Networking Patterns (Fabric payloads, NeoForge payloads, Forge SimpleChannel)** — _agents_skills_minecraft_modding_references_fabric_api_networking_serverplaynetworking, _agents_skills_minecraft_modding_references_neoforge_api_neoforge_network_payloads, _agents_skills_minecraft_modding_references_forge_1_20_1_api_forge_networking_simplechannel [INFERRED 0.85]
-- **Release Verification Flow (tag convention, verifyReleaseVersion, changelog, release script)** — _agents_skills_minecraft_ci_release_skill_version_tag_convention, _agents_skills_minecraft_ci_release_skill_tagged_github_release_workflow, _agents_skills_minecraft_ci_release_skill_tag_release_script, _agents_skills_minecraft_ci_release_references_publishing_gradle_release_version_changelog_gradle [INFERRED 0.85]
-- **Paper Plugin Runtime Stack (descriptors, lifecycle commands, schedulers, PDC, Adventure)** — _agents_skills_minecraft_plugin_dev_skill_paper_plugin_yml_descriptor, _agents_skills_minecraft_plugin_dev_references_paper_plugin_commands_brigadier_lifecycle_registration, _agents_skills_minecraft_plugin_dev_references_runtime_patterns_folia_schedulers, _agents_skills_minecraft_plugin_dev_references_runtime_patterns_pdc_patterns, _agents_skills_minecraft_plugin_dev_references_runtime_patterns_adventure_minimessage_patterns [INFERRED 0.85]
-- **Datapack Execution Stack (pack metadata, load/tick tags, storage, execute/selectors/scoreboards)** — _agents_skills_minecraft_datapack_skill_pack_mcmeta_metadata, _agents_skills_minecraft_datapack_skill_function_tags_load_tick, _agents_skills_minecraft_datapack_skill_storage_nbt_state, _agents_skills_minecraft_commands_scripting_references_command_reference_execute_command, _agents_skills_minecraft_commands_scripting_references_command_reference_target_selectors, _agents_skills_minecraft_commands_scripting_references_command_reference_scoreboards [INFERRED 0.85]
-- **Minecraft Testing Strategies (JUnit, MockBukkit, NeoForge and Fabric GameTests)** — _agents_skills_minecraft_testing_skill_junit_pure_unit_tests, _agents_skills_minecraft_testing_skill_mockbukkit_testing, _agents_skills_minecraft_testing_skill_neoforge_gametests_current, _agents_skills_minecraft_testing_skill_fabric_gametests_current [EXTRACTED 1.00]
-- **Rollback and verify-before-proceed pattern across server, EssentialsX and WorldEdit operations** — agents_skills_minecraft_server_admin_skill_plugin_operations_and_rollback, agents_skills_minecraft_server_admin_skill_backup_and_recovery, agents_skills_minecraft_essentials_ops_skill_safe_config_rollout, agents_skills_minecraft_worldedit_ops_skill_undo_history_safety, agents_skills_minecraft_worldedit_ops_references_safety_checklists_destructive_edit_preflight [INFERRED 0.85]
-- **Minecraft version format gating (resource pack, worldgen, legacy JSON)** — agents_skills_minecraft_resource_pack_skill_pack_metadata_format_versions, agents_skills_minecraft_resource_pack_references_conditional_assets_26_3_model_shader_migration, agents_skills_minecraft_world_generation_skill_version_boundary_26x_vs_1_21, agents_skills_minecraft_world_generation_references_legacy_1_21_worldgen_json_legacy_minecraft_1_21_5_worldgen_json [INFERRED 0.75]
-- **One-change-at-a-time tuning and verification pattern** — agents_skills_minecraft_server_admin_skill_performance_tuning_playbook, agents_skills_minecraft_server_admin_references_deployment_checklists_performance_investigation, agents_skills_minecraft_essentials_ops_skill_safe_config_rollout, agents_skills_minecraft_imagegen_references_prompt_patterns_revision_loop_one_variable [INFERRED 0.65]
-- **ToonShader visual evaluation flow** — agents_capture_protocol, agents_face_sdf_gate, agents_material_aware_ramps_gate, agents_smooth_normals_gate, agents_outlines_gate, agents_rim_and_specular_gate, agents_colour_and_compositing_gate, readme_shaderpack_matrix_testing [INFERRED 0.85]
-- **Toon sidecar derivation pipeline** — readme_vrm_toon_assets_script, readme_toon_sidecar_v2, readme_check_vrm_corpus_script, docs_examples_sendagaya_shino_generate_wrapper, docs_examples_sendagaya_shino_shared_derivation_script, docs_examples_sendagaya_shino_procedural_face_sdf, changelog_automatic_sidecar_derivation [INFERRED 0.85]
-- **Shared avatar Paper relay flow** — celerant_paper_avatar_relay, celerant_paper_no_plaintext_vrm, docs_readme_multiplayer_relay_scope, docs_modrinth_paper_relay_installation, api_readme_locoparams [INFERRED 0.85]
-- **Locomotion L3 Stack Flow** — docs_superpowers_plans_2026_08_27_loco_ui_i18n_locoparams, docs_superpowers_plans_2026_08_27_loco_ui_i18n_loco_layer_mixer, docs_superpowers_plans_2026_08_27_loco_ui_i18n_vrm_locomotion_facade, docs_superpowers_specs_2026_08_27_multiplayer_vrm_loco_design_loco_stack_l3, docs_superpowers_specs_2026_08_27_multiplayer_vrm_loco_design_vrchat_param_sync [INFERRED 0.85]
+- **Material 15 ILM Channel Encoding** — docs_examples_sendagaya_shino_sendagaya_toon_light_15_genshin_ilm_channel_packing, docs_examples_sendagaya_shino_sendagaya_toon_light_15_red_specular_intensity_channel, docs_examples_sendagaya_shino_sendagaya_toon_light_15_green_shadow_threshold_channel, docs_examples_sendagaya_shino_sendagaya_toon_light_15_blue_highlight_threshold_channel, docs_examples_sendagaya_shino_sendagaya_toon_light_15_alpha_ramp_selector_channel [EXTRACTED 1.00]
+- **ILM Atlas UV Islands** — docs_examples_sendagaya_shino_sendagaya_toon_light_9_large_rectangular_garment_islands, docs_examples_sendagaya_shino_sendagaya_toon_light_9_central_upper_crown_shapes, docs_examples_sendagaya_shino_sendagaya_toon_light_9_bilaterally_symmetric_lower_shapes, docs_examples_sendagaya_shino_sendagaya_toon_light_9_small_repeated_detail_strips, docs_examples_sendagaya_shino_sendagaya_toon_light_9_bottom_center_dome_island [EXTRACTED 1.00]
+- **Four Avatars Forming The Example Cast Lineup** — docs_images_example_cast_hero_leftmost_green_dress_avatar, docs_images_example_cast_hero_second_pink_and_white_dress_avatar, docs_images_example_cast_hero_third_blue_outfit_avatar, docs_images_example_cast_hero_fourth_school_uniform_avatar, docs_images_example_cast_hero_four_panel_avatar_comparison [EXTRACTED 1.00]
+- **VRM Avatar Portrait on Pixelated Grass** — docs_images_example_shibu_portrait_example_shibu_portrait, docs_images_example_shibu_portrait_shibu_vrm_avatar, docs_images_example_shibu_portrait_japanese_school_uniform, docs_images_example_shibu_portrait_pixelated_grass_environment [EXTRACTED 1.00]
+- **Vita Full-Character Portrait Composition** — docs_images_example_vita_portrait_vita_vrm_avatar, docs_images_example_vita_portrait_teal_blue_outfit, docs_images_example_vita_portrait_short_dark_hair_with_horns, docs_images_example_vita_portrait_thigh_high_boots, docs_images_example_vita_portrait_minecraft_flat_grass_background [EXTRACTED 1.00]
+- **GitHub Social Preview Presentation** — docs_images_github_social_preview_github_social_preview_banner, docs_images_github_social_preview_celerant, docs_images_github_social_preview_vrm_character_avatar [EXTRACTED 1.00]
 - **Hardened Multiplayer Flow** — docs_superpowers_plans_2026_08_27_multiplayer_hardened_paper_plugin_relay, docs_superpowers_plans_2026_08_27_multiplayer_hardened_plugin_channels, docs_superpowers_plans_2026_08_27_multiplayer_hardened_avatar_envelope_aes_gcm, docs_superpowers_plans_2026_08_27_multiplayer_hardened_encrypted_avatar_cache, docs_superpowers_specs_2026_08_27_vrm_avatar_protection_research_celerant_hardened_recipe [EXTRACTED 1.00]
+- **Minecraft Testing Strategies (JUnit, MockBukkit, NeoForge and Fabric GameTests)** — _agents_skills_minecraft_testing_skill_junit_pure_unit_tests, _agents_skills_minecraft_testing_skill_mockbukkit_testing, _agents_skills_minecraft_testing_skill_neoforge_gametests_current, _agents_skills_minecraft_testing_skill_fabric_gametests_current [EXTRACTED 1.00]
 - **Untangle Loader Deduplication** — docs_untangle_decision_log_loader_duplication, docs_untangle_decision_log_common_config_unification, docs_untangle_decision_log_common_mixins_bootstrap, docs_untangle_decision_log_payload_list_unification [EXTRACTED 1.00]
+- **Vita VRM Pose Demonstration** — docs_images_example_vita_poses_vita_vrm_avatar, docs_images_example_vita_poses_idle_standing_pose, docs_images_example_vita_poses_walking_pose, docs_images_example_vita_poses_running_pose [EXTRACTED 1.00]
+- **One-change-at-a-time tuning and verification pattern** — agents_skills_minecraft_server_admin_skill_performance_tuning_playbook, agents_skills_minecraft_server_admin_references_deployment_checklists_performance_investigation, agents_skills_minecraft_essentials_ops_skill_safe_config_rollout, agents_skills_minecraft_imagegen_references_prompt_patterns_revision_loop_one_variable [INFERRED 0.65]
+- **Minecraft version format gating (resource pack, worldgen, legacy JSON)** — agents_skills_minecraft_resource_pack_skill_pack_metadata_format_versions, agents_skills_minecraft_resource_pack_references_conditional_assets_26_3_model_shader_migration, agents_skills_minecraft_world_generation_skill_version_boundary_26x_vs_1_21, agents_skills_minecraft_world_generation_references_legacy_1_21_worldgen_json_legacy_minecraft_1_21_5_worldgen_json [INFERRED 0.75]
+- **Architectury Multiloader Architecture** — _agents_skills_minecraft_multiloader_skill_expectplatform_abstraction, _agents_skills_minecraft_multiloader_skill_shared_common_code, _agents_skills_minecraft_multiloader_skill_multiloader_project_layout, _agents_skills_minecraft_multiloader_skill_fabric_and_neoforge_entrypoints, _agents_skills_minecraft_multiloader_references_architectury_reference_shared_code_boundaries [INFERRED 0.85]
+- **Datapack Execution Stack (pack metadata, load/tick tags, storage, execute/selectors/scoreboards)** — _agents_skills_minecraft_datapack_skill_pack_mcmeta_metadata, _agents_skills_minecraft_datapack_skill_function_tags_load_tick, _agents_skills_minecraft_datapack_skill_storage_nbt_state, _agents_skills_minecraft_commands_scripting_references_command_reference_execute_command, _agents_skills_minecraft_commands_scripting_references_command_reference_target_selectors, _agents_skills_minecraft_commands_scripting_references_command_reference_scoreboards [INFERRED 0.85]
 - **Sendagaya Face Shadow System** — docs_examples_sendagaya_shino_sendagaya_toon_face_shadow_sendagaya_shino_toon_face_shadow_texture, docs_examples_sendagaya_shino_sendagaya_toon_face_shadow_alpha_only_force_lit_encoding, docs_examples_sendagaya_shino_sendagaya_toon_face_shadow_eye_force_lit_regions, docs_examples_sendagaya_shino_sendagaya_toon_face_shadow_directional_face_shadow_pairing [INFERRED 0.85]
-- **Mirrored Face Shading** — docs_examples_sendagaya_shino_sendagaya_toon_face_face_sdf_encoding, docs_examples_sendagaya_shino_sendagaya_toon_face_bilateral_color_gradient, docs_examples_sendagaya_shino_sendagaya_toon_face_magenta_cyan_cheek_regions, docs_examples_sendagaya_shino_sendagaya_toon_face_central_face_uv_island [INFERRED 0.85]
-- **Sendagaya Shino Material 0 Light Map Encoding** — docs_examples_sendagaya_shino_sendagaya_toon_light_0_sendagaya_shino_toon_light_map_material_0, docs_examples_sendagaya_shino_sendagaya_toon_light_0_vrm_toon_ilm_light_map, docs_examples_sendagaya_shino_sendagaya_toon_light_0_g_channel_lighting_map, docs_examples_sendagaya_shino_sendagaya_toon_light_0_material_0_uv_islands [INFERRED 0.85]
-- **Per-Material VRM Toon Light Map** — docs_examples_sendagaya_shino_sendagaya_toon_light_1_sendagaya_toon_light_1, docs_examples_sendagaya_shino_sendagaya_toon_light_1_vrm_toon_ilm_light_map, docs_examples_sendagaya_shino_sendagaya_toon_light_1_material_1, docs_examples_sendagaya_shino_sendagaya_toon_light_1_twin_oval_uv_islands [INFERRED 0.85]
 - **Material 10 Cloth ILM UV Layout** — docs_examples_sendagaya_shino_sendagaya_toon_light_10_material_10, docs_examples_sendagaya_shino_sendagaya_toon_light_10_ilm_light_map, docs_examples_sendagaya_shino_sendagaya_toon_light_10_cloth_garment_uv_islands, docs_examples_sendagaya_shino_sendagaya_toon_light_10_bright_green_uncovered_texels, docs_examples_sendagaya_shino_sendagaya_toon_light_10_cloth_ilm_channel_encoding [INFERRED 0.85]
 - **Material 11 UV Layout** — docs_examples_sendagaya_shino_sendagaya_toon_light_11_material_11, docs_examples_sendagaya_shino_sendagaya_toon_light_11_uv_islands, docs_examples_sendagaya_shino_sendagaya_toon_light_11_pink_fill_encoding [INFERRED 0.85]
-- **Sendagaya Shino Material 13 Light Map Encoding** — docs_examples_sendagaya_shino_sendagaya_toon_light_13_sendagaya_shino_toon_light_map_material_13, docs_examples_sendagaya_shino_sendagaya_toon_light_13_vrm_toon_ilm_light_map, docs_examples_sendagaya_shino_sendagaya_toon_light_13_magenta_pink_channel_fill, docs_examples_sendagaya_shino_sendagaya_toon_light_13_material_13_uv_islands, docs_examples_sendagaya_shino_sendagaya_toon_light_13_metallic_material [INFERRED 0.85]
-- **Sendagaya Shino Material 14 ILM Light Map Layout** — docs_examples_sendagaya_shino_sendagaya_toon_light_14_sendagaya_shino_toon_light_map_14, docs_examples_sendagaya_shino_sendagaya_toon_light_14_vrm_toon_ilm_light_map, docs_examples_sendagaya_shino_sendagaya_toon_light_14_single_uv_island_mesh_region [INFERRED 0.85]
-- **Material 15 ILM Channel Encoding** — docs_examples_sendagaya_shino_sendagaya_toon_light_15_genshin_ilm_channel_packing, docs_examples_sendagaya_shino_sendagaya_toon_light_15_red_specular_intensity_channel, docs_examples_sendagaya_shino_sendagaya_toon_light_15_green_shadow_threshold_channel, docs_examples_sendagaya_shino_sendagaya_toon_light_15_blue_highlight_threshold_channel, docs_examples_sendagaya_shino_sendagaya_toon_light_15_alpha_ramp_selector_channel [EXTRACTED 1.00]
 - **Material 16 ILM Lighting** — docs_examples_sendagaya_shino_sendagaya_toon_light_16_sendagaya_shino_toon_light_map_16, docs_examples_sendagaya_shino_sendagaya_toon_light_16_material_16_ilm_light_map, docs_examples_sendagaya_shino_sendagaya_toon_light_16_per_material_vrm_toon_ilm_light_map, docs_examples_sendagaya_shino_sendagaya_toon_light_16_teal_field_with_two_vertical_bands [INFERRED 0.85]
 - **Per-Material VRM Toon ILM Atlas for Sendagaya Shino Material 2** — docs_examples_sendagaya_shino_sendagaya_toon_light_2_sendagaya_shino_toon_light_map_material_2, docs_examples_sendagaya_shino_sendagaya_toon_light_2_vrm_toon_ilm_light_map, docs_examples_sendagaya_shino_sendagaya_toon_light_2_material_2, docs_examples_sendagaya_shino_sendagaya_toon_light_2_uv_atlas_layout [INFERRED 0.85]
-- **Sendagaya Shino Material 3 ILM Texture Composition** — docs_examples_sendagaya_shino_sendagaya_toon_light_3_material_3_ilm_light_map, docs_examples_sendagaya_shino_sendagaya_toon_light_3_green_channel_dominance, docs_examples_sendagaya_shino_sendagaya_toon_light_3_hair_fringe_uv_panels, docs_examples_sendagaya_shino_sendagaya_toon_light_3_lower_rectangular_uv_island [INFERRED 0.85]
+- **Material 6 ILM Encoding** — docs_examples_sendagaya_shino_sendagaya_toon_light_6_sendagaya_shino_toon_light_map_material_6, docs_examples_sendagaya_shino_sendagaya_toon_light_6_paired_oval_uv_islands, docs_examples_sendagaya_shino_sendagaya_toon_light_6_green_channel_dominance, docs_examples_sendagaya_shino_sendagaya_toon_light_6_specular_highlight_spots [INFERRED 0.85]
+- **Hero Portrait Composition** — docs_images_example_lyra_hero_example_lyra_hero_portrait, docs_images_example_lyra_hero_lyra_vrm_avatar, docs_images_example_lyra_hero_toon_shading, docs_images_example_lyra_hero_minecraft_grass_plain_sky [INFERRED 0.85]
+- **Hair Toon Ramp Material Shading** — docs_examples_sendagaya_shino_sendagaya_toon_ramp_hair_hair_toon_ramp_texture, docs_examples_sendagaya_shino_sendagaya_toon_ramp_hair_hair_toon_ramp, docs_examples_sendagaya_shino_sendagaya_toon_ramp_hair_light_to_shadow_gradient, docs_examples_sendagaya_shino_sendagaya_toon_ramp_hair_hair_material_shading [INFERRED 0.85]
+- **Loader Networking Patterns (Fabric payloads, NeoForge payloads, Forge SimpleChannel)** — _agents_skills_minecraft_modding_references_fabric_api_networking_serverplaynetworking, _agents_skills_minecraft_modding_references_neoforge_api_neoforge_network_payloads, _agents_skills_minecraft_modding_references_forge_1_20_1_api_forge_networking_simplechannel [INFERRED 0.85]
+- **Locomotion L3 Stack Flow** — docs_superpowers_plans_2026_08_27_loco_ui_i18n_locoparams, docs_superpowers_plans_2026_08_27_loco_ui_i18n_loco_layer_mixer, docs_superpowers_plans_2026_08_27_loco_ui_i18n_vrm_locomotion_facade, docs_superpowers_specs_2026_08_27_multiplayer_vrm_loco_design_loco_stack_l3, docs_superpowers_specs_2026_08_27_multiplayer_vrm_loco_design_vrchat_param_sync [INFERRED 0.85]
+- **Metal MatCap Sphere Lookup** — docs_examples_sendagaya_shino_sendagaya_toon_matcap_metal_metal_matcap_texture, docs_examples_sendagaya_shino_sendagaya_toon_matcap_metal_metal_matcap, docs_examples_sendagaya_shino_sendagaya_toon_matcap_metal_radial_gradient, docs_examples_sendagaya_shino_sendagaya_toon_matcap_metal_metallic_material_response [INFERRED 0.85]
+- **Paper Plugin Runtime Stack (descriptors, lifecycle commands, schedulers, PDC, Adventure)** — _agents_skills_minecraft_plugin_dev_skill_paper_plugin_yml_descriptor, _agents_skills_minecraft_plugin_dev_references_paper_plugin_commands_brigadier_lifecycle_registration, _agents_skills_minecraft_plugin_dev_references_runtime_patterns_folia_schedulers, _agents_skills_minecraft_plugin_dev_references_runtime_patterns_pdc_patterns, _agents_skills_minecraft_plugin_dev_references_runtime_patterns_adventure_minimessage_patterns [INFERRED 0.85]
+- **Per-Material VRM Toon Light Map** — docs_examples_sendagaya_shino_sendagaya_toon_light_1_sendagaya_toon_light_1, docs_examples_sendagaya_shino_sendagaya_toon_light_1_vrm_toon_ilm_light_map, docs_examples_sendagaya_shino_sendagaya_toon_light_1_material_1, docs_examples_sendagaya_shino_sendagaya_toon_light_1_twin_oval_uv_islands [INFERRED 0.85]
+- **Release Verification Flow (tag convention, verifyReleaseVersion, changelog, release script)** — _agents_skills_minecraft_ci_release_skill_version_tag_convention, _agents_skills_minecraft_ci_release_skill_tagged_github_release_workflow, _agents_skills_minecraft_ci_release_skill_tag_release_script, _agents_skills_minecraft_ci_release_references_publishing_gradle_release_version_changelog_gradle [INFERRED 0.85]
+- **Representative VRM Avatar Documentation Example** — docs_images_example_victoria_rubin_portrait_victoria_rubin_portrait, docs_images_example_victoria_rubin_portrait_victoria_rubin_vrm_avatar, docs_images_example_victoria_rubin_portrait_pink_white_frilly_dress [INFERRED 0.85]
+- **Rollback and verify-before-proceed pattern across server, EssentialsX and WorldEdit operations** — agents_skills_minecraft_server_admin_skill_plugin_operations_and_rollback, agents_skills_minecraft_server_admin_skill_backup_and_recovery, agents_skills_minecraft_essentials_ops_skill_safe_config_rollout, agents_skills_minecraft_worldedit_ops_skill_undo_history_safety, agents_skills_minecraft_worldedit_ops_references_safety_checklists_destructive_edit_preflight [INFERRED 0.85]
+- **Sendagaya Shino Material 0 Light Map Encoding** — docs_examples_sendagaya_shino_sendagaya_toon_light_0_sendagaya_shino_toon_light_map_material_0, docs_examples_sendagaya_shino_sendagaya_toon_light_0_vrm_toon_ilm_light_map, docs_examples_sendagaya_shino_sendagaya_toon_light_0_g_channel_lighting_map, docs_examples_sendagaya_shino_sendagaya_toon_light_0_material_0_uv_islands [INFERRED 0.85]
+- **Sendagaya Shino Material 13 Light Map Encoding** — docs_examples_sendagaya_shino_sendagaya_toon_light_13_sendagaya_shino_toon_light_map_material_13, docs_examples_sendagaya_shino_sendagaya_toon_light_13_vrm_toon_ilm_light_map, docs_examples_sendagaya_shino_sendagaya_toon_light_13_magenta_pink_channel_fill, docs_examples_sendagaya_shino_sendagaya_toon_light_13_material_13_uv_islands, docs_examples_sendagaya_shino_sendagaya_toon_light_13_metallic_material [INFERRED 0.85]
 - **Sendagaya Shino Material 4 Skin Light Map Encoding** — docs_examples_sendagaya_shino_sendagaya_toon_light_4_sendagaya_shino_toon_light_map_material_4, docs_examples_sendagaya_shino_sendagaya_toon_light_4_vrm_toon_ilm_light_map, docs_examples_sendagaya_shino_sendagaya_toon_light_4_g_channel_shadow_threshold_map, docs_examples_sendagaya_shino_sendagaya_toon_light_4_material_4_uv_islands, docs_examples_sendagaya_shino_sendagaya_toon_light_4_skin_light_parameters [INFERRED 0.85]
 - **Sendagaya Material 5 ILM Light Map Pattern** — docs_examples_sendagaya_shino_sendagaya_toon_light_5_material_5_toon_light_map, docs_examples_sendagaya_shino_sendagaya_toon_light_5_paired_oval_uv_islands, docs_examples_sendagaya_shino_sendagaya_toon_light_5_green_dominant_light_gradient [INFERRED 0.85]
-- **Material 6 ILM Encoding** — docs_examples_sendagaya_shino_sendagaya_toon_light_6_sendagaya_shino_toon_light_map_material_6, docs_examples_sendagaya_shino_sendagaya_toon_light_6_paired_oval_uv_islands, docs_examples_sendagaya_shino_sendagaya_toon_light_6_green_channel_dominance, docs_examples_sendagaya_shino_sendagaya_toon_light_6_specular_highlight_spots [INFERRED 0.85]
-- **Face UV Layout of Material 7 Light Map** — docs_examples_sendagaya_shino_sendagaya_toon_light_7_face_uv_island, docs_examples_sendagaya_shino_sendagaya_toon_light_7_eye_regions, docs_examples_sendagaya_shino_sendagaya_toon_light_7_mouth_slit [INFERRED 0.95]
 - **Sendagaya Material 8 Eye ILM Encoding** — docs_examples_sendagaya_shino_sendagaya_toon_light_8_sendagaya_shino_toon_light_map_material_8_image, docs_examples_sendagaya_shino_sendagaya_toon_light_8_eye_material_category, docs_examples_sendagaya_shino_sendagaya_toon_light_8_uniform_green_channel_255, docs_examples_sendagaya_shino_sendagaya_toon_light_8_alpha_ramp_selector_0_30, docs_examples_sendagaya_shino_sendagaya_toon_light_8_ilm_rb_specular_highlight_encoding [INFERRED 0.85]
-- **ILM Atlas UV Islands** — docs_examples_sendagaya_shino_sendagaya_toon_light_9_large_rectangular_garment_islands, docs_examples_sendagaya_shino_sendagaya_toon_light_9_central_upper_crown_shapes, docs_examples_sendagaya_shino_sendagaya_toon_light_9_bilaterally_symmetric_lower_shapes, docs_examples_sendagaya_shino_sendagaya_toon_light_9_small_repeated_detail_strips, docs_examples_sendagaya_shino_sendagaya_toon_light_9_bottom_center_dome_island [EXTRACTED 1.00]
-- **Metal MatCap Sphere Lookup** — docs_examples_sendagaya_shino_sendagaya_toon_matcap_metal_metal_matcap_texture, docs_examples_sendagaya_shino_sendagaya_toon_matcap_metal_metal_matcap, docs_examples_sendagaya_shino_sendagaya_toon_matcap_metal_radial_gradient, docs_examples_sendagaya_shino_sendagaya_toon_matcap_metal_metallic_material_response [INFERRED 0.85]
-- **Hair Toon Ramp Material Shading** — docs_examples_sendagaya_shino_sendagaya_toon_ramp_hair_hair_toon_ramp_texture, docs_examples_sendagaya_shino_sendagaya_toon_ramp_hair_hair_toon_ramp, docs_examples_sendagaya_shino_sendagaya_toon_ramp_hair_light_to_shadow_gradient, docs_examples_sendagaya_shino_sendagaya_toon_ramp_hair_hair_material_shading [INFERRED 0.85]
+- **Sendagaya Shino Material 14 ILM Light Map Layout** — docs_examples_sendagaya_shino_sendagaya_toon_light_14_sendagaya_shino_toon_light_map_14, docs_examples_sendagaya_shino_sendagaya_toon_light_14_vrm_toon_ilm_light_map, docs_examples_sendagaya_shino_sendagaya_toon_light_14_single_uv_island_mesh_region [INFERRED 0.85]
+- **Sendagaya Shino Material 3 ILM Texture Composition** — docs_examples_sendagaya_shino_sendagaya_toon_light_3_material_3_ilm_light_map, docs_examples_sendagaya_shino_sendagaya_toon_light_3_green_channel_dominance, docs_examples_sendagaya_shino_sendagaya_toon_light_3_hair_fringe_uv_panels, docs_examples_sendagaya_shino_sendagaya_toon_light_3_lower_rectangular_uv_island [INFERRED 0.85]
+- **Mirrored Face Shading** — docs_examples_sendagaya_shino_sendagaya_toon_face_face_sdf_encoding, docs_examples_sendagaya_shino_sendagaya_toon_face_bilateral_color_gradient, docs_examples_sendagaya_shino_sendagaya_toon_face_magenta_cyan_cheek_regions, docs_examples_sendagaya_shino_sendagaya_toon_face_central_face_uv_island [INFERRED 0.85]
 - **Sendagaya Shino Toon Ramp Structure** — docs_examples_sendagaya_shino_sendagaya_toon_ramp_flat_shadow_band, docs_examples_sendagaya_shino_sendagaya_toon_ramp_highlight_gradient_to_white, docs_examples_sendagaya_shino_sendagaya_toon_ramp_cool_lavender_shadow_tints, docs_examples_sendagaya_shino_sendagaya_toon_ramp_ten_duplicated_ramp_rows [INFERRED 0.85]
-- **Four Avatars Forming The Example Cast Lineup** — docs_images_example_cast_hero_leftmost_green_dress_avatar, docs_images_example_cast_hero_second_pink_and_white_dress_avatar, docs_images_example_cast_hero_third_blue_outfit_avatar, docs_images_example_cast_hero_fourth_school_uniform_avatar, docs_images_example_cast_hero_four_panel_avatar_comparison [EXTRACTED 1.00]
-- **Hero Portrait Composition** — docs_images_example_lyra_hero_example_lyra_hero_portrait, docs_images_example_lyra_hero_lyra_vrm_avatar, docs_images_example_lyra_hero_toon_shading, docs_images_example_lyra_hero_minecraft_grass_plain_sky [INFERRED 0.85]
-- **VRM Avatar Portrait on Pixelated Grass** — docs_images_example_shibu_portrait_example_shibu_portrait, docs_images_example_shibu_portrait_shibu_vrm_avatar, docs_images_example_shibu_portrait_japanese_school_uniform, docs_images_example_shibu_portrait_pixelated_grass_environment [EXTRACTED 1.00]
-- **Representative VRM Avatar Documentation Example** — docs_images_example_victoria_rubin_portrait_victoria_rubin_portrait, docs_images_example_victoria_rubin_portrait_victoria_rubin_vrm_avatar, docs_images_example_victoria_rubin_portrait_pink_white_frilly_dress [INFERRED 0.85]
-- **Vita Full-Character Portrait Composition** — docs_images_example_vita_portrait_vita_vrm_avatar, docs_images_example_vita_portrait_teal_blue_outfit, docs_images_example_vita_portrait_short_dark_hair_with_horns, docs_images_example_vita_portrait_thigh_high_boots, docs_images_example_vita_portrait_minecraft_flat_grass_background [EXTRACTED 1.00]
-- **Vita VRM Pose Demonstration** — docs_images_example_vita_poses_vita_vrm_avatar, docs_images_example_vita_poses_idle_standing_pose, docs_images_example_vita_poses_walking_pose, docs_images_example_vita_poses_running_pose [EXTRACTED 1.00]
+- **Shared avatar Paper relay flow** — celerant_paper_avatar_relay, celerant_paper_no_plaintext_vrm, docs_readme_multiplayer_relay_scope, docs_modrinth_paper_relay_installation, api_readme_locoparams [INFERRED 0.85]
+- **Toon sidecar derivation pipeline** — readme_vrm_toon_assets_script, readme_toon_sidecar_v2, readme_check_vrm_corpus_script, docs_examples_sendagaya_shino_generate_wrapper, docs_examples_sendagaya_shino_shared_derivation_script, docs_examples_sendagaya_shino_procedural_face_sdf, changelog_automatic_sidecar_derivation [INFERRED 0.85]
+- **ToonShader visual evaluation flow** — agents_capture_protocol, agents_face_sdf_gate, agents_material_aware_ramps_gate, agents_smooth_normals_gate, agents_outlines_gate, agents_rim_and_specular_gate, agents_colour_and_compositing_gate, readme_shaderpack_matrix_testing [INFERRED 0.85]
 - **Vivi Representative VRM Avatar Documentation Example** — docs_images_example_vivi_portrait_vivi_portrait, docs_images_example_vivi_portrait_vivi_vrm_avatar, docs_images_example_vivi_portrait_green_white_maid_style_outfit [INFERRED 0.85]
-- **GitHub Social Preview Presentation** — docs_images_github_social_preview_github_social_preview_banner, docs_images_github_social_preview_celerant, docs_images_github_social_preview_vrm_character_avatar [EXTRACTED 1.00]
+- **Face UV Layout of Material 7 Light Map** — docs_examples_sendagaya_shino_sendagaya_toon_light_7_face_uv_island, docs_examples_sendagaya_shino_sendagaya_toon_light_7_eye_regions, docs_examples_sendagaya_shino_sendagaya_toon_light_7_mouth_slit [INFERRED 0.95]
 
-## Communities (175 total, 58 thin omitted)
+## Communities (166 total, 47 thin omitted)
 
 ### Community 0 - "VRM Runtime Core"
-Cohesion: 0.05
-Nodes (14): AvatarHandCancelProbe, AvatarRendererAccessor, AvatarRendererMixin, ItemInHandRendererMixin, LivingEntityRendererMixin, ToonShaderProjectionMixin, CelerantChannels, LevelRenderBridge (+6 more)
+Cohesion: 0.07
+Nodes (11): AvatarHandCancelProbe, AvatarRendererAccessor, AvatarRendererMixin, ItemInHandRendererMixin, LivingEntityRendererMixin, ToonShaderProjectionMixin, ToonShader, InputConstantsGameTestMixin (+3 more)
 
 ### Community 1 - "Toon Assets Python Tooling"
 Cohesion: 0.08
@@ -248,19 +248,19 @@ Nodes (39): report_face(), report_light_maps(), report_ramp(), sample(), build()
 
 ### Community 2 - "VRM Rig and Mixins"
 Cohesion: 0.07
-Nodes (3): VrmRig, Bone, VrmSelfCheckTest
+Nodes (3): Bone, VrmRig, VrmSelfCheckTest
 
-### Community 3 - "Fabric Gametest Harness"
-Cohesion: 0.10
-Nodes (6): CelerantFabricClientGameTest, BurstStats, MatrixRow, MatrixState, ShaderDumpStats, ToonSignal
+### Community 3 - "CelerantFabricClientGameTest"
+Cohesion: 0.05
+Nodes (12): BurstStats, CelerantFabricClientGameTest, FileDialogRequest, FrameStats, FrameTimeRecorder, MatrixRow, MatrixState, PixelComponent (+4 more)
+
+### Community 5 - "API Lifecycle and Spring State"
+Cohesion: 0.11
+Nodes (4): MorphBinding, RawExpressions, VrmExpression, VrmRuntime
 
 ### Community 6 - "Worldgen Validation Scripts"
 Cohesion: 0.11
 Nodes (33): args, collectBlockstateModels(), collectNestedFeatureRefs(), collectRecursiveProperty(), collectSounds(), collectTagEntries(), evaluateFilter(), flags (+25 more)
-
-### Community 7 - "Bone Cloth Graph Physics"
-Cohesion: 0.11
-Nodes (4): BoneClothGraph, BoundCollider, MorphBinding, VrmExpression
 
 ### Community 8 - "Paper Plugin API Patterns"
 Cohesion: 0.06
@@ -268,11 +268,11 @@ Nodes (39): Brigadier Command Registration via LifecycleEvents.COMMANDS, Dual pl
 
 ### Community 9 - "js-yaml Minified Copy A"
 Cohesion: 0.07
-Nodes (21): constructor(), de(), dt(), $e(), fe(), Fr(), ge(), he() (+13 more)
+Nodes (23): constructor(), de(), dt(), $e(), fe(), Fr(), ge(), he() (+15 more)
 
 ### Community 10 - "js-yaml Minified Copy B"
 Cohesion: 0.07
-Nodes (21): constructor(), de(), dt(), $e(), fe(), Fr(), ge(), he() (+13 more)
+Nodes (23): constructor(), de(), dt(), $e(), fe(), Fr(), ge(), he() (+15 more)
 
 ### Community 11 - "Worldgen JSON Validation"
 Cohesion: 0.08
@@ -282,61 +282,73 @@ Nodes (31): check_json(), check_json_once(), CONFIGURED_FEATURES, DIMENSION_TYPE
 Cohesion: 0.06
 Nodes (35): Bossbar and Team Commands, Minecraft Command Reference (version-scoped families), execute Command Chain (context modifiers, conditions, store), 26.3 execute if/unless slots and items Conditions, Item and Inventory Commands (give/clear/item replace/modify, components), NBT Path Syntax for Entity, Block and Storage Data, Schedule, Attribute, Effect, Particle and Sound Commands, Scoreboards: Objectives, Displays, Player Scores and Operations (+27 more)
 
-### Community 14 - "Loco Params Wire Format"
-Cohesion: 0.15
-Nodes (9): LocoParams, CelerantNetworking, AvatarChunkPayload, AvatarKeyPayload, AvatarMetaPayload, HelloPayload, LocoPayload, PayloadRegistration (+1 more)
+### Community 14 - "CelerantNetworking"
+Cohesion: 0.13
+Nodes (4): LocoParams, CelerantNetworking, Sender, RemoteLocoApplicator
 
 ### Community 15 - "CI Build Workflow"
-Cohesion: 0.09
-Nodes (34): runs-on, steps, timeout-minutes, GH_TOKEN, LIBGL_ALWAYS_SOFTWARE, needs, runs-on, steps (+26 more)
+Cohesion: 0.07
+Nodes (42): runs-on, steps, timeout-minutes, GH_TOKEN, LIBGL_ALWAYS_SOFTWARE, needs, runs-on, steps (+34 more)
 
 ### Community 17 - "Minified JS Bundle A"
-Cohesion: 0.16
-Nodes (30): an(), bn(), cn(), dn(), En(), F(), fn(), G() (+22 more)
+Cohesion: 0.15
+Nodes (32): an(), bn(), cn(), dn(), En(), F(), fn(), G() (+24 more)
 
 ### Community 18 - "Minified JS Bundle B"
-Cohesion: 0.16
-Nodes (30): an(), bn(), cn(), dn(), En(), F(), fn(), G() (+22 more)
-
-### Community 19 - "Client Bootstrap and Keys"
-Cohesion: 0.11
-Nodes (3): CelerantClientBootstrap, ICelerantPlatformHelper, FabricPlatformHelper
+Cohesion: 0.15
+Nodes (32): an(), bn(), cn(), dn(), En(), F(), fn(), G() (+24 more)
 
 ### Community 20 - "Radial Menu Actions"
-Cohesion: 0.12
+Cohesion: 0.13
 Nodes (3): RadialMenuActions, Slice, RadialMenuScreen
+
+### Community 21 - "5. Adoption plan"
+Cohesion: 0.05
+Nodes (35): Facts the new report is built on, Ranked plan (short form), Research run 2026-12-15 10:58 — VRM + Iris toon performance, Verification status, 0. What this document establishes, 1. How a frame is built, 2. The asset, measured, 3.1 CPU, animated local avatar (+27 more)
+
+### Community 22 - "Config Toon Toggles"
+Cohesion: 0.12
+Nodes (9): CelerantNeoForgeGameTestRunner, Phase, CAPTURE, DONE, LOAD_MODEL, PREP_MODEL, RUN_SMOKE, SETUP_SCENE (+1 more)
 
 ### Community 23 - "Datapack Model Validation"
 Cohesion: 0.21
 Nodes (22): args, collectBlockstateModels(), collectCustomModelDataSelectCases(), collectItemDefinitionModels(), collectModelTextureEntries(), collectNestedFeatureRefs(), collectRecursiveProperty(), collectSoundEntries() (+14 more)
 
 ### Community 24 - "Remote Cache Management"
-Cohesion: 0.16
-Nodes (4): RemoteAvatarManager, Incoming, RemoteSlot, EncryptedAvatarCache
+Cohesion: 0.15
+Nodes (4): Incoming, RemoteAvatarManager, RemoteSlot, EncryptedAvatarCache
 
 ### Community 25 - "Toon Style Profiles"
-Cohesion: 0.15
+Cohesion: 0.18
 Nodes (5): ToonStyle, ENDFIELD, GENSHIN, ZENLESS_ZONE_ZERO, ToonStyleProfile
 
-### Community 27 - "NeoForge CI Jobs"
-Cohesion: 0.18
-Nodes (22): steps, steps, neoforge, needs, runs-on, steps, timeout-minutes, steps (+14 more)
+### Community 26 - "net.minecraft.network.protocol.common.custom.CustomPacketPayload"
+Cohesion: 0.35
+Nodes (6): AvatarChunkPayload, AvatarKeyPayload, AvatarMetaPayload, HelloPayload, LocoPayload, PayloadRegistration
+
+### Community 27 - "steps"
+Cohesion: 0.42
+Nodes (11): steps, steps, steps, steps, id, if, name, run (+3 more)
 
 ### Community 28 - "Hardened Avatar Upload"
-Cohesion: 0.18
+Cohesion: 0.19
 Nodes (4): AvatarEnvelope, AvatarKeys, BinaryScrambler, SecureRoundTripTest
 
-### Community 29 - "Avatar Lifecycle Events"
-Cohesion: 0.13
-Nodes (8): AvatarLifecycleListener, Event, AVATAR_DISABLED, AVATAR_ENABLED, LOADED, UNLOADED, CelerantApi, CelerantApiImpl
+### Community 29 - "CelerantApiImpl"
+Cohesion: 0.08
+Nodes (10): AvatarLifecycleListener, Event, AVATAR_DISABLED, AVATAR_ENABLED, LOADED, UNLOADED, CelerantApi, VrmAvatarHandle (+2 more)
 
-### Community 31 - "VRM JSON Parsing Helpers"
-Cohesion: 0.29
-Nodes (3): RawBinding, RawExpression, RawExpressions
+### Community 30 - "LevelRenderBridge"
+Cohesion: 0.15
+Nodes (6): Implementation run 2026-12-15 11:20 — P0/P1/P4, Landed, Not done, Result (same model, derived), Validation, LevelRenderBridge
 
 ### Community 33 - "Publishing Gradle Patterns"
 Cohesion: 0.12
 Nodes (16): Optional Combined Publish Task (publishSelectedDestinations only when both publishers configured), CurseForge Publishing with CurseForgeGradle 1.3.33 (TaskPublishCurseForge, explicit metadata must match JAR), Modrinth Publishing with Minotaur 2.10.0 (upload jar on 26.x, loader classifier, dependsOn verifyReleaseVersion), Gradle Publishing Reference, Release Version and Changelog Gradle (version=modVersion+mcVersion, changelogFor heading check, verifyReleaseVersion task), Branch Protection and Required Checks (observed Build/Test check names), CHANGELOG.md Convention (## [version] heading extracted by mod_version, fails if missing), Core CI Workflow NeoForge+Fabric (matrix build, Java 25 for 26.x / Java 21 legacy, exact check names for branch protection) (+8 more)
+
+### Community 34 - "Bone Cloth Simulator"
+Cohesion: 0.19
+Nodes (3): BoneClothSimulator, VrmSpringBoneParser, ParsedModel
 
 ### Community 36 - "Test Layout Validation"
 Cohesion: 0.18
@@ -374,7 +386,7 @@ Nodes (14): 26.3 Model and Shader Migration, Bitmap Font Providers and Private-U
 Cohesion: 0.16
 Nodes (13): Backup and Recovery Drill Checklist, Minecraft Server Admin Checklists, New Server Bring-Up Checklist, Performance Investigation Checklist, Proxy Change Window Checklist, Security Hardening Quick Pass, Backup Policy and Recovery Drill (RPO/RTO), Deployment Decision Matrix (Paper, Purpur, Folia, Velocity, Fabric/NeoForge) (+5 more)
 
-### Community 47 - "First Person Anchor Math"
+### Community 47 - ".resolveRenderViews"
 Cohesion: 0.16
 Nodes (8): FirstPersonAnchor, RawFirstPerson, RenderViews, ViewType, AUTO, BOTH, FIRST_PERSON_ONLY, THIRD_PERSON_ONLY
 
@@ -390,9 +402,9 @@ Nodes (14): Br(), Gr(), Hr(), Ir(), Jr(), Kr(), Lr(), qr() (+6 more)
 Cohesion: 0.18
 Nodes (14): Automatic Toon sidecar derivation on load, Toon style numeric baseline restore fix, CC0 VRoid sample avatars Vivi Victoria Rubin Vita Shibu, CC0 sample avatar gallery Lyra Vivi Victoria Rubin Vita Shibu, Celerant VRM avatar mod product, README.md Celerant VRM for Minecraft, Fabric client GameTest under llvmpipe, Humanoid rig retargeting (+6 more)
 
-### Community 51 - "Loco Layer Mixer"
-Cohesion: 0.19
-Nodes (4): LocoLayerMixer, LocoParamExtractor, LocoLayerMixerTest, LocoParamExtractorTest
+### Community 51 - "VrmLocomotion"
+Cohesion: 0.09
+Nodes (6): LocoClipCatalog, Weights, LocoLayerMixer, LocoParamExtractor, VrmLocomotion, LocoLayerMixerTest
 
 ### Community 52 - "EssentialsX Ops Checklists"
 Cohesion: 0.23
@@ -402,9 +414,13 @@ Nodes (12): EssentialsX Config Change Smoke Test, EssentialsX Economy Rollout Ch
 Cohesion: 0.22
 Nodes (12): 1.21.5 Biome and Feature Chain (Configured/Placed Features), 1.21 Dimension and Dimension Type JSON, Legacy Jigsaw Structures, Template Pools and Structure Sets, Legacy Minecraft 1.21.5 Worldgen JSON, Legacy NeoForge Biome Modifier (add_features vs remove_features), 26.3 Simple Block Feature Pattern, Worldgen Data Layout and Reference Graph (Leaves Upward), Worldgen Delivery Path Selection (Datapack, Mod+Datagen, Biome Modifier) (+4 more)
 
+### Community 54 - "with"
+Cohesion: 0.33
+Nodes (6): with, distribution, if-no-files-found, java-version, name, path
+
 ### Community 56 - "Spring Bone Colliders"
-Cohesion: 0.28
-Nodes (5): SpringBoneCollider, Shape, CAPSULE, SPHERE, SpringBoneColliderTest
+Cohesion: 0.29
+Nodes (5): Shape, CAPSULE, SPHERE, SpringBoneCollider, SpringBoneColliderTest
 
 ### Community 58 - "GitHub SEO Planning"
 Cohesion: 0.23
@@ -423,16 +439,16 @@ Cohesion: 0.17
 Nodes (9): Data Generation (GatherDataEvent.Client/Server, createProvider, runClientData), Fabric Quick Patterns (ModInitializer, ResourceKey before construction in 26.x), Forge 1.20.1 Quick Patterns (FMLJavaModLoadingContext, RegistryObject), JSON Asset Templates (blockstate, models, item definition, loot table, recipe, language, tags), Minecraft Modding Skill, NeoForge Quick Patterns (26.x @Mod, DeferredRegister.Blocks), Platform and Version Matrix (NeoForge 26.x/Java 25, Forge 1.20.1/Java 17, Fabric 26.x, Architectury), Registries by Loader Mappings (BuiltInRegistries vs Registries) (+1 more)
 
 ### Community 62 - "Minified JS Bundle I"
-Cohesion: 0.20
-Nodes (12): ai(), ci(), ii(), In(), kt(), li(), ln(), oi() (+4 more)
+Cohesion: 0.19
+Nodes (13): ai(), bi(), ci(), gi(), ii(), li(), oi(), q() (+5 more)
 
 ### Community 63 - "Minecraft Image Asset Recipes"
 Cohesion: 0.21
 Nodes (10): Minecraft Image Asset Recipes, pack.png Icon Recipe, Release Banner Recipe (Copy-Safe Negative Space), Server Banner/Header and UI Mockup Recipes, Texture Concept Recipe, Image Generation Default Execution Workflow, Minecraft Image Generation Skill, Pack Icon Guidance (Tiny-Size Readability) (+2 more)
 
 ### Community 64 - "Minified JS Bundle J"
-Cohesion: 0.20
-Nodes (12): ai(), ci(), ii(), In(), kt(), li(), ln(), oi() (+4 more)
+Cohesion: 0.19
+Nodes (13): ai(), bi(), ci(), gi(), ii(), li(), oi(), q() (+5 more)
 
 ### Community 65 - "Resource Pack Validation"
 Cohesion: 0.55
@@ -442,13 +458,13 @@ Nodes (11): check_json(), check_pack_metadata(), fail(), jq(), pass(), resolve_m
 Cohesion: 0.21
 Nodes (10): WorldEdit Destructive Edit Preflight Checklist, WorldEdit Large Paste Workflow Checklist, WorldEdit Post-Edit Verification Checklist, WorldEdit Safety Checklists, WorldEdit Brushes and Terraforming, WorldEdit Clipboard and Schematic Workflows, WorldEdit Core Selection Workflow, Minecraft WorldEdit Operations Skill (+2 more)
 
-### Community 67 - "MCglTF Fetch Script"
-Cohesion: 0.23
-Nodes (6): jar_present(), fetch-mcgltf.sh script, write_env(), name, permissions, contents
+### Community 67 - "fetch-mcgltf.sh"
+Cohesion: 0.83
+Nodes (3): jar_present(), fetch-mcgltf.sh script, write_env()
 
-### Community 68 - "Release Workflow"
+### Community 68 - "jobs"
 Cohesion: 0.17
-Nodes (11): needs, runs-on, timeout-minutes, jobs, fabric, name, on, push (+3 more)
+Nodes (11): jobs, paper, name, needs, runs-on, timeout-minutes, permissions, contents (+3 more)
 
 ### Community 70 - "Multiloader Registration Patterns"
 Cohesion: 0.18
@@ -480,7 +496,7 @@ Nodes (10): Corpus derivation check with check_vrm_corpus.py, generate_toon_asse
 
 ### Community 80 - "CI Secret Environment"
 Cohesion: 0.24
-Nodes (10): CURSEFORGE_API_TOKEN, CURSEFORGE_PROJECT_ID, MODRINTH_ACCESS_TOKEN, env, paper, env, env, needs (+2 more)
+Nodes (10): CURSEFORGE_API_TOKEN, CURSEFORGE_PROJECT_ID, MODRINTH_ACCESS_TOKEN, env, needs, runs-on, timeout-minutes, fabric (+2 more)
 
 ### Community 81 - "NeoForge Item Patterns"
 Cohesion: 0.22
@@ -491,8 +507,12 @@ Cohesion: 0.22
 Nodes (6): Data Generation NeoForge (GatherDataEvent.Client/Server, ModelProvider, RecipeProvider.Runner, createProvider), Forge 1.20.1 API Patterns, Forge Data Generation (runData, GatherDataEvent on mod bus, ExistingFileHelper, provider constructors), Forge Entry Point and Event Buses (FMLJavaModLoadingContext, MinecraftForge.EVENT_BUS), Forge 1.20.1 Project Detection (ForgeGradle 6, 47.4.x, Java 17, mods.toml), NeoForge Event Buses and Datagen (mod bus vs NeoForge.EVENT_BUS, @EventBusSubscriber Dist.CLIENT, GatherDataEvent.Client/Server)
 
 ### Community 83 - "Toon Capture Protocol"
-Cohesion: 0.25
-Nodes (6): UnityGenshinToonShader reference baseline, docs/images/README.md example images, Lyra hero capture details, Removed sample avatars Sakurada Fumiriya and Darkness Shibu, Lyra Archmage lead portrait CC0, Try a CC0 sample avatar Vita guide
+Cohesion: 0.40
+Nodes (3): docs/images/README.md example images, Removed sample avatars Sakurada Fumiriya and Darkness Shibu, Try a CC0 sample avatar Vita guide
+
+### Community 84 - "neoforge"
+Cohesion: 0.50
+Nodes (4): neoforge, needs, runs-on, timeout-minutes
 
 ### Community 86 - "Changelog Migration Notes"
 Cohesion: 0.28
@@ -505,10 +525,6 @@ Nodes (9): Bright Green Uncovered Texel Fill, Central V-Shaped UV Island, Cloth 
 ### Community 90 - "Untangle Decision Concepts"
 Cohesion: 0.22
 Nodes (8): Build and Script Deduplication, Common Command Tree Builder, One Common CelerantConfig, Common Mixins and Client Bootstrap, Loader Duplication / Platform Interface, Unified Payload List in CelerantNetworking, Restating Comments Removal, Untangle Decision Log
-
-### Community 91 - "NeoForge Gametest Phases"
-Cohesion: 0.22
-Nodes (8): Phase, CAPTURE, DONE, LOAD_MODEL, PREP_MODEL, RUN_SMOKE, SETUP_SCENE, WAIT_WORLD
 
 ### Community 93 - "Sendagaya Face SDF Map"
 Cohesion: 0.29
@@ -534,13 +550,9 @@ Nodes (8): Bilaterally Symmetric Lower UV Shapes, Bottom-Centre Dome-Shaped UV I
 Cohesion: 0.25
 Nodes (8): Example Cast Hero Avatar Lineup Screenshot, Four Panel Avatar Comparison Layout, Fourth Avatar In Navy School Uniform With Orange Bow, Leftmost Avatar In Green Dress And Apron With Brown Boots, Minecraft Grass Plain And Sky Setting, Second Avatar With Long White Hair In Pink And White Dress, Third Avatar With Horns In Blue And Teal Outfit And Thigh Boots, VRM Avatar Showcase In Minecraft
 
-### Community 102 - "Minified JS Bundle K"
-Cohesion: 0.38
-Nodes (7): bi(), gi(), _i(), si(), vi(), xi(), yi()
-
-### Community 103 - "Minified JS Bundle L"
-Cohesion: 0.38
-Nodes (7): bi(), gi(), _i(), si(), vi(), xi(), yi()
+### Community 101 - "ShaderPack Fail-Closed Gates"
+Cohesion: 0.22
+Nodes (5): UnityGenshinToonShader reference baseline, Jingburger VRM known failing baseline, Lyra hero capture details, Lyra Archmage lead portrait CC0, MTOON_OVERLAY_REQUEST opt-in gate
 
 ### Community 104 - "Paper Plugin Descriptor"
 Cohesion: 0.29
@@ -662,10 +674,6 @@ Nodes (5): Anime Toon Rendering Style, Green and White Maid-Style Outfit with Ap
 Cohesion: 0.50
 Nodes (5): Celerant, GitHub Social Preview Banner, Minecraft Grass Plains Scene, VRM Avatars for Minecraft Java, VRM Character Avatar in Minecraft Scene
 
-### Community 139 - "CI Trigger Events"
-Cohesion: 0.40
-Nodes (5): on, pull_request, push, branches, branches
-
 ### Community 140 - "RCON Backup Scripts"
 Cohesion: 0.50
 Nodes (3): MCRCON_HOST, MCRCON_PORT, rcon-backup-warning.sh script
@@ -687,8 +695,8 @@ Cohesion: 0.50
 Nodes (4): needs, runs-on, timeout-minutes, api
 
 ### Community 145 - "Publish CI Job"
-Cohesion: 0.50
-Nodes (4): publish, needs, runs-on, timeout-minutes
+Cohesion: 0.40
+Nodes (5): publish, needs, runs-on, steps, timeout-minutes
 
 ### Community 146 - "Minified JS Bundle M"
 Cohesion: 1.00
@@ -707,28 +715,28 @@ Cohesion: 0.67
 Nodes (3): Circular Character Portrait, Cyan Cube Badge, Modrinth Project Icon
 
 ## Ambiguous Edges - Review These
-- `UV Atlas Layout` → `Hair UV Region`  [AMBIGUOUS]
+- `Hair UV Region` → `UV Atlas Layout`  [AMBIGUOUS]
   docs/examples/sendagaya-shino/sendagaya-toon-light-2.png · relation: conceptually_related_to
-- `Central Face UV Island (mid-green, G approx 221)` → `Four Corner UV Patches at Mid-Green Value`  [AMBIGUOUS]
-  docs/examples/sendagaya-shino/sendagaya-toon-light-7.png · relation: conceptually_related_to
 - `Hair Toon Ramp` → `Warm Highlight Bands At Ramp Edge`  [AMBIGUOUS]
   docs/examples/sendagaya-shino/sendagaya-toon-ramp-hair.png · relation: conceptually_related_to
+- `Four Corner UV Patches at Mid-Green Value` → `Central Face UV Island (mid-green, G approx 221)`  [AMBIGUOUS]
+  docs/examples/sendagaya-shino/sendagaya-toon-light-7.png · relation: conceptually_related_to
 
 ## Knowledge Gaps
 - **250 isolated node(s):** `MCRCON_HOST`, `MCRCON_PORT`, `SOURCE_SCAN_ROOTS`, `GAME_TEST_FILES`, `GAME_TEST_TEMPLATES` (+245 more)
-  These have ≤1 connection - possible missing edges or undocumented components. (Counts symbols only; 598 node(s) total have ≤1 connection when file, concept and rationale nodes are included.)
-- **58 thin communities (<3 nodes) omitted from report** — run `graphify query` to explore isolated nodes.
+  These have ≤1 connection - possible missing edges or undocumented components. (Counts symbols only; 645 node(s) total have ≤1 connection when file, concept and rationale nodes are included.)
+- **47 thin communities (<3 nodes) omitted from report** — run `graphify query` to explore isolated nodes.
 
 ## Suggested Questions
 _Questions this graph is uniquely positioned to answer:_
 
-- **Why does `VrmRuntime` connect `API Lifecycle and Spring State` to `VRM Runtime Core`, `Celerant Config Screen`, `Bone Cloth Simulator`, `VRM Rig and Mixins`, `Minecraft Rendering Types`, `VRM Runtime Info State`, `Bone Cloth Graph Physics`, `First Person Anchor Math`, `Public API Interfaces`, `Client Bootstrap and Keys`, `Avatar Handle Interface`, `Config Toon Toggles`, `OneConfig Route Assertions`, `ToonShader Iris Bridge`, `VRM JSON Parsing Helpers`?**
-  _High betweenness centrality (0.039) - this node is a cross-community bridge._
+- **Why does `VrmRuntime` connect `API Lifecycle and Spring State` to `VRM Runtime Core`, `Celerant Config Screen`, `VRM Rig and Mixins`, `Bone Cloth Simulator`, `Minecraft Rendering Types`, `.submitPosed`, `CelerantFabricClientGameTest`, `Bone Cloth Graph Physics`, `.resolveRenderViews`, `Public API Interfaces`, `Config Toon Toggles`, `Toon Style Profiles`, `CelerantApiImpl`, `LevelRenderBridge`, `VRM JSON Parsing Helpers`?**
+  _High betweenness centrality (0.046) - this node is a cross-community bridge._
 - **What connects `MCRCON_HOST`, `MCRCON_PORT`, `SOURCE_SCAN_ROOTS` to the rest of the system?**
   _250 weakly-connected nodes found - possible documentation gaps or missing edges._
 - **Should `VRM Runtime Core` be split into smaller, more focused modules?**
-  _Cohesion score 0.052782558806655194 - nodes in this community are weakly interconnected._
-- **Why does `CelerantFabricClientGameTest` connect `Fabric Gametest Harness` to `VRM Runtime Core`, `Frame Time Recorder`, `VRM Runtime Info State`, `Gson and Minecraft Types`, `Toon Signal Measurement`, `OneConfig UI Test Helpers`, `OneConfig Route Assertions`?**
+  _Cohesion score 0.06651017214397496 - nodes in this community are weakly interconnected._
+- **Why does `CelerantFabricClientGameTest` connect `CelerantFabricClientGameTest` to `VRM Runtime Core`, `Gson and Minecraft Types`?**
   _High betweenness centrality (0.021) - this node is a cross-community bridge._
 - **Should `Toon Assets Python Tooling` be split into smaller, more focused modules?**
   _Cohesion score 0.07511737089201878 - nodes in this community are weakly interconnected._
@@ -736,7 +744,7 @@ _Questions this graph is uniquely positioned to answer:_
 ### Low-confidence Hints
 _AMBIGUOUS edges — the extractor was unsure. Verify before acting on these._
 
-- **What is the exact relationship between `UV Atlas Layout` and `Hair UV Region`?**
+- **What is the exact relationship between `Hair UV Region` and `UV Atlas Layout`?**
   _Edge tagged AMBIGUOUS (relation: conceptually_related_to) - confidence is low._
-- **What is the exact relationship between `Central Face UV Island (mid-green, G approx 221)` and `Four Corner UV Patches at Mid-Green Value`?**
+- **What is the exact relationship between `Hair Toon Ramp` and `Warm Highlight Bands At Ramp Edge`?**
   _Edge tagged AMBIGUOUS (relation: conceptually_related_to) - confidence is low._

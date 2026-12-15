@@ -63,6 +63,7 @@ import net.minecraft.client.renderer.texture.OverlayTexture;
 import net.minecraft.core.BlockPos;
 import net.minecraft.network.chat.Component;
 import net.minecraft.util.LightCoordsUtil;
+import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
 
 public final class VrmRuntime {
@@ -354,6 +355,9 @@ public final class VrmRuntime {
 		if (camera == null || camera.pos == null || poseStack == null) {
 			return;
 		}
+		if (!isPlacedVisible(camera)) {
+			return;
+		}
 
 		int light = LightCoordsUtil.getLightCoords(client.level,
 			BlockPos.containing(position.x, position.y, position.z));
@@ -364,10 +368,35 @@ public final class VrmRuntime {
 				poseStack.rotate(Axis.YP.rotationDegrees(180.0F));
 			}
 			poseStack.scale(scale, scale, scale);
-			model.submit(sceneIndex, poseStack, context.submitNodeCollector(), light, vrmOverlay());
+			model.submit(sceneIndex, poseStack, context.submitNodeCollector(), light, vrmOverlay(),
+				activeExpression == null);
 		} finally {
 			poseStack.popPose();
 		}
+	}
+
+	private boolean isPlacedVisible(CameraRenderState camera) {
+		if (!camera.initialized || camera.cullFrustum == null) {
+			return true;
+		}
+		float[] bounds = model.sceneBounds(sceneIndex);
+		if (bounds == null) {
+			return true;
+		}
+		double centerX = (bounds[0] + bounds[3]) * 0.5;
+		double centerY = (bounds[1] + bounds[4]) * 0.5;
+		double centerZ = (bounds[2] + bounds[5]) * 0.5;
+		double radius = 0.5 * Math.max(bounds[3] - bounds[0],
+			Math.max(bounds[4] - bounds[1], bounds[5] - bounds[2])) * Math.abs(scale);
+		if (vrm0) {
+			centerX = -centerX;
+			centerZ = -centerZ;
+		}
+		double x = position.x + centerX * scale;
+		double y = position.y + centerY * scale;
+		double z = position.z + centerZ * scale;
+		return camera.cullFrustum.isVisible(
+			new AABB(x - radius, y - radius, z - radius, x + radius, y + radius, z + radius));
 	}
 
 	private void renderFirstPerson(LevelRenderBridge context) {

@@ -132,10 +132,10 @@
     "semantic_hash": "f026913af70edab052a8d34057965645"
   },
   "common/src/main/java/io/github/westernbear/celerant/client/VrmRuntime.java": {
-    "mtime": 1797294938.70593,
-    "seen": 1797295437.1199734,
-    "ast_hash": "d02097e869cc551874312d21a976ab37",
-    "semantic_hash": "d02097e869cc551874312d21a976ab37"
+    "mtime": 1797301574.7840765,
+    "seen": 1797301955.7101886,
+    "ast_hash": "6842bf59e503b975f3dd8a67237d260f",
+    "semantic_hash": ""
   },
   "common/src/main/java/io/github/westernbear/celerant/client/net/CelerantChannels.java": {
     "mtime": 1797293896.2151492,
@@ -186,10 +186,10 @@
     "semantic_hash": "e5e7399eb1752bc81ec92539d55e6c51"
   },
   "common/src/main/java/io/github/westernbear/celerant/client/toon/ToonShader.java": {
-    "mtime": 1797294938.7109303,
-    "seen": 1797295437.119994,
-    "ast_hash": "eaeec5b4caea1b0b9f97f221ea938fcb",
-    "semantic_hash": "eaeec5b4caea1b0b9f97f221ea938fcb"
+    "mtime": 1797300294.3587778,
+    "seen": 1797301283.143743,
+    "ast_hash": "b0f680f02b5b1c164e7e3b9a97b13ef0",
+    "semantic_hash": ""
   },
   "common/src/main/java/io/github/westernbear/celerant/client/ui/RadialMenuScreen.java": {
     "mtime": 1796959619.1373506,
@@ -1192,5 +1192,35 @@
     "seen": 1797295437.1201608,
     "ast_hash": "bd454b8ecbeefcc697b5fabf4e0b232f",
     "semantic_hash": "bd454b8ecbeefcc697b5fabf4e0b232f"
+  },
+  "autoresearch/impl-261215-1120/handoff.json": {
+    "mtime": 1797301946.9221897,
+    "seen": 1797301955.7101579,
+    "ast_hash": "c447dfff61a72ec886dea3c1d8b2820a",
+    "semantic_hash": ""
+  },
+  "autoresearch/research-261215-1058/handoff.json": {
+    "mtime": 1797299927.8576987,
+    "seen": 1797301283.143698,
+    "ast_hash": "990bf139aa20de72e8e999322b9d3f6f",
+    "semantic_hash": ""
+  },
+  "autoresearch/impl-261215-1120/findings.md": {
+    "mtime": 1797301935.1836092,
+    "seen": 1797301955.7103431,
+    "ast_hash": "7d22f8faf77ebbc667b7bfd937805512",
+    "semantic_hash": ""
+  },
+  "autoresearch/research-261215-1058/findings.md": {
+    "mtime": 1797299921.690152,
+    "seen": 1797301283.143874,
+    "ast_hash": "b7af73158493f3c94606b3905231a8e0",
+    "semantic_hash": ""
+  },
+  "docs/vrm-iris-toon-performance-research.md": {
+    "mtime": 1797301923.700045,
+    "seen": 1797301955.7103734,
+    "ast_hash": "2d85d96a4dc6feb4cfdd02dd656d2d4b",
+    "semantic_hash": ""
   }
 }

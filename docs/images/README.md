@@ -58,3 +58,22 @@ and load them once to regenerate the maps, as described in
 games (for example Genshin Impact or Wuthering Waves) are not used in these
 images: their publishers do not license the official models for use on mod
 pages, so only the CC0 samples above are shown.
+
+## Sendagaya Shino ShaderPack gallery (2026-12-15)
+
+`example-shino-bsl.png`, `example-shino-reimagined.png`, `example-shino-unbound.png`,
+and `example-shino-toon-off.png` show **Sendagaya Shino** (VRoid Project sample, CC0 1.0)
+with its derived v2 toon sidecar. Model: [VRoid CC0 sample models](https://opengameart.org/content/vroid-studio-cc0-models).
+License: [CC0 1.0](https://creativecommons.org/publicdomain/zero/1.0/).
+
+- ShaderPacks: BSL 10.1.9 (SHA-256 `0bea0219...a31d16`), Complementary Reimagined r5.10.1
+  (`f4044091...5a928`), Complementary Unbound r5.10.1 (`1e0f191d...2759c4`), each active in its
+  own fresh Minecraft 26.3 / Iris 1.12.3 / MCglTF 26.3-2.5.0 process
+- Toon style/data: generated `Sendagaya_Shino.vrm.toon.json` + maps from
+  `scripts/vrm_toon_assets.py`; test copy `ShinoToon.vrm` with per-vertex tangents added
+  outside the repo for the mapped-normal materials
+- Capture: 2026-12-15, 1280x720, noon, clear weather, placed-avatar matrix camera,
+  Toon ON (first three) and Toon OFF (last, BSL 10.1.9)
+- Source evidence TSVs: `autoresearch/impl-261215-1120/evidence/3pack-*.tsv` and
+  `BSL_v10.1.9-ShinoToon-P3-P10-300s.tsv`
+- Visual baseline: [UnityGenshinToonShader](https://github.com/kaze-mio/UnityGenshinToonShader) `Images/image_1.png`

@@ -16,6 +16,18 @@ Lyra Archmage by [LBG Studios](https://sdesharches.itch.io/cyber-fantasy-avatar-
 
 ![Vita standing, walking, and jumping in Minecraft](docs/images/example-vita-poses.png)
 
+### ShaderPack gallery
+
+CC0 Sendagaya Shino with its derived toon sidecar, captured on Minecraft 26.3 / Iris 1.12.3 / MCglTF 26.3-2.5.0 with each ShaderPack active:
+
+| BSL 10.1.9 | Complementary Reimagined r5.10.1 | Complementary Unbound r5.10.1 |
+| --- | --- | --- |
+| <img src="docs/images/example-shino-bsl.png" width="320" alt="Sendagaya Shino in Minecraft with BSL 10.1.9 and Celerant toon shading"> | <img src="docs/images/example-shino-reimagined.png" width="320" alt="Sendagaya Shino in Minecraft with Complementary Reimagined r5.10.1 and Celerant toon shading"> | <img src="docs/images/example-shino-unbound.png" width="320" alt="Sendagaya Shino in Minecraft with Complementary Unbound r5.10.1 and Celerant toon shading"> |
+
+![Sendagaya Shino with Celerant toon shading off, BSL 10.1.9](docs/images/example-shino-toon-off.png)
+
+Toon shading **OFF** (same camera and pose, BSL 10.1.9) for comparison. Capture details are in [`docs/images/README.md`](docs/images/README.md).
+
 ## What you can do
 
 - Use a VRM 0.x or 1.0 model as your avatar in first or third person, with walking, jumping, and spring bone motion.
@@ -132,7 +144,7 @@ Comparison images land in `build/run/clientGameTest/screenshots/`; the model is 
 
 ### ShaderPack matrix
 
-Run each ShaderPack in a fresh, memory-capped Minecraft process. The runner records the source and copy hashes, Iris state, entity program count, and 12-frame median/p95/p99 times. It archives the TSV, screenshots, and log under `build/toon-evidence/` before the next pack runs.
+Run each ShaderPack in a fresh, memory-capped Minecraft process. The runner records the source and copy hashes, Iris state, entity program count, and median/p95/p99 frame times. It archives the TSV, screenshots, and log under `build/toon-evidence/` before the next pack runs. The recorder defaults to 12 samples after 5 warm-up frames; set `CELERANT_MATRIX_SAMPLES` and `CELERANT_MATRIX_WARMUP` for longer timing runs (for example `300` and `30`).
 
 ```bash
 CELERANT_VISUAL_VRM=/absolute/path/model.vrm \
@@ -140,7 +152,7 @@ CELERANT_TOON_STYLE=endfield \
 ./scripts/toon-run-pack.sh /absolute/path/ShaderPack.zip
 ```
 
-As of 2026-08-25 on Iris 1.11.2 / MCglTF 2.3.2.8, the current Modrinth 26.2-compatible BSL R10.1.3, Complementary Reimagined r5.8.1, and Complementary Unbound r5.8.1 packs were inspected directly with a local validation VRM and each pack active. Height-matched comparisons against the official `UnityGenshinToonShader` images, ON/OFF/restored frames, opposed face lighting, and native plus 4× nearest-neighbour crops all passed the face SDF, material ramp, smooth normal, outline, rim/specular, and compositing gates after the Unity-aligned outline path and geometry-based blush/eye placement landed. All three packs kept source SHA-256 intact, `patched_entity_programs=0/9`, and restored pixel stability `1.000`. llvmpipe 1280×720 ON/OFF median frame times were BSL 753/785 ms, Reimagined 624/580 ms, and Unbound 716/630 ms. Those are software-renderer numbers, not real-GPU performance. Shipped README and example images use only CC0 VRoid Project sample models, captured as described in [`docs/images/`](docs/images/README.md) (the Sendagaya Shino sidecar example remains under [`docs/examples/sendagaya-shino/`](docs/examples/sendagaya-shino/)); copyrighted models stay in local-only validation runs.
+As of 2026-12-15 on Minecraft 26.3 / Iris 1.12.3 / MCglTF 26.3-2.5.0, current Modrinth BSL 10.1.9, Complementary Reimagined r5.10.1, and Complementary Unbound r5.10.1 were each tested in a separate fresh JVM with the CC0 Sendagaya Shino example and its derived toon sidecar. All three packs kept the source ZIP SHA-256 intact, `patched_entity_programs=0/30`, the pack active in ON/OFF/restored states, restored pixel stability `1.000`, and a true toon signal; ON/OFF/restored and opposed-light frames passed the visual check (gallery above). A 300-sample BSL run on the same machine recorded ON 5.47 ms median (p95 6.89 / p99 7.56), OFF 5.12 ms (p95 6.34 / p99 7.31), and shaders-off baseline 4.86 ms at 1280×720. Shipped README and example images use only CC0 VRoid Project sample models, captured as described in [`docs/images/`](docs/images/README.md) (the Sendagaya Shino sidecar example remains under [`docs/examples/sendagaya-shino/`](docs/examples/sendagaya-shino/)); copyrighted models stay in local-only validation runs.
 
 Local MCglTF builds override Maven during capture and GameTest:
 

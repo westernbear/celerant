@@ -6,7 +6,7 @@ import java.util.concurrent.atomic.AtomicBoolean;
 public final class ToonShader {
 	private static final System.Logger LOGGER = System.getLogger(ToonShader.class.getName());
 	private static final AtomicBoolean WARNED = new AtomicBoolean();
-	private static final boolean TEST_DISABLED = Boolean.getBoolean("celerant.testing.disableToonShader");
+
 	private static volatile boolean enabled = true;
 	private static volatile ToonStyle style = ToonStyle.GENSHIN;
 	private static volatile boolean immediateResolved;
@@ -17,7 +17,8 @@ public final class ToonShader {
 	}
 
 	public static boolean isEnabled() {
-		return enabled && !TEST_DISABLED;
+		// Runtime test switch: the gametest toggles this property between captures.
+		return enabled && !Boolean.getBoolean("celerant.testing.disableToonShader");
 	}
 
 	public static void setEnabled(boolean enabled) {

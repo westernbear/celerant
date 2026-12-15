@@ -2631,8 +2631,8 @@ public final class CelerantFabricClientGameTest implements FabricClientGameTest 
 	}
 
 	private static final class FrameTimeRecorder {
-		private static final int WARMUP_FRAMES = 5;
-		private final long[] samples = new long[12];
+		private static final int WARMUP_FRAMES = envInt("CELERANT_MATRIX_WARMUP", 5);
+		private final long[] samples = new long[envInt("CELERANT_MATRIX_SAMPLES", 12)];
 		private long previousNanos;
 		private int warmupFrames;
 		private int sampleCount;
@@ -2683,6 +2683,18 @@ public final class CelerantFabricClientGameTest implements FabricClientGameTest 
 
 		private synchronized void stop() {
 			active = false;
+		}
+
+		private static int envInt(String name, int fallback) {
+			String raw = System.getenv(name);
+			if (raw == null || raw.isBlank()) {
+				return fallback;
+			}
+			try {
+				return Math.max(1, Integer.parseInt(raw.trim()));
+			} catch (NumberFormatException exception) {
+				return fallback;
+			}
 		}
 	}
 
