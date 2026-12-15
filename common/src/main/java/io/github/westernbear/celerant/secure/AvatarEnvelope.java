@@ -10,9 +10,6 @@ import javax.crypto.SecretKey;
 import javax.crypto.spec.GCMParameterSpec;
 import javax.crypto.spec.SecretKeySpec;
 
-/**
- * AES-GCM envelope around an obfuscated avatar payload.
- */
 public final class AvatarEnvelope {
 	private static final int GCM_IV = 12;
 	private static final int GCM_TAG = 128;

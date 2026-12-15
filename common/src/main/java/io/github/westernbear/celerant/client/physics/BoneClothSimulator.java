@@ -5,9 +5,6 @@ import java.util.Set;
 
 import de.javagl.jgltf.model.NodeModel;
 
-/**
- * Owns all Line BoneCloth graphs for one loaded VRM.
- */
 public final class BoneClothSimulator {
 	private static final float FIXED_DT = 1.0F / 60.0F;
 	private static final int MAX_STEPS_PER_FRAME = 2;
@@ -46,18 +43,6 @@ public final class BoneClothSimulator {
 		return enabled;
 	}
 
-	public void reset() {
-		for (BoneClothGraph graph : graphs) {
-			graph.reset();
-		}
-		accumulator = 0.0F;
-	}
-
-	/** Steps spring graphs with a capped 60 Hz integrator. */
-	public void step(float frameDt) {
-		step(frameDt, null);
-	}
-
 	/**
 	 * Steps spring graphs, skipping chains whose joints are fully covered by
 	 * {@code culledJoints} (first-person head/hair cull).
@@ -79,9 +64,6 @@ public final class BoneClothSimulator {
 			stepOnce(FIXED_DT, culledJoints);
 			accumulator -= FIXED_DT;
 			steps++;
-		}
-		if (steps == 0 && accumulator > FIXED_DT * MAX_STEPS_PER_FRAME) {
-			accumulator = FIXED_DT * MAX_STEPS_PER_FRAME;
 		}
 	}
 

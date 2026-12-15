@@ -41,14 +41,6 @@ public final class SpringBoneCollider {
 		return new SpringBoneCollider(Shape.CAPSULE, radius, offsetX, offsetY, offsetZ, tailX, tailY, tailZ);
 	}
 
-	public Shape shape() {
-		return shape;
-	}
-
-	public float radius() {
-		return radius;
-	}
-
 	/**
 	 * If the particle (with {@code hitRadius}) penetrates, push it out and return true.
 	 * {@code normalOut} receives the outward unit normal when penetration occurs.

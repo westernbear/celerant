@@ -58,3 +58,37 @@ tasks.named('sourcesJar', Jar) {
     dependsOn(configurations.commonResources)
     from(configurations.commonResources)
 }
+
+repositories {
+    maven {
+        name = 'Modrinth'
+        url = 'https://api.modrinth.com/maven'
+        content { includeGroup 'maven.modrinth' }
+    }
+}
+
+def shaderPack = providers.gradleProperty('shaderPack')
+def irisGameTestDir = providers.provider { project.ext.irisGameTestDir as File }
+def prepareIrisGameTest = tasks.register('prepareIrisGameTest') {
+    onlyIf { shaderPack.isPresent() }
+    inputs.file(shaderPack)
+    outputs.dir(irisGameTestDir.map { new File(it, 'shaderpacks') })
+    outputs.file(irisGameTestDir.map { new File(it, 'config/iris.properties') })
+    doLast {
+        def pack = file(shaderPack.get())
+        def runDirectory = irisGameTestDir.get()
+        def packDirectory = new File(runDirectory, 'shaderpacks')
+        if (pack.canonicalFile != new File(packDirectory, pack.name).canonicalFile) {
+            copy {
+                from pack
+                into packDirectory
+            }
+        }
+        def configDirectory = new File(runDirectory, 'config')
+        configDirectory.mkdirs()
+        new File(configDirectory, 'iris.properties').text = "shaderPack=${pack.name}\nenableShaders=true\n"
+    }
+}
+prepareIrisGameTest.configure {
+    mustRunAfter tasks.matching { it.name == 'deleteGameTestRunDir' }
+}

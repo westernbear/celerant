@@ -1,8 +1,6 @@
 package io.github.westernbear.celerant.loco;
 
-/**
- * Maps Minecraft-like motion inputs to {@link LocoParams} without depending on game classes.
- */
+// No game-class dependency: callers pre-compute motion inputs.
 public final class LocoParamExtractor {
 	private LocoParamExtractor() {
 	}

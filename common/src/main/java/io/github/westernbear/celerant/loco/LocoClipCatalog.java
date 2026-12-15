@@ -49,9 +49,6 @@ public final class LocoClipCatalog {
 		return new Weights(idle, walk, run, crouch, breathe, sway, air);
 	}
 
-	/**
-	 * Bone name → XYZ Euler deltas in radians to multiply onto rest pose.
-	 */
 	public static Map<String, float[]> boneEulerDeltas(LocoParams params, Weights w) {
 		Map<String, float[]> out = new LinkedHashMap<>();
 		float t = params.timeSeconds();

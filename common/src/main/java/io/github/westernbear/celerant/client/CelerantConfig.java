@@ -12,6 +12,8 @@ import java.util.concurrent.atomic.AtomicBoolean;
 
 import com.modularmods.mcgltf.ToonAssetGenerator;
 
+import io.github.westernbear.celerant.Celerant;
+import io.github.westernbear.celerant.client.remote.RemoteAvatarManager;
 import io.github.westernbear.celerant.client.toon.ToonShader;
 import io.github.westernbear.celerant.client.toon.ToonStyle;
 import io.github.westernbear.celerant.client.toon.ToonStyleProfile;
@@ -29,8 +31,8 @@ import org.polyfrost.oneconfig.api.config.v1.annotations.Text;
 import org.polyfrost.oneconfig.api.notifications.v1.Notifications;
 import org.polyfrost.oneconfig.utils.v1.dsl.ScreensKt;
 
-public final class CelerantNeoForgeConfig extends Config {
-	public static final CelerantNeoForgeConfig INSTANCE = new CelerantNeoForgeConfig();
+public final class CelerantConfig extends Config {
+	public static final CelerantConfig INSTANCE = new CelerantConfig();
 	private static final ExecutorService DERIVATION = Executors.newSingleThreadExecutor(task -> {
 		Thread thread = new Thread(task, "Celerant Toon derivation");
 		thread.setDaemon(true);
@@ -94,8 +96,8 @@ public final class CelerantNeoForgeConfig extends Config {
 		description = "Requires the Celerant Paper plugin. Avatars upload Hardened (scrambled+AES); the plugin never stores plaintext.")
 	private String multiplayerNotice = "";
 
-	private CelerantNeoForgeConfig() {
-		super("celerant", "assets/celerant/icon.png", "Celerant VRM", Category.QOL);
+	private CelerantConfig() {
+		super(Celerant.MOD_ID, "assets/celerant/icon.png", "Celerant VRM", Category.QOL);
 	}
 
 	void initialize() {
@@ -236,7 +238,7 @@ public final class CelerantNeoForgeConfig extends Config {
 			Notifications.error("Celerant Toon setup", "Choose an existing .vrm file first.");
 			return;
 		}
-		Path profile = model.resolveSibling(model.getFileName() + ".toon.json");
+		Path profile = VrmRuntime.sidecarFor(model);
 		if (Files.exists(profile)) {
 			Notifications.error("Celerant Toon setup",
 				"A Toon profile already exists; it was not overwritten.");
@@ -360,19 +362,26 @@ public final class CelerantNeoForgeConfig extends Config {
 		description = "Delete encrypted remote avatar cache files.")
 	private void clearRemoteCache() {
 		try {
-			Path root = Minecraft.getInstance().gameDirectory.toPath().resolve("celerant/remote-cache");
+			Path root = RemoteAvatarManager.cacheRoot();
+			int failures = 0;
 			if (Files.isDirectory(root)) {
 				try (var stream = Files.list(root)) {
-					stream.forEach(path -> {
+					for (Path path : stream.toList()) {
 						try {
 							Files.deleteIfExists(path);
-						} catch (IOException ignored) {
+						} catch (IOException exception) {
+							failures++;
+							Celerant.LOGGER.warn("Could not delete remote cache file {}", path, exception);
 						}
-					});
+					}
 				}
 			}
-			Notifications.success("Celerant",
-				net.minecraft.client.resources.language.I18n.get("celerant.multiplayer.cache_cleared"));
+			if (failures > 0) {
+				Notifications.error("Celerant", failures + " remote cache file(s) could not be deleted.");
+			} else {
+				Notifications.success("Celerant",
+					net.minecraft.client.resources.language.I18n.get("celerant.multiplayer.cache_cleared"));
+			}
 		} catch (IOException e) {
 			Notifications.error("Celerant", e.getMessage());
 		}

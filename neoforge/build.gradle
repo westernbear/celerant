@@ -1,41 +1,13 @@
 plugins {
 	id 'multiloader-loader'
 	id 'net.neoforged.moddev'
-	id 'com.modrinth.minotaur'
-	id 'net.darkhax.curseforgegradle'
 }
 
 base {
 	archivesName = 'Celerant-NeoForge'
 }
 
-repositories {
-	maven {
-		name = 'Polyfrost'
-		url = 'https://repo.polyfrost.org/releases'
-		content { includeGroup 'org.polyfrost.oneconfig' }
-	}
-	maven {
-		name = 'Modrinth'
-		url = 'https://api.modrinth.com/maven'
-		content { includeGroup 'maven.modrinth' }
-	}
-	maven {
-		name = 'CaffeineMC'
-		url = 'https://maven.caffeinemc.net/releases'
-		content { includeGroup 'net.caffeinemc' }
-	}
-	maven {
-		name = 'JitPack'
-		url = 'https://jitpack.io'
-		content { includeGroup 'com.github.westernbear' }
-	}
-	maven {
-		name = 'Iris'
-		url = 'https://maven.irisshaders.dev/releases'
-		content { includeGroup 'net.irisshaders' }
-	}
-}
+
 
 dependencies {
 	if (providers.gradleProperty('localMcgltfApi').isPresent()) {
@@ -56,10 +28,6 @@ dependencies {
 		runtimeOnly "maven.modrinth:iris:${iris_neoforge_version}"
 		runtimeOnly "maven.modrinth:sodium:${sodium_neoforge_version}"
 	}
-	compileOnly("org.polyfrost.oneconfig:26.3-fabric:${oneconfig_api_version}") { transitive = false }
-	compileOnly("org.polyfrost.oneconfig:config:${oneconfig_api_version}") { transitive = false }
-	compileOnly("org.polyfrost.oneconfig:config-impl:${oneconfig_api_version}") { transitive = false }
-	compileOnly("org.polyfrost.oneconfig:notifications:${oneconfig_api_version}") { transitive = false }
 }
 
 sourceSets {
@@ -99,32 +67,8 @@ neoForge {
 	}
 }
 
-tasks.withType(Javadoc).configureEach {
-	enabled = false
-}
 
 def shaderPack = providers.gradleProperty('shaderPack')
-def gameTestRunDirectory = layout.projectDirectory.dir('runs/clientGameTest')
-
-tasks.register('prepareIrisGameTest') {
-	onlyIf { shaderPack.isPresent() }
-	inputs.file(shaderPack)
-	outputs.dir(gameTestRunDirectory.dir('shaderpacks'))
-	outputs.file(gameTestRunDirectory.file('config/iris.properties'))
-	doLast {
-		def pack = file(shaderPack.get())
-		def packDirectory = gameTestRunDirectory.dir('shaderpacks').asFile
-		if (pack.canonicalFile != new File(packDirectory, pack.name).canonicalFile) {
-			copy {
-				from pack
-				into packDirectory
-			}
-		}
-		def configDirectory = gameTestRunDirectory.dir('config').asFile
-		configDirectory.mkdirs()
-		new File(configDirectory, 'iris.properties').text = "shaderPack=${pack.name}\nenableShaders=true\n"
-	}
-}
 
 tasks.named('runClientGameTest') {
 	dependsOn tasks.named('prepareIrisGameTest')
@@ -138,7 +82,7 @@ tasks.named('runClientGameTest') {
 }
 
 def loaderAttribute = Attribute.of('io.github.mcgradleconventions.loader', String)
-['apiElements', 'runtimeElements', 'sourcesElements', 'javadocElements'].each { variant ->
+['apiElements', 'runtimeElements', 'sourcesElements'].each { variant ->
 	configurations.named(variant) {
 		attributes {
 			attribute(loaderAttribute, 'neoforge')
@@ -157,38 +101,12 @@ sourceSets.configureEach {
 	}
 }
 
-modrinth {
-	token = System.getenv('MODRINTH_ACCESS_TOKEN') ?: System.getenv('MODRINTH_TOKEN')
-	projectId = 'celerant'
-	versionNumber = "${project.version}+neoforge"
-	versionName = "${mod_name} ${project.version} (NeoForge)"
-	versionType = rootProject.modrinthVersionType(project.version.toString())
-	changelog = rootProject.modrinthChangelog()
-	uploadFile = jar
-	gameVersions = [minecraft_version]
-	loaders = ['neoforge']
-	dependencies {
-		optional.project 'iris'
-	}
-}
 
-tasks.register('curseforge', net.darkhax.curseforgegradle.TaskPublishCurseForge) {
-	group = 'publishing'
-	description = 'Upload the NeoForge JAR to CurseForge'
-	apiToken = rootProject.curseforgeToken()
-	disableVersionDetection()
-	doFirst {
-		if (!apiToken) throw new GradleException('CURSEFORGE_API_TOKEN is not set')
-		if (!rootProject.curseforgeProjectId()) throw new GradleException('CURSEFORGE_PROJECT_ID (or -Pcurseforge_project_id) is not set')
-	}
-	def main = upload(rootProject.curseforgeProjectId() ?: '0', jar)
-	main.displayName = "${mod_name} ${project.version} (NeoForge)"
-	main.releaseType = rootProject.modrinthVersionType(project.version.toString()) == 'release' ? 'release' : 'beta'
-	main.changelog = rootProject.modrinthChangelog()
-	main.changelogType = 'markdown'
-	main.addModLoader('NeoForge')
-	main.addJavaVersion('Java 25')
-	main.addGameVersion(minecraft_version)
-	main.addEnvironment('Client')
-		main.addOptional('irisshaders')
-}
+ext.celerantLoaderName = 'NeoForge'
+ext.celerantModrinthRequired = []
+ext.celerantModrinthOptional = ['iris']
+ext.celerantCurseForgeRequirements = []
+ext.celerantCurseForgeOptional = ['irisshaders']
+// Must match the ModDev clientGameTest run gameDirectory above.
+ext.irisGameTestDir = layout.projectDirectory.dir('runs/clientGameTest').asFile
+apply plugin: 'multiloader-publishing'

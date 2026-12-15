@@ -5,21 +5,23 @@ import java.util.List;
 import java.util.function.Consumer;
 
 import com.mojang.blaze3d.vertex.PoseStack;
+import com.mojang.brigadier.arguments.ArgumentType;
+import com.mojang.brigadier.builder.RequiredArgumentBuilder;
+import com.mojang.brigadier.builder.LiteralArgumentBuilder;
 
-import io.github.westernbear.celerant.client.CelerantNeoForge;
-import io.github.westernbear.celerant.client.CelerantNeoForgeConfig;
+import io.github.westernbear.celerant.client.CelerantConfig;
 import io.github.westernbear.celerant.client.VrmClientCommands;
-import io.github.westernbear.celerant.client.mixin.AvatarRendererAccessor;
 import io.github.westernbear.celerant.client.net.CelerantNetworking;
 import io.github.westernbear.celerant.platform.services.ICelerantPlatformHelper;
 import net.minecraft.client.KeyMapping;
 import net.minecraft.client.Minecraft;
-import net.minecraft.client.renderer.entity.player.AvatarRenderer;
-import net.minecraft.client.renderer.entity.state.AvatarRenderState;
+import net.minecraft.commands.CommandSourceStack;
+import net.minecraft.commands.Commands;
 import net.minecraft.network.chat.Component;
+import net.minecraft.network.protocol.common.custom.CustomPacketPayload;
+import net.minecraft.world.phys.Vec3;
 import net.neoforged.bus.api.IEventBus;
 import net.neoforged.fml.ModList;
-import net.neoforged.fml.loading.FMLLoader;
 import net.neoforged.neoforge.client.event.ClientTickEvent;
 import net.neoforged.neoforge.client.event.RegisterClientCommandsEvent;
 import net.neoforged.neoforge.client.event.RegisterKeyMappingsEvent;
@@ -47,18 +49,8 @@ public final class NeoForgePlatformHelper implements ICelerantPlatformHelper {
 	}
 
 	@Override
-	public String getPlatformName() {
-		return "NeoForge";
-	}
-
-	@Override
 	public boolean isModLoaded(String modId) {
 		return ModList.get().isLoaded(modId);
-	}
-
-	@Override
-	public boolean isDevelopmentEnvironment() {
-		return !FMLLoader.getCurrent().isProduction();
 	}
 
 	@Override
@@ -116,29 +108,9 @@ public final class NeoForgePlatformHelper implements ICelerantPlatformHelper {
 	}
 
 	@Override
-	public void setupAvatarRotations(AvatarRenderer<?> renderer, AvatarRenderState state, PoseStack poseStack,
-		float bodyRot, float scale) {
-		((AvatarRendererAccessor) renderer).celerant$setupRotations(state, poseStack, bodyRot, scale);
-	}
-
-	@Override
-	public boolean isShaderPackInUse() {
-		if (!isModLoaded("oculus") && !isModLoaded("iris")) {
-			return false;
-		}
-		try {
-			Class<?> irisApi = Class.forName("net.irisshaders.iris.api.v0.IrisApi");
-			Object api = irisApi.getMethod("getInstance").invoke(null);
-			return (boolean) irisApi.getMethod("isShaderPackInUse").invoke(api);
-		} catch (ReflectiveOperationException exception) {
-			return false;
-		}
-	}
-
-	@Override
 	public void openConfig() {
-		if (CelerantNeoForge.hasOneConfig()) {
-			CelerantNeoForgeConfig.INSTANCE.open();
+		if (isModLoaded("oneconfig")) {
+			CelerantConfig.INSTANCE.open();
 			return;
 		}
 		Minecraft client = Minecraft.getInstance();
@@ -150,7 +122,7 @@ public final class NeoForgePlatformHelper implements ICelerantPlatformHelper {
 
 	@Override
 	public String modelPathValue() {
-		return CelerantNeoForge.hasOneConfig() ? CelerantNeoForgeConfig.INSTANCE.modelPathValue() : "";
+		return isModLoaded("oneconfig") ? CelerantConfig.INSTANCE.modelPathValue() : "";
 	}
 
 	private static void onRegisterKeys(RegisterKeyMappingsEvent event) {
@@ -160,7 +132,35 @@ public final class NeoForgePlatformHelper implements ICelerantPlatformHelper {
 	}
 
 	private static void onRegisterCommands(RegisterClientCommandsEvent event) {
-		VrmClientCommands.register(event.getDispatcher());
+		VrmClientCommands.register(event.getDispatcher(), new VrmClientCommands.Source<CommandSourceStack>() {
+			@Override
+			public LiteralArgumentBuilder<CommandSourceStack> literal(String name) {
+				return Commands.literal(name);
+			}
+
+			@Override
+			public <T> RequiredArgumentBuilder<CommandSourceStack, T> argument(String name,
+				ArgumentType<T> type) {
+				return Commands.argument(name, type);
+			}
+
+			@Override
+			public Vec3 position(CommandSourceStack source) {
+				return source.getPosition();
+			}
+
+			@Override
+			public int feedback(CommandSourceStack source, String message) {
+				source.sendSuccess(() -> Component.literal(message), false);
+				return 1;
+			}
+
+			@Override
+			public int error(CommandSourceStack source, String message) {
+				source.sendFailure(Component.literal(message));
+				return 0;
+			}
+		});
 	}
 
 	private static void onClientTick(ClientTickEvent.Post event) {
@@ -193,19 +193,13 @@ public final class NeoForgePlatformHelper implements ICelerantPlatformHelper {
 
 	private static void onRegisterPayloads(RegisterPayloadHandlersEvent event) {
 		// Optional: the server side is a Paper plugin, so these channels may be absent.
-		PayloadRegistrar registrar = event.registrar("1").optional();
-		registrar.playBidirectional(CelerantNetworking.HelloPayload.TYPE, CelerantNetworking.HelloPayload.CODEC,
-			(payload, context) -> CelerantNetworking.onHello(payload.protocol()), (payload, context) -> { });
-		registrar.playBidirectional(CelerantNetworking.LocoPayload.TYPE, CelerantNetworking.LocoPayload.CODEC,
-			(payload, context) -> CelerantNetworking.onLoco(payload.playerId(), payload.data()), (payload, context) -> { });
-		registrar.playBidirectional(CelerantNetworking.AvatarMetaPayload.TYPE, CelerantNetworking.AvatarMetaPayload.CODEC,
-			(payload, context) -> io.github.westernbear.celerant.client.remote.RemoteAvatarManager.onMeta(payload),
-			(payload, context) -> { });
-		registrar.playBidirectional(CelerantNetworking.AvatarChunkPayload.TYPE, CelerantNetworking.AvatarChunkPayload.CODEC,
-			(payload, context) -> io.github.westernbear.celerant.client.remote.RemoteAvatarManager.onChunk(payload),
-			(payload, context) -> { });
-		registrar.playBidirectional(CelerantNetworking.AvatarKeyPayload.TYPE, CelerantNetworking.AvatarKeyPayload.CODEC,
-			(payload, context) -> io.github.westernbear.celerant.client.remote.RemoteAvatarManager.onKey(payload),
-			(payload, context) -> { });
+		PayloadRegistrar registrar = event.registrar(String.valueOf(CelerantNetworking.PROTOCOL)).optional();
+		CelerantNetworking.PAYLOADS.forEach(payload -> registerPayload(registrar, payload));
+	}
+
+	private static <T extends CustomPacketPayload> void registerPayload(PayloadRegistrar registrar,
+		CelerantNetworking.PayloadRegistration<T> payload) {
+		registrar.playBidirectional(payload.type(), payload.codec(),
+			(body, context) -> payload.receiver().accept(body), (body, context) -> { });
 	}
 }

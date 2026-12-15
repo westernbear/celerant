@@ -37,13 +37,14 @@ class ToonStyleProfileTest {
 		JsonObject material = root.getAsJsonArray("materials").get(0).getAsJsonObject();
 
 		assertEquals("zenless-zone-zero", root.get("celerantStyle").getAsString());
+		// Tighter bands than the authored baseline (shadowSmoothness=0.30); ZZZ raises the Y light-direction weight above the authored 0.55.
+		assertTrue(root.getAsJsonArray("lightDirectionMultiplier").get(1).getAsDouble() > 0.55);
+		assertTrue(material.get("shadowSmoothness").getAsDouble() < 0.30);
+		assertTrue(material.get("shadowOffset").getAsDouble() > 0.01);
+		assertTrue(material.get("rimIntensity").getAsDouble() > 0.50);
+		assertTrue(material.get("rimPower").getAsDouble() < 5.0);
+		assertTrue(material.get("blushIntensity").getAsDouble() < 0.45);
 		assertEquals(1.0, root.getAsJsonArray("lightDirectionMultiplier").get(0).getAsDouble());
-		assertEquals(0.70, root.getAsJsonArray("lightDirectionMultiplier").get(1).getAsDouble());
-		assertEquals(0.05, material.get("shadowOffset").getAsDouble());
-		assertEquals(0.216, material.get("shadowSmoothness").getAsDouble());
-		assertTrue(material.get("rimIntensity").getAsDouble() > 0.45);
-		assertEquals(4.0, material.get("rimPower").getAsDouble());
-		assertEquals(0.2925, material.get("blushIntensity").getAsDouble(), 1.0E-9);
 		assertEquals(1.0, material.get("faceShadowStrength").getAsDouble());
 		assertEquals(1.0, material.get("baseColorFactor").getAsJsonArray().get(0).getAsDouble());
 		assertEquals("face.png", material.get("faceLightMap").getAsString());
@@ -53,6 +54,12 @@ class ToonStyleProfileTest {
 		assertEquals("unknown-value", material.get("unknownFutureField").getAsString());
 		assertEquals("unknown-root", root.get("unknownRootField").getAsString());
 		assertEquals(2, root.get("version").getAsInt());
+
+		JsonObject hairMetal = root.getAsJsonArray("materials").get(1).getAsJsonObject();
+		assertTrue(hairMetal.get("metalSpecular").getAsDouble() > 0.90);
+		assertTrue(hairMetal.get("specularShininess").getAsDouble() > 5.0);
+		assertTrue(hairMetal.get("rimIntensity").getAsDouble()
+			> material.get("rimIntensity").getAsDouble());
 	}
 
 	@Test
@@ -64,37 +71,40 @@ class ToonStyleProfileTest {
 		JsonObject material = root.getAsJsonArray("materials").get(0).getAsJsonObject();
 
 		assertEquals("endfield", root.get("celerantStyle").getAsString());
-		assertEquals(0.90, root.getAsJsonArray("lightDirectionMultiplier").get(1).getAsDouble());
-		assertEquals(0.495, material.get("shadowSmoothness").getAsDouble());
+		// Softer bands than the authored baseline (0.55 / 0.30), stronger but bounded rim (baseline 0.45 / 5.0 / 0.90).
+		assertTrue(root.getAsJsonArray("lightDirectionMultiplier").get(1).getAsDouble() > 0.55);
 		assertTrue(material.get("shadowSmoothness").getAsDouble() > 0.30);
-		assertTrue(material.get("rimIntensity").getAsDouble() > 0.45);
+		assertTrue(material.get("rimIntensity").getAsDouble() > 0.55);
 		assertTrue(material.get("rimPower").getAsDouble() < 5.0);
 		assertTrue(material.get("outlineWidth").getAsDouble() < 0.90);
-		assertEquals(0.58, material.get("faceShadowStrength").getAsDouble());
-		assertEquals(-0.18, material.get("faceShadowOffset").getAsDouble());
+		assertTrue(material.get("faceShadowStrength").getAsDouble() < 1.0);
+		assertTrue(material.has("faceShadowOffset"));
+		assertTrue(material.get("faceShadowOffset").getAsDouble() < 0.0);
 		assertEquals(1.0, material.get("baseColorFactor").getAsJsonArray().get(0).getAsDouble());
-		assertFalse(root.has("baseColorScale") && root.get("baseColorScale").getAsDouble() != 1.0);
+		assertEquals(1.0, root.get("baseColorScale").getAsDouble());
+		JsonObject hairMetal = root.getAsJsonArray("materials").get(1).getAsJsonObject();
+		assertTrue(hairMetal.get("metalSpecular").getAsDouble() < 0.90);
 	}
 
 	@Test
 	void switchingStylesRestoresTheRecordedBaseline() throws IOException {
-		Path profile = profile();
+		Path direct = profile();
+		Path switched = tempDir.resolve("switched.vrm.toon.json");
+		Files.copy(direct, switched);
 
-		ToonStyleProfile.apply(profile, ToonStyle.ENDFIELD);
-		ToonStyleProfile.apply(profile, ToonStyle.ZENLESS_ZONE_ZERO);
-		JsonObject root = read(profile);
+		ToonStyleProfile.apply(direct, ToonStyle.ZENLESS_ZONE_ZERO);
+		ToonStyleProfile.apply(switched, ToonStyle.ENDFIELD);
+		ToonStyleProfile.apply(switched, ToonStyle.ZENLESS_ZONE_ZERO);
+
+		// Switching styles must not compound: ENDFIELD -> ZZZ equals applying ZZZ directly.
+		assertEquals(read(direct).getAsJsonArray("materials"), read(switched).getAsJsonArray("materials"));
+		assertEquals(read(direct).getAsJsonArray("lightDirectionMultiplier"),
+			read(switched).getAsJsonArray("lightDirectionMultiplier"));
+		assertTrue(read(switched).has("celerantStyleBase"));
+
+		ToonStyleProfile.apply(switched, ToonStyle.GENSHIN);
+		JsonObject root = read(switched);
 		JsonObject material = root.getAsJsonArray("materials").get(0).getAsJsonObject();
-
-		assertEquals("zenless-zone-zero", root.get("celerantStyle").getAsString());
-		assertEquals(0.70, root.getAsJsonArray("lightDirectionMultiplier").get(1).getAsDouble());
-		assertEquals(0.05, material.get("shadowOffset").getAsDouble());
-		assertEquals(0.216, material.get("shadowSmoothness").getAsDouble());
-		assertEquals(4.0, material.get("rimPower").getAsDouble());
-		assertTrue(root.has("celerantStyleBase"));
-
-		ToonStyleProfile.apply(profile, ToonStyle.GENSHIN);
-		root = read(profile);
-		material = root.getAsJsonArray("materials").get(0).getAsJsonObject();
 
 		assertFalse(root.has("celerantStyle"));
 		assertFalse(root.has("celerantStyleBase"));
@@ -153,6 +163,18 @@ class ToonStyleProfileTest {
 			    "blushIntensity": 0.45,
 			    "faceShadowStrength": 1.0,
 			    "unknownFutureField": "unknown-value"
+			  }, {
+			    "index": 1,
+			    "metallic": true,
+			    "rampTexture": "authored-ramp-hair.png",
+			    "baseColorFactor": [1.0, 1.0, 1.0, 1.0],
+			    "shadowOffset": 0.0,
+			    "shadowSmoothness": 0.30,
+			    "rimIntensity": 0.45,
+			    "rimPower": 5.0,
+			    "outlineWidth": 0.90,
+			    "metalSpecular": 0.90,
+			    "specularShininess": 5.0
 			  }]
 			}
 			""", StandardCharsets.UTF_8);

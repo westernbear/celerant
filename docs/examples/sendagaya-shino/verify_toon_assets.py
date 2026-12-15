@@ -38,6 +38,7 @@ def report_ramp(name: str) -> None:
 				f"  {label:5s} row {index} {band:10s} v={v:.2f}"
 				f"  deep={shadow}  edge={edge}  lit={lit}"
 			)
+			assert sum(shadow) < sum(lit), f"{name} {label} row {index} does not run shadow-to-lit"
 
 
 def report_face() -> None:
@@ -45,11 +46,13 @@ def report_face() -> None:
 	direct = image[..., 0].astype(np.float32) / 255.0
 	opposite = image[..., 1].astype(np.float32) / 255.0
 	covered = (direct + opposite) > 0.02
+	assert covered.any(), "face SDF covers no texels"
 	print(f"\nface SDF covered texels: {int(covered.sum())}")
 	print(f"  R range {direct[covered].min():.3f}..{direct[covered].max():.3f}")
 	print(f"  G range {opposite[covered].min():.3f}..{opposite[covered].max():.3f}")
 	mirror_error = float(np.abs(direct[covered] + opposite[covered] - 1.0).mean())
 	print(f"  mean |R + G - 1| = {mirror_error:.4f} (mirrored pair should be ~0)")
+	assert mirror_error < 0.01, f"face sweep channels are not complementary: mean error {mirror_error:.4f}"
 	for threshold in (0.25, 0.5, 0.75):
 		lit = float((direct[covered] >= threshold).mean())
 		print(f"  lit fraction at light threshold {threshold:.2f}: {lit:.3f}")

@@ -42,9 +42,11 @@ import de.javagl.jgltf.model.GltfModel;
 import de.javagl.jgltf.model.MeshModel;
 import de.javagl.jgltf.model.MeshPrimitiveModel;
 import de.javagl.jgltf.model.NodeModel;
-import de.javagl.jgltf.model.impl.DefaultNodeModel;
 import de.javagl.jgltf.model.io.GltfModelReader;
 import io.github.westernbear.celerant.Celerant;
+import io.github.westernbear.celerant.api.AvatarLifecycleListener;
+import io.github.westernbear.celerant.api.CelerantApiImpl;
+import io.github.westernbear.celerant.client.mixin.AvatarRendererAccessor;
 import io.github.westernbear.celerant.client.net.CelerantNetworking;
 import io.github.westernbear.celerant.client.toon.ToonShader;
 import io.github.westernbear.celerant.client.toon.ToonStyleProfile;
@@ -157,9 +159,17 @@ public final class VrmRuntime {
 		if (!loading && model == null) {
 			return false;
 		}
+		Path wasLoaded = loadedPath;
+		boolean wasAvatarEnabled = avatarEnabled;
 		generation++;
 		loading = false;
 		releaseModel();
+		if (wasLoaded != null) {
+			if (wasAvatarEnabled) {
+				CelerantApiImpl.fireEvent(AvatarLifecycleListener.Event.AVATAR_DISABLED, wasLoaded);
+			}
+			CelerantApiImpl.fireEvent(AvatarLifecycleListener.Event.UNLOADED, wasLoaded);
+		}
 		return true;
 	}
 
@@ -199,10 +209,16 @@ public final class VrmRuntime {
 		if (enabled && (model == null || rig == null || !rig.isUsable())) {
 			return false;
 		}
+		boolean changed = enabled != avatarEnabled;
 		avatarEnabled = enabled;
 		if (!enabled && posePrepared && rig != null) {
 			rig.restore();
 			posePrepared = false;
+		}
+		if (changed) {
+			CelerantApiImpl.fireEvent(enabled
+				? AvatarLifecycleListener.Event.AVATAR_ENABLED
+				: AvatarLifecycleListener.Event.AVATAR_DISABLED);
 		}
 		return true;
 	}
@@ -384,7 +400,7 @@ public final class VrmRuntime {
 				poseStack.translate(state.x - camera.pos.x, state.y - camera.pos.y, state.z - camera.pos.z);
 			}
 			poseStack.scale(state.scale, state.scale, state.scale);
-			Services.PLATFORM.setupAvatarRotations(renderer, state, poseStack, state.bodyRot, state.scale);
+			((AvatarRendererAccessor) renderer).celerant$setupRotations(state, poseStack, state.bodyRot, state.scale);
 			submitPosed(state, playerModel, poseStack, context.submitNodeCollector(), firstPersonView,
 				firstPersonAnchor);
 		} finally {
@@ -444,8 +460,7 @@ public final class VrmRuntime {
 		io.github.westernbear.celerant.loco.LocoParams locoParams = localLocoParams(player, state, airborne);
 		java.util.Map<String, float[]> locoDeltas =
 			io.github.westernbear.celerant.loco.VrmLocomotion.evaluate(locoParams);
-		if (io.github.westernbear.celerant.loco.VrmLocomotion.locomotionEnabled()
-			&& io.github.westernbear.celerant.loco.VrmLocomotion.hasClips()) {
+		if (io.github.westernbear.celerant.loco.VrmLocomotion.locomotionEnabled()) {
 			rig.applyLocoOnly(locoDeltas, state.isCrouching);
 			// Keep head/look from vanilla retarget on top of L3 body motion.
 			applyHeadFromPlayer(playerModel);
@@ -503,7 +518,7 @@ public final class VrmRuntime {
 		VrmRig newRig;
 		io.github.westernbear.celerant.client.physics.BoneClothSimulator newSprings;
 		try {
-			Path sidecar = parsed.path().resolveSibling(parsed.path().getFileName() + ".toon.json");
+			Path sidecar = sidecarFor(parsed.path());
 			newModel = new RenderedGltfModel(newCleanup, parsed.gltfModel(), sidecar);
 			newRig = VrmRig.create(parsed.gltfModel(), parsed.humanoid());
 			newSprings = parsed.springBones();
@@ -518,6 +533,8 @@ public final class VrmRuntime {
 			return;
 		}
 
+		Path previousPath = loadedPath;
+		boolean previousAvatarEnabled = avatarEnabled;
 		releaseModel();
 		model = newModel;
 		rig = newRig;
@@ -538,6 +555,13 @@ public final class VrmRuntime {
 		String result = "Loaded " + loadedPath.getFileName() + " (" + expressions.size() + " expressions"
 			+ (springBones.isEmpty() ? "" : ", " + springBones.graphCount() + " spring chains") + ")";
 		message(result);
+		if (previousAvatarEnabled) {
+			CelerantApiImpl.fireEvent(AvatarLifecycleListener.Event.AVATAR_DISABLED, previousPath);
+		}
+		if (previousPath != null) {
+			CelerantApiImpl.fireEvent(AvatarLifecycleListener.Event.UNLOADED, previousPath);
+		}
+		CelerantApiImpl.fireEvent(AvatarLifecycleListener.Event.LOADED);
 		if (onFinished != null) {
 			onFinished.accept(true, result);
 		}
@@ -592,8 +616,12 @@ public final class VrmRuntime {
 	 * the model and writes new files, so a failure leaves a model without generated
 	 * toon data (the neutral fallback) rather than blocking the load.
 	 */
+	static Path sidecarFor(Path path) {
+		return path.resolveSibling(path.getFileName() + ".toon.json");
+	}
+
 	private static void ensureToonProfile(Path path) {
-		Path profile = path.resolveSibling(path.getFileName() + ".toon.json");
+		Path profile = sidecarFor(path);
 		try {
 			if (!Files.isRegularFile(profile)) {
 				String name = path.getFileName().toString();
@@ -777,7 +805,7 @@ public final class VrmRuntime {
 		}
 	}
 
-	private static Map<String, Integer> parseHumanoid(JsonObject root) throws IOException {
+	static Map<String, Integer> parseHumanoid(JsonObject root) throws IOException {
 		JsonObject extensions = object(root, "extensions");
 		JsonObject vrm1 = object(extensions, "VRMC_vrm");
 		LinkedHashMap<String, Integer> bones = new LinkedHashMap<>();
@@ -817,7 +845,7 @@ public final class VrmRuntime {
 		}
 	}
 
-	private static RawFirstPerson parseFirstPerson(JsonObject root) throws IOException {
+	static RawFirstPerson parseFirstPerson(JsonObject root) throws IOException {
 		JsonObject extensions = object(root, "extensions");
 		JsonObject vrm1 = object(extensions, "VRMC_vrm");
 		boolean nodeIndexed = vrm1 != null;
@@ -957,7 +985,7 @@ public final class VrmRuntime {
 		return Collections.newSetFromMap(new IdentityHashMap<>());
 	}
 
-	private static RawExpressions parseRawExpressions(JsonObject root) {
+	static RawExpressions parseRawExpressions(JsonObject root) {
 		JsonObject extensions = object(root, "extensions");
 		JsonObject vrm1 = object(extensions, "VRMC_vrm");
 		if (vrm1 != null) {
@@ -1142,7 +1170,7 @@ public final class VrmRuntime {
 		return Math.max(0.0F, Math.min(1.0F, value));
 	}
 
-	private static float expressionWeight(boolean binary, float value) {
+	static float expressionWeight(boolean binary, float value) {
 		return binary ? (value >= 0.5F ? 1.0F : 0.0F) : clamp01(value);
 	}
 
@@ -1216,85 +1244,11 @@ public final class VrmRuntime {
 		return true;
 	}
 
-	private static int vrmOverlay() {
+	static int vrmOverlay() {
 		return ToonShader.isEnabled()
 			? RenderedGltfModel.MTOON_OVERLAY_REQUEST : OverlayTexture.NO_OVERLAY;
 	}
 
-	static void selfCheck() throws IOException {
-		boolean toonEnabled = ToonShader.isEnabled();
-		ToonShader.setEnabled(false);
-		require(vrmOverlay() == OverlayTexture.NO_OVERLAY, "disabled toon overlay");
-		ToonShader.setEnabled(true);
-		require(vrmOverlay() == RenderedGltfModel.MTOON_OVERLAY_REQUEST, "enabled toon overlay");
-		ToonShader.setEnabled(toonEnabled);
-		RawExpressions vrm0 = parseRawExpressions(JsonParser.parseString("""
-			{"extensions":{"VRM":{"blendShapeMaster":{"blendShapeGroups":[
-			{"name":"Joy","presetName":"joy","isBinary":true,"binds":[{"mesh":2,"index":1,"weight":75}]}
-			]}}}}
-			""").getAsJsonObject());
-		RawExpressions vrm1 = parseRawExpressions(JsonParser.parseString("""
-			{"extensions":{"VRMC_vrm":{"expressions":{"preset":{
-			"happy":{"morphTargetBinds":[{"node":3,"index":0,"weight":0.5}]}
-			}}}}}
-			""").getAsJsonObject());
-		Map<String, Integer> humanoid = parseHumanoid(JsonParser.parseString("""
-			{"extensions":{"VRMC_vrm":{"humanoid":{"humanBones":{
-			"hips":{"node":1},"head":{"node":2}
-			}}}}}
-			""").getAsJsonObject());
-		RawFirstPerson vrm0View = parseFirstPerson(JsonParser.parseString("""
-			{"extensions":{"VRM":{"firstPerson":{"firstPersonBone":2,
-			"firstPersonBoneOffset":{"x":0.1,"y":0.2,"z":0.3},"meshAnnotations":[
-			{"mesh":4,"firstPersonFlag":"ThirdPersonOnly"}
-			]}}}}
-			""").getAsJsonObject());
-		RawFirstPerson vrm1View = parseFirstPerson(JsonParser.parseString("""
-			{"extensions":{"VRMC_vrm":{"lookAt":{"offsetFromHeadBone":{"x":0.0,"y":0.06,"z":0.0}},
-			"firstPerson":{"meshAnnotations":[
-			{"node":3,"type":"firstPersonOnly"}
-			]}}}}
-			""").getAsJsonObject());
-		require("0.x".equals(vrm0.version()), "VRM0 version");
-		require(Math.abs(vrm0.expressions().get("joy").bindings().getFirst().weight() - 0.75F) < 1.0E-6F,
-			"VRM0 weight conversion");
-		require(vrm0.expressions().get("joy").binary(), "VRM0 binary expression");
-		require(expressionWeight(true, 0.49F) == 0.0F && expressionWeight(true, 0.5F) == 1.0F,
-			"binary expression threshold");
-		require("1.0".equals(vrm1.version()), "VRM1 version");
-		require(Math.abs(vrm1.expressions().get("happy").bindings().getFirst().weight() - 0.5F) < 1.0E-6F,
-			"VRM1 weight");
-		require(humanoid.get("hips") == 1 && humanoid.get("head") == 2, "VRM1 humanoid bones");
-		require(!vrm0View.nodeIndexed() && vrm0View.firstPersonBone() == 2
-			&& Math.abs(vrm0View.offset()[1] - 0.2F) < 1.0E-6F
-			&& Math.abs(vrm0View.offset()[2] + 0.3F) < 1.0E-6F
-			&& vrm0View.annotations().get(4) == ViewType.THIRD_PERSON_ONLY,
-			"VRM0 first-person mesh annotation");
-		require(vrm1View.nodeIndexed() && vrm1View.annotations().get(3) == ViewType.FIRST_PERSON_ONLY
-			&& vrm1View.offset() != null && Math.abs(vrm1View.offset()[1] - 0.06F) < 1.0E-6F,
-			"VRM1 first-person node annotation");
-		DefaultNodeModel anchorBone = new DefaultNodeModel();
-		anchorBone.setTranslation(new float[] {1.0F, 2.0F, 3.0F});
-		FirstPersonAnchor dynamicAnchor = new FirstPersonAnchor(anchorBone, new float[] {1.0F, 0.0F, 0.0F});
-		require(Math.abs(dynamicAnchor.position()[0] - 2.0F) < 1.0E-6F,
-			"first-person anchor rest position");
-		anchorBone.setRotation(new float[] {0.0F, 0.0F, 0.70710677F, 0.70710677F});
-		float[] rotatedAnchor = dynamicAnchor.position();
-		require(Math.abs(rotatedAnchor[0] - 1.0F) < 1.0E-5F
-			&& Math.abs(rotatedAnchor[1] - 3.0F) < 1.0E-5F,
-			"first-person anchor follows the current bone transform");
-		VrmRig.selfCheck();
-	}
-
-	public static void main(String[] args) throws IOException {
-		selfCheck();
-	}
-
-	private static void require(boolean condition, String message) {
-		if (!condition) {
-			throw new AssertionError(message);
-		}
-	}
 
 	private record ParsedModel(Path path, long fileSize, GltfModel gltfModel,
 		Map<String, VrmExpression> expressions, Map<String, Integer> humanoid, RenderViews renderViews, int sceneIndex,
@@ -1306,18 +1260,18 @@ public final class VrmRuntime {
 		RenderedGltfModel.RenderView thirdPerson, FirstPersonAnchor firstPersonAnchor) {
 	}
 
-	private static final class FirstPersonAnchor {
+	static final class FirstPersonAnchor {
 		private final NodeModel bone;
 		private final float[] offset;
 		private final float[] transform = new float[16];
 		private final float[] position = new float[3];
 
-		private FirstPersonAnchor(NodeModel bone, float[] offset) {
+		FirstPersonAnchor(NodeModel bone, float[] offset) {
 			this.bone = bone;
 			this.offset = offset.clone();
 		}
 
-		private float[] position() {
+		float[] position() {
 			float[] matrix = bone.computeGlobalTransform(transform);
 			float x = offset[0];
 			float y = offset[1];
@@ -1329,11 +1283,11 @@ public final class VrmRuntime {
 		}
 	}
 
-	private record RawFirstPerson(boolean nodeIndexed, int firstPersonBone, float[] offset,
+	record RawFirstPerson(boolean nodeIndexed, int firstPersonBone, float[] offset,
 		LinkedHashMap<Integer, ViewType> annotations) {
 	}
 
-	private enum ViewType {
+	enum ViewType {
 		AUTO,
 		BOTH,
 		FIRST_PERSON_ONLY,
@@ -1346,12 +1300,12 @@ public final class VrmRuntime {
 	private record MorphBinding(NodeModel node, int target, float weight) {
 	}
 
-	private record RawExpressions(String version, LinkedHashMap<String, RawExpression> expressions) {
+	record RawExpressions(String version, LinkedHashMap<String, RawExpression> expressions) {
 	}
 
-	private record RawExpression(String name, List<RawBinding> bindings, boolean binary) {
+	record RawExpression(String name, List<RawBinding> bindings, boolean binary) {
 	}
 
-	private record RawBinding(int node, int mesh, int target, float weight) {
+	record RawBinding(int node, int mesh, int target, float weight) {
 	}
 }

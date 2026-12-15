@@ -17,7 +17,7 @@ public final class BinaryScrambler {
 	}
 
 	private static byte[] transform(byte[] data, byte[] key) {
-		byte[] sub = VertexObfuscator.deriveSubkey(key, "binary");
+		byte[] sub = AvatarKeys.deriveSubkey(key, "binary");
 		byte[] out = data.clone();
 		ByteBuffer seed = ByteBuffer.wrap(sub).order(ByteOrder.LITTLE_ENDIAN);
 		long state = seed.getLong() ^ seed.getLong();

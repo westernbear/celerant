@@ -1,0 +1,59 @@
+plugins {
+    id 'com.modrinth.minotaur'
+    id 'net.darkhax.curseforgegradle'
+}
+
+['celerantLoaderName', 'celerantModrinthRequired', 'celerantModrinthOptional', 'celerantCurseForgeRequirements', 'celerantCurseForgeOptional'].each { key ->
+    if (!ext.has(key)) {
+        throw new GradleException("multiloader-publishing requires ext.${key} to be set before applying the plugin (see the loader build.gradle files).")
+    }
+}
+
+def loaderName = ext.celerantLoaderName
+def loaderSlug = loaderName.toLowerCase()
+def modrinthRequired = ext.celerantModrinthRequired
+def modrinthOptional = ext.celerantModrinthOptional
+def curseForgeRequirements = ext.celerantCurseForgeRequirements
+def curseForgeOptional = ext.celerantCurseForgeOptional
+
+modrinth {
+    token = System.getenv('MODRINTH_ACCESS_TOKEN') ?: System.getenv('MODRINTH_TOKEN')
+    projectId = mod_id
+    versionNumber = "${project.version}+${loaderSlug}"
+    versionName = "${mod_name} ${project.version} (${loaderName})"
+    versionType = rootProject.modrinthVersionType(project.version.toString())
+    changelog = rootProject.modrinthChangelog()
+    uploadFile = jar
+    gameVersions = [minecraft_version]
+    loaders = [loaderSlug]
+    dependencies {
+        modrinthRequired.each { required.project it }
+        modrinthOptional.each { optional.project it }
+    }
+}
+
+tasks.register('curseforge', net.darkhax.curseforgegradle.TaskPublishCurseForge) {
+    group = 'publishing'
+    description = "Upload the ${loaderName} JAR to CurseForge"
+    apiToken = rootProject.curseforgeToken()
+    disableVersionDetection()
+    doFirst {
+        if (!apiToken) throw new GradleException('CURSEFORGE_API_TOKEN is not set')
+        if (!rootProject.curseforgeProjectId()) throw new GradleException('CURSEFORGE_PROJECT_ID (or -Pcurseforge_project_id) is not set')
+    }
+    def main = upload(rootProject.curseforgeProjectId() ?: '0', jar)
+    main.displayName = "${mod_name} ${project.version} (${loaderName})"
+    main.releaseType = rootProject.modrinthVersionType(project.version.toString()) == 'release' ? 'release' : 'beta'
+    main.changelog = rootProject.modrinthChangelog()
+    main.changelogType = 'markdown'
+    main.addModLoader(loaderName)
+    main.addJavaVersion("Java ${java_version}")
+    main.addGameVersion(minecraft_version)
+    main.addEnvironment('Client')
+    if (!curseForgeRequirements.isEmpty()) {
+        main.addRequirement(*curseForgeRequirements)
+    }
+    if (!curseForgeOptional.isEmpty()) {
+        main.addOptional(*curseForgeOptional)
+    }
+}

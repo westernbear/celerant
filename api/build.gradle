@@ -1,7 +1,7 @@
 plugins {
 	id 'java-library'
 	id 'maven-publish'
-	id 'net.neoforged.moddev' version '2.0.150'
+	id 'net.neoforged.moddev'
 }
 
 base {
@@ -18,7 +18,7 @@ neoForge {
 }
 
 dependencies {
-	compileOnly 'net.fabricmc:sponge-mixin:0.17.3+mixin.0.8.7'
+	compileOnly "net.fabricmc:sponge-mixin:${sponge_mixin_version}"
 	if (providers.gradleProperty('localMcgltfApi').isPresent()) {
 		compileOnly files(providers.gradleProperty('localMcgltfApi').get())
 	} else {

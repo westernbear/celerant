@@ -10,7 +10,21 @@ base {
 java {
     toolchain.languageVersion = JavaLanguageVersion.of(java_version)
     withSourcesJar()
-    withJavadocJar()
+}
+
+repositories {
+    maven {
+        name = 'Polyfrost'
+        url = 'https://repo.polyfrost.org/releases'
+        content { includeGroup 'org.polyfrost.oneconfig' }
+    }
+}
+
+dependencies {
+    compileOnly("org.polyfrost.oneconfig:26.3-fabric:${oneconfig_api_version}") { transitive = false }
+    compileOnly("org.polyfrost.oneconfig:config:${oneconfig_api_version}") { transitive = false }
+    compileOnly("org.polyfrost.oneconfig:config-impl:${oneconfig_api_version}") { transitive = false }
+    compileOnly("org.polyfrost.oneconfig:notifications:${oneconfig_api_version}") { transitive = false }
 }
 
 tasks.withType(Jar).configureEach {
@@ -37,10 +51,8 @@ jar {
 processResources {
     var expandProps = [
             'version'                      : version,
-            'group'                        : project.group, //Else we target the task's group.
             'minecraft_version'            : minecraft_version,
             'minecraft_version_range'      : minecraft_version_range,
-            'fabric_version'               : fabric_version,
             'fabric_loader_version'        : fabric_loader_version,
             'mod_name'                     : mod_name,
             'mod_author'                   : mod_author,
@@ -49,7 +61,6 @@ processResources {
             'description'                  : project.description,
             'neoforge_version'             : neoforge_version,
             'neoforge_loader_version_range': neoforge_loader_version_range,
-            'credits'                      : credits,
             'java_version'                 : java_version,
             'mcgltf_version'               : mcgltf_version
     ]
@@ -62,7 +73,7 @@ processResources {
         expand expandProps
     }
 
-    filesMatching(['pack.mcmeta', 'fabric.mod.json', '*.mixins.json']) {
+    filesMatching(['fabric.mod.json', '*.mixins.json']) {
         expand jsonExpandProps
     }
 

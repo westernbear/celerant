@@ -228,13 +228,13 @@ public final class CelerantNeoForgeGameTestRunner {
 	}
 
 	private static void runSmoke() {
-		require(Services.PLATFORM.getPlatformName().equals("NeoForge"), "platform must be NeoForge");
+		require(Services.PLATFORM.isModLoaded("neoforge"), "platform must be NeoForge");
 		ToonShader.setEnabled(true);
 		require(ToonShader.isEnabled(), "toon shading must be enabled");
 		ToonShader.setEnabled(false);
 		require(!ToonShader.isEnabled(), "toon shading must disable");
 		System.out.println("[Celerant NeoForge GameTest] smoke passed (platform="
-			+ Services.PLATFORM.getPlatformName() + ", iris=" + Services.PLATFORM.isShaderPackInUse() + ")");
+			+ "NeoForge, iris=" + Services.PLATFORM.isShaderPackInUse() + ")");
 	}
 
 	private static String describe(Screen screen) {

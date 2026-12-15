@@ -3,11 +3,16 @@ package io.github.westernbear.celerant.platform;
 import java.util.function.Consumer;
 
 import com.mojang.blaze3d.vertex.PoseStack;
+import com.mojang.brigadier.arguments.ArgumentType;
+import com.mojang.brigadier.builder.RequiredArgumentBuilder;
+import com.mojang.brigadier.builder.LiteralArgumentBuilder;
 
+import io.github.westernbear.celerant.client.VrmClientCommands;
 import io.github.westernbear.celerant.client.net.CelerantNetworking;
 import io.github.westernbear.celerant.platform.services.ICelerantPlatformHelper;
 import net.fabricmc.fabric.api.client.command.v2.ClientCommandRegistrationCallback;
-import net.fabricmc.fabric.api.client.command.v2.ClientCommandRegistrationCallback;
+import net.fabricmc.fabric.api.client.command.v2.ClientCommands;
+import net.fabricmc.fabric.api.client.command.v2.FabricClientCommandSource;
 import net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientTickEvents;
 import net.fabricmc.fabric.api.client.keymapping.v1.KeyMappingHelper;
 import net.fabricmc.fabric.api.client.networking.v1.ClientPlayConnectionEvents;
@@ -17,28 +22,15 @@ import net.fabricmc.fabric.api.client.rendering.v1.level.LevelRenderEvents;
 import net.fabricmc.fabric.api.networking.v1.PayloadTypeRegistry;
 import net.fabricmc.loader.api.FabricLoader;
 import net.minecraft.client.KeyMapping;
-import net.minecraft.client.renderer.entity.player.AvatarRenderer;
-import net.minecraft.client.renderer.entity.state.AvatarRenderState;
-
-import io.github.westernbear.celerant.client.mixin.AvatarRendererAccessor;
-import io.github.westernbear.celerant.client.VrmClientCommands;
-import io.github.westernbear.celerant.client.CelerantConfig;
+import net.minecraft.network.chat.Component;
+import net.minecraft.network.protocol.common.custom.CustomPacketPayload;
+import net.minecraft.world.phys.Vec3;
 
 public final class FabricPlatformHelper implements ICelerantPlatformHelper {
 
 	@Override
-	public String getPlatformName() {
-		return "Fabric";
-	}
-
-	@Override
 	public boolean isModLoaded(String modId) {
 		return FabricLoader.getInstance().isModLoaded(modId);
-	}
-
-	@Override
-	public boolean isDevelopmentEnvironment() {
-		return FabricLoader.getInstance().isDevelopmentEnvironment();
 	}
 
 	@Override
@@ -68,38 +60,7 @@ public final class FabricPlatformHelper implements ICelerantPlatformHelper {
 
 	@Override
 	public void registerClientNetworking() {
-		PayloadTypeRegistry.serverboundPlay().register(CelerantNetworking.HelloPayload.TYPE,
-			CelerantNetworking.HelloPayload.CODEC);
-		PayloadTypeRegistry.clientboundPlay().register(CelerantNetworking.HelloPayload.TYPE,
-			CelerantNetworking.HelloPayload.CODEC);
-		PayloadTypeRegistry.serverboundPlay().register(CelerantNetworking.LocoPayload.TYPE,
-			CelerantNetworking.LocoPayload.CODEC);
-		PayloadTypeRegistry.clientboundPlay().register(CelerantNetworking.LocoPayload.TYPE,
-			CelerantNetworking.LocoPayload.CODEC);
-		PayloadTypeRegistry.serverboundPlay().register(CelerantNetworking.AvatarMetaPayload.TYPE,
-			CelerantNetworking.AvatarMetaPayload.CODEC);
-		PayloadTypeRegistry.clientboundPlay().register(CelerantNetworking.AvatarMetaPayload.TYPE,
-			CelerantNetworking.AvatarMetaPayload.CODEC);
-		PayloadTypeRegistry.serverboundPlay().register(CelerantNetworking.AvatarChunkPayload.TYPE,
-			CelerantNetworking.AvatarChunkPayload.CODEC);
-		PayloadTypeRegistry.clientboundPlay().register(CelerantNetworking.AvatarChunkPayload.TYPE,
-			CelerantNetworking.AvatarChunkPayload.CODEC);
-		PayloadTypeRegistry.clientboundPlay().register(CelerantNetworking.AvatarKeyPayload.TYPE,
-			CelerantNetworking.AvatarKeyPayload.CODEC);
-		PayloadTypeRegistry.serverboundPlay().register(CelerantNetworking.AvatarKeyPayload.TYPE,
-			CelerantNetworking.AvatarKeyPayload.CODEC);
-
-		ClientPlayNetworking.registerGlobalReceiver(CelerantNetworking.HelloPayload.TYPE,
-			(payload, context) -> CelerantNetworking.onHello(payload.protocol()));
-		ClientPlayNetworking.registerGlobalReceiver(CelerantNetworking.LocoPayload.TYPE,
-			(payload, context) -> CelerantNetworking.onLoco(payload.playerId(), payload.data()));
-		ClientPlayNetworking.registerGlobalReceiver(CelerantNetworking.AvatarMetaPayload.TYPE,
-			(payload, context) -> io.github.westernbear.celerant.client.remote.RemoteAvatarManager.onMeta(payload));
-		ClientPlayNetworking.registerGlobalReceiver(CelerantNetworking.AvatarChunkPayload.TYPE,
-			(payload, context) -> io.github.westernbear.celerant.client.remote.RemoteAvatarManager.onChunk(payload));
-		ClientPlayNetworking.registerGlobalReceiver(CelerantNetworking.AvatarKeyPayload.TYPE,
-			(payload, context) -> io.github.westernbear.celerant.client.remote.RemoteAvatarManager.onKey(payload));
-
+		CelerantNetworking.PAYLOADS.forEach(FabricPlatformHelper::registerPayload);
 		CelerantNetworking.bind((type, payload) -> {
 			if (ClientPlayNetworking.canSend(type)) {
 				ClientPlayNetworking.send(payload);
@@ -109,40 +70,47 @@ public final class FabricPlatformHelper implements ICelerantPlatformHelper {
 		});
 	}
 
+	private static <T extends CustomPacketPayload> void registerPayload(
+		CelerantNetworking.PayloadRegistration<T> payload) {
+		PayloadTypeRegistry.serverboundPlay().register(payload.type(), payload.codec());
+		PayloadTypeRegistry.clientboundPlay().register(payload.type(), payload.codec());
+		ClientPlayNetworking.registerGlobalReceiver(payload.type(),
+			(body, context) -> payload.receiver().accept(body));
+	}
+
 	@Override
 	public void registerClientCommands() {
 		ClientCommandRegistrationCallback.EVENT.register(
-			(dispatcher, registryAccess) -> VrmClientCommands.register(dispatcher));
-	}
+			(dispatcher, registryAccess) -> VrmClientCommands.register(dispatcher,
+				new VrmClientCommands.Source<FabricClientCommandSource>() {
+					@Override
+					public LiteralArgumentBuilder<FabricClientCommandSource> literal(String name) {
+						return ClientCommands.literal(name);
+					}
 
-	@Override
-	public void setupAvatarRotations(AvatarRenderer<?> renderer, AvatarRenderState state, PoseStack poseStack,
-		float bodyRot, float scale) {
-		((AvatarRendererAccessor) renderer).celerant$setupRotations(state, poseStack, bodyRot, scale);
-	}
+					@Override
+					public <T> RequiredArgumentBuilder<FabricClientCommandSource, T> argument(String name,
+						ArgumentType<T> type) {
+						return ClientCommands.argument(name, type);
+					}
 
-	@Override
-	public boolean isShaderPackInUse() {
-		if (!isModLoaded("iris")) {
-			return false;
-		}
-		try {
-			Class<?> irisApi = Class.forName("net.irisshaders.iris.api.v0.IrisApi");
-			Object api = irisApi.getMethod("getInstance").invoke(null);
-			return (boolean) irisApi.getMethod("isShaderPackInUse").invoke(api);
-		} catch (ReflectiveOperationException exception) {
-			return false;
-		}
-	}
+					@Override
+					public Vec3 position(FabricClientCommandSource source) {
+						return source.getPosition();
+					}
 
-	@Override
-	public void openConfig() {
-		CelerantConfig.INSTANCE.open();
-	}
+					@Override
+					public int feedback(FabricClientCommandSource source, String message) {
+						source.sendFeedback(Component.literal(message));
+						return 1;
+					}
 
-	@Override
-	public String modelPathValue() {
-		return CelerantConfig.INSTANCE.modelPathValue();
+					@Override
+					public int error(FabricClientCommandSource source, String message) {
+						source.sendError(Component.literal(message));
+						return 0;
+					}
+				}));
 	}
 
 	private static LevelRenderBridge adapt(LevelRenderContext context) {

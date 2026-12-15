@@ -1,8 +1,6 @@
 plugins {
 	id 'net.fabricmc.fabric-loom'
 	id 'multiloader-loader'
-	id 'com.modrinth.minotaur'
-	id 'net.darkhax.curseforgegradle'
 }
 
 base {
@@ -15,24 +13,9 @@ repositories {
 		url = uri('https://maven-central-eu.storage-download.googleapis.com/maven2/')
 	}
 	maven {
-		name = 'Polyfrost'
-		url = 'https://repo.polyfrost.org/releases'
-		content { includeGroup 'org.polyfrost.oneconfig' }
-	}
-	maven {
-		name = 'Modrinth'
-		url = 'https://api.modrinth.com/maven'
-		content { includeGroup 'maven.modrinth' }
-	}
-	maven {
 		name = 'CaffeineMC'
 		url = 'https://maven.caffeinemc.net/releases'
 		content { includeGroup 'net.caffeinemc' }
-	}
-	maven {
-		name = 'JitPack'
-		url = 'https://jitpack.io'
-		content { includeGroup 'com.github.westernbear' }
 	}
 }
 
@@ -58,10 +41,6 @@ dependencies {
 	compileOnly "maven.modrinth:iris:${iris_version}"
 	runtimeOnly "maven.modrinth:iris:${iris_version}"
 	runtimeOnly "net.caffeinemc:sodium-fabric:${sodium_version}"
-	compileOnly("org.polyfrost.oneconfig:26.3-fabric:${oneconfig_api_version}") { transitive = false }
-	compileOnly("org.polyfrost.oneconfig:config:${oneconfig_api_version}") { transitive = false }
-	compileOnly("org.polyfrost.oneconfig:config-impl:${oneconfig_api_version}") { transitive = false }
-	compileOnly("org.polyfrost.oneconfig:notifications:${oneconfig_api_version}") { transitive = false }
 	runtimeOnly("maven.modrinth:oneconfig:${oneconfig_version}") { transitive = false }
 	// Modrinth Maven exposes this project under its project ID; the JAR is named compose-bundle.
 	runtimeOnly "maven.modrinth:eHe8QhtD:${compose_multiplatform_version}"
@@ -75,28 +54,6 @@ fabricApi {
 		enableGameTests = false
 		enableClientGameTests = true
 		eula = true
-	}
-}
-
-def shaderPack = providers.gradleProperty('shaderPack')
-
-tasks.register('prepareIrisGameTest') {
-	onlyIf { shaderPack.isPresent() }
-	inputs.file(shaderPack)
-	outputs.dir(layout.buildDirectory.dir('run/clientGameTest/shaderpacks'))
-	outputs.file(layout.buildDirectory.file('run/clientGameTest/config/iris.properties'))
-	mustRunAfter tasks.named('deleteGameTestRunDir')
-
-	doLast {
-		def pack = file(shaderPack.get())
-		def runDirectory = layout.buildDirectory.dir('run/clientGameTest').get().asFile
-		copy {
-			from pack
-			into new File(runDirectory, 'shaderpacks')
-		}
-		def configDirectory = new File(runDirectory, 'config')
-		configDirectory.mkdirs()
-		new File(configDirectory, 'iris.properties').text = "shaderPack=${pack.name}\nenableShaders=true\n"
 	}
 }
 
@@ -116,12 +73,9 @@ loom {
 	}
 }
 
-tasks.withType(Javadoc).configureEach {
-	enabled = false
-}
 
 def loaderAttribute = Attribute.of('io.github.mcgradleconventions.loader', String)
-['apiElements', 'runtimeElements', 'sourcesElements', 'javadocElements', 'includeInternal', 'modCompileClasspath'].each { variant ->
+['apiElements', 'runtimeElements', 'sourcesElements', 'includeInternal', 'modCompileClasspath'].each { variant ->
 	configurations.named(variant) {
 		attributes {
 			attribute(loaderAttribute, 'fabric')
@@ -138,40 +92,12 @@ sourceSets.configureEach {
 	}
 }
 
-modrinth {
-	token = System.getenv('MODRINTH_ACCESS_TOKEN') ?: System.getenv('MODRINTH_TOKEN')
-	projectId = 'celerant'
-	versionNumber = "${project.version}+fabric"
-	versionName = "${mod_name} ${project.version} (Fabric)"
-	versionType = rootProject.modrinthVersionType(project.version.toString())
-	changelog = rootProject.modrinthChangelog()
-	uploadFile = jar
-	gameVersions = [minecraft_version]
-	loaders = ['fabric']
-	dependencies {
-		required.project 'fabric-api'
-		required.project 'iris'
-		required.project 'oneconfig'
-	}
-}
 
-tasks.register('curseforge', net.darkhax.curseforgegradle.TaskPublishCurseForge) {
-	group = 'publishing'
-	description = 'Upload the Fabric JAR to CurseForge'
-	apiToken = rootProject.curseforgeToken()
-	disableVersionDetection()
-	doFirst {
-		if (!apiToken) throw new GradleException('CURSEFORGE_API_TOKEN is not set')
-		if (!rootProject.curseforgeProjectId()) throw new GradleException('CURSEFORGE_PROJECT_ID (or -Pcurseforge_project_id) is not set')
-	}
-	def main = upload(rootProject.curseforgeProjectId() ?: '0', jar)
-	main.displayName = "${mod_name} ${project.version} (Fabric)"
-	main.releaseType = rootProject.modrinthVersionType(project.version.toString()) == 'release' ? 'release' : 'beta'
-	main.changelog = rootProject.modrinthChangelog()
-	main.changelogType = 'markdown'
-	main.addModLoader('Fabric')
-	main.addJavaVersion('Java 25')
-	main.addGameVersion(minecraft_version)
-	main.addEnvironment('Client')
-		main.addRequirement('fabric-api', 'irisshaders', 'oneconfig')
-}
+ext.celerantLoaderName = 'Fabric'
+ext.celerantModrinthRequired = ['fabric-api', 'iris', 'oneconfig']
+ext.celerantModrinthOptional = []
+ext.celerantCurseForgeRequirements = ['fabric-api', 'irisshaders', 'oneconfig']
+ext.celerantCurseForgeOptional = []
+// Must match Loom's clientGameTest run directory.
+ext.irisGameTestDir = layout.buildDirectory.dir('run/clientGameTest').get().asFile
+apply plugin: 'multiloader-publishing'

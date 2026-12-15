@@ -79,7 +79,6 @@ public final class ToonShader {
 		try {
 			resolved.setBoolean(null, value);
 		} catch (ReflectiveOperationException exception) {
-			// Iris not present — MCglTF ToonShader still runs without ImmediateState tweaks.
 		}
 	}
 

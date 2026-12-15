@@ -26,15 +26,6 @@ public final class EncryptedAvatarCache {
 		Files.write(pathFor(avatarId), wrapped);
 	}
 
-	public byte[] read(String avatarId, byte[] cacheKey) throws IOException {
-		Path path = pathFor(avatarId);
-		if (!Files.isRegularFile(path)) {
-			return null;
-		}
-		byte[] disk = Files.readAllBytes(path);
-		return AvatarEnvelope.unwrap(disk, cacheKey);
-	}
-
 	public void delete(String avatarId) throws IOException {
 		Files.deleteIfExists(pathFor(avatarId));
 	}

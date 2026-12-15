@@ -11,26 +11,20 @@ import java.util.Locale;
  */
 public enum ToonStyle {
 	/** Keep the original UnityGenshinToonShader-compatible profile unchanged. */
-	GENSHIN("genshin", "Genshin"),
+	GENSHIN("genshin"),
 	/** Slightly tighter readable bands, stronger hair/metal response, clearer rim. */
-	ZENLESS_ZONE_ZERO("zenless-zone-zero", "Zenless Zone Zero"),
+	ZENLESS_ZONE_ZERO("zenless-zone-zero"),
 	/** Softer toon bands, preserved albedo, subtle matcap, stronger bounded rim. */
-	ENDFIELD("endfield", "Endfield");
+	ENDFIELD("endfield");
 
 	private final String id;
-	private final String displayName;
 
-	ToonStyle(String id, String displayName) {
+	ToonStyle(String id) {
 		this.id = id;
-		this.displayName = displayName;
 	}
 
 	public String id() {
 		return id;
-	}
-
-	public String displayName() {
-		return displayName;
 	}
 
 	public static ToonStyle fromSetting(String value) {

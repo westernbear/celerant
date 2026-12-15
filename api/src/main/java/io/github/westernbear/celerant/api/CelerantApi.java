@@ -5,7 +5,6 @@ import java.util.UUID;
 
 import io.github.westernbear.celerant.loco.LocoParams;
 
-/** Public entry point registered by loader-specific Celerant bootstrap. */
 public abstract class CelerantApi {
 
 	private static CelerantApi instance;

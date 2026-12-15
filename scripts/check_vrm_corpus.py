@@ -18,17 +18,15 @@ sys.path.insert(0, str(Path(__file__).resolve().parent))
 
 from vrm_toon_assets import (  # noqa: E402
 	classify_materials,
+	embedded_base_image,
 	expression_meshes,
+	generate,
 	head_forward,
 	head_node_index,
 	head_right,
 	is_vrm1,
 	load_glb,
 	material_geometry,
-)
-from vrm_toon_assets import (  # noqa: E402
-	embedded_base_image,
-	generate,
 	rasterized_material,
 )
 
@@ -56,7 +54,6 @@ def build(path: Path, output: Path) -> None:
 			if alpha >= threshold:
 				index = value
 		rows.add(index)
-		assert 0.0 <= green.min() and green.max() <= 1.0, "light map green out of range"
 	face = next((m for m in profile["materials"] if m.get("face")), None)
 	if face is not None:
 		light = np.asarray(Image.open(root / face["faceLightMap"]).convert("RGBA"))

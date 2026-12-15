@@ -1,6 +1,7 @@
 package io.github.westernbear.celerant.client.remote;
 
 import java.io.ByteArrayOutputStream;
+import java.io.IOException;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.Arrays;
@@ -12,8 +13,8 @@ import io.github.westernbear.celerant.Celerant;
 import io.github.westernbear.celerant.client.net.CelerantNetworking;
 import io.github.westernbear.celerant.secure.AvatarEnvelope;
 import io.github.westernbear.celerant.secure.BinaryScrambler;
+import io.github.westernbear.celerant.secure.AvatarKeys;
 import io.github.westernbear.celerant.secure.EncryptedAvatarCache;
-import io.github.westernbear.celerant.secure.VertexObfuscator;
 import net.minecraft.client.Minecraft;
 
 /**
@@ -28,25 +29,36 @@ public final class RemoteAvatarManager {
 	private RemoteAvatarManager() {
 	}
 
+	public static Path cacheRoot() {
+		return Minecraft.getInstance().gameDirectory.toPath().resolve("celerant/remote-cache");
+	}
+
 	private static EncryptedAvatarCache cache() {
 		if (cache == null) {
-			Path root = Minecraft.getInstance().gameDirectory.toPath().resolve("celerant/remote-cache");
-			cache = new EncryptedAvatarCache(root);
+			cache = new EncryptedAvatarCache(cacheRoot());
 		}
 		return cache;
 	}
 
 	public static void clear() {
 		incoming.clear();
+		remotes.values().forEach(slot -> deleteQuietly(slot.tempVrm()));
 		remotes.clear();
+	}
+
+	private static void deleteQuietly(Path path) {
+		if (path == null) {
+			return;
+		}
+		try {
+			Files.deleteIfExists(path);
+		} catch (IOException exception) {
+			Celerant.LOGGER.warn("Could not delete remote avatar temp file {}", path, exception);
+		}
 	}
 
 	public static RemoteSlot get(UUID owner) {
 		return remotes.get(owner);
-	}
-
-	public static Map<UUID, RemoteSlot> all() {
-		return remotes;
 	}
 
 	public static void onMeta(CelerantNetworking.AvatarMetaPayload meta) {
@@ -97,7 +109,11 @@ public final class RemoteAvatarManager {
 			cache().write(inc.meta.avatarId(), envelope, cacheKey);
 			Path tmp = Files.createTempFile("celerant-remote-", ".vrm");
 			Files.write(tmp, plain);
-			remotes.put(inc.meta.ownerId(), new RemoteSlot(inc.meta.ownerId(), inc.meta.avatarId(), tmp, true));
+			RemoteSlot previous = remotes.put(inc.meta.ownerId(),
+				new RemoteSlot(inc.meta.ownerId(), inc.meta.avatarId(), tmp, true));
+			if (previous != null && !tmp.equals(previous.tempVrm())) {
+				deleteQuietly(previous.tempVrm());
+			}
 			inc.assembled = true;
 			Celerant.LOGGER.info("Assembled remote avatar {} for {}", inc.meta.avatarId(), inc.meta.ownerId());
 		} catch (Exception e) {
@@ -115,13 +131,11 @@ public final class RemoteAvatarManager {
 		}
 		try {
 			byte[] plain = Files.readAllBytes(vrmPath);
-			byte[] key = VertexObfuscator.randomKey();
+			byte[] key = AvatarKeys.randomKey();
 			byte[] scrambled = BinaryScrambler.scramble(plain, key);
 			byte[] envelope = AvatarEnvelope.wrap(scrambled, key);
 			byte[] hash = AvatarEnvelope.sha256(envelope);
-			UUID owner = Minecraft.getInstance().player != null
-				? Minecraft.getInstance().player.getUUID()
-				: Minecraft.getInstance().getUser().getProfileId();
+			UUID owner = CelerantNetworking.localPlayerId();
 			String avatarId = Long.toHexString(System.currentTimeMillis());
 			CelerantNetworking.sendMeta(new CelerantNetworking.AvatarMetaPayload(owner, avatarId, hash,
 				envelope.length, 0));

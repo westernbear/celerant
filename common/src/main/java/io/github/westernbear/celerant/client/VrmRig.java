@@ -43,7 +43,7 @@ final class VrmRig {
 	private final Quaternionf scratchRest = new Quaternionf();
 	private final Quaternionf scratchTarget = new Quaternionf();
 
-	private VrmRig(Map<String, Bone> bones, String problem) {
+	VrmRig(Map<String, Bone> bones, String problem) {
 		this.bones = Map.copyOf(bones);
 		this.problem = problem;
 		leftArmDown = problem == null ? armDownRoll(bones.get("leftUpperArm"), bones.get("leftLowerArm")) : 0.0F;
@@ -128,24 +128,10 @@ final class VrmRig {
 			applyAirPose(verticalSpeed);
 		}
 
-		if (state.isCrouching && hipsBone != null) {
-			float[] translation = hipsBone.translation().clone();
-			float[] offset = hipsBone.crouchTranslation();
-			translation[0] += offset[0];
-			translation[1] += offset[1];
-			translation[2] += offset[2];
-			hipsBone.node().setTranslation(translation);
-		}
+		applyCrouchTranslation(state.isCrouching);
 	}
 
-	/**
-	 * Applies bounded gaze tracking to VRM humanoid eye bones when they are present.
-	 * Models without separate eye bones retain the already-applied head pose.
-	 *
-	 * @param yawRadians additional eye yaw around +Y
-	 * @param pitchRadians additional eye pitch around +X
-	 * @param weight normalized blend amount, clamped to [0, 1]
-	 */
+	// Models without separate eye bones retain the already-applied head pose.
 	void applyGaze(float yawRadians, float pitchRadians, float weight) {
 		float amount = clamp01(weight);
 		if (amount == 0.0F) {
@@ -156,9 +142,6 @@ final class VrmRig {
 		rotateCurrentBone(rightEyeBone, scratchDelta);
 	}
 
-	/**
-	 * Applies L3 procedural locomotion Euler deltas (radians XYZ) on top of the current pose.
-	 */
 	void applyLocoDeltas(java.util.Map<String, float[]> eulerDeltas) {
 		if (eulerDeltas == null || eulerDeltas.isEmpty()) {
 			return;
@@ -173,9 +156,6 @@ final class VrmRig {
 		}
 	}
 
-	/**
-	 * Applies L3 body motion with the same arm-down basis as the vanilla retarget.
-	 */
 	void applyLocoOnly(java.util.Map<String, float[]> eulerDeltas, boolean crouching) {
 		restore();
 		applyLocoDeltas(eulerDeltas);
@@ -183,6 +163,10 @@ final class VrmRig {
 		rotateCurrentBone(bones.get("leftUpperArm"), scratchDelta);
 		scratchDelta.rotationZ(rightArmDown);
 		rotateCurrentBone(bones.get("rightUpperArm"), scratchDelta);
+		applyCrouchTranslation(crouching);
+	}
+
+	private void applyCrouchTranslation(boolean crouching) {
 		if (crouching && hipsBone != null) {
 			float[] translation = hipsBone.translation().clone();
 			float[] offset = hipsBone.crouchTranslation();
@@ -193,10 +177,6 @@ final class VrmRig {
 		}
 	}
 
-	/**
-	 * Rotates one bone by an XYZ Euler delta (radians) on top of the current pose.
-	 * Allocation-free equivalent of a one-entry {@link #applyLocoDeltas} call.
-	 */
 	void rotateEuler(String boneName, float x, float y, float z) {
 		if (x == 0.0F && y == 0.0F && z == 0.0F) {
 			return;
@@ -310,103 +290,12 @@ final class VrmRig {
 		bone.setNormalizedComponents(dx, dy, dz, dw);
 	}
 
-	private static Quaternionf retarget(Quaternionf parentWorldRest, Quaternionf normalizedDelta,
-			Quaternionf boneRest) {
-		return new Quaternionf(parentWorldRest).conjugate()
-			.mul(normalizedDelta).mul(parentWorldRest).mul(boneRest);
-	}
-
-	private static Quaternionf quaternion(float[] value) {
-		return new Quaternionf(value[0], value[1], value[2], value[3]);
-	}
 
 	private static boolean finite(Quaternionf value) {
 		return Float.isFinite(value.x) && Float.isFinite(value.y)
 			&& Float.isFinite(value.z) && Float.isFinite(value.w);
 	}
 
-	static void selfCheck() {
-		Quaternionf parent = new Quaternionf().rotationZ(0.61F);
-		Quaternionf delta = new Quaternionf().rotationX(-0.43F);
-		Quaternionf rest = new Quaternionf().rotationY(0.27F);
-		Quaternionf local = retarget(parent, delta, rest);
-		Quaternionf recovered = new Quaternionf(parent).mul(local)
-			.mul(new Quaternionf(rest).conjugate()).mul(new Quaternionf(parent).conjugate()).normalize();
-		if (Math.abs(recovered.dot(delta)) < 0.99999F) {
-			throw new AssertionError("normalized humanoid retarget self-check failed");
-		}
-
-		DefaultNodeModel parentNode = new DefaultNodeModel();
-		parentNode.setRotation(new float[] {parent.x, parent.y, parent.z, parent.w});
-		parentNode.setScale(new float[] {2.0F, 2.0F, 2.0F});
-		DefaultNodeModel boneNode = new DefaultNodeModel();
-		Vector3f boneTranslation = new Vector3f(0.2F, 0.8F, -0.3F);
-		boneNode.setMatrix(new Matrix4f().translationRotateScale(
-			boneTranslation, rest, new Vector3f(1.0F, 1.0F, 1.0F)).get(new float[16]));
-		parentNode.addChild(boneNode);
-		Bone bone = Bone.capture(boneNode);
-		if (!bone.valid()) {
-			throw new AssertionError("matrix-backed humanoid transform self-check failed");
-		}
-		bone.activate();
-		if (boneNode.getMatrix() != null) {
-			throw new AssertionError("matrix-backed humanoid node was not converted to TRS");
-		}
-		Quaternionf capturedLocal = retarget(
-			quaternion(bone.parentWorldRotation()), delta, quaternion(bone.rotation())).normalize();
-		boneNode.setRotation(new float[] {capturedLocal.x, capturedLocal.y, capturedLocal.z, capturedLocal.w});
-		Quaternionf actualWorld = new Matrix4f().set(boneNode.computeGlobalTransform(new float[16]))
-			.getUnnormalizedRotation(new Quaternionf()).normalize();
-		Quaternionf expectedWorld = new Quaternionf(delta).mul(parent).mul(rest).normalize();
-		if (Math.abs(actualWorld.dot(expectedWorld)) < 0.9999F) {
-			throw new AssertionError("normalized humanoid node transform self-check failed");
-		}
-
-		boneNode.setRotation(new float[] {rest.x, rest.y, rest.z, rest.w});
-		float[] before = boneNode.computeGlobalTransform(new float[16]);
-		float[] moved = bone.translation().clone();
-		float[] crouch = bone.crouchTranslation();
-		moved[0] += crouch[0];
-		moved[1] += crouch[1];
-		moved[2] += crouch[2];
-		boneNode.setTranslation(moved);
-		float[] after = boneNode.computeGlobalTransform(new float[16]);
-		if (Math.abs(after[12] - before[12]) > 1.0E-5F
-			|| Math.abs((after[13] - before[13]) + 0.18F) > 1.0E-5F
-			|| Math.abs(after[14] - before[14]) > 1.0E-5F) {
-			throw new AssertionError("normalized hips translation self-check failed");
-		}
-
-		DefaultNodeModel leftEye = new DefaultNodeModel();
-		DefaultNodeModel rightEye = new DefaultNodeModel();
-		VrmRig gazeRig = new VrmRig(
-			Map.of("leftEye", Bone.capture(leftEye), "rightEye", Bone.capture(rightEye)), null);
-		gazeRig.applyGaze(0.20F, 0.10F, 2.0F);
-		if (gazeRig.rotation("leftEye") == null || gazeRig.rotation("rightEye") == null
-			|| Math.abs(gazeRig.rotation("leftEye")[3]) >= 1.0F || Math.abs(gazeRig.rotation("rightEye")[3]) >= 1.0F) {
-			throw new AssertionError("bounded gaze self-check failed");
-		}
-		gazeRig.restore();
-		if (Math.abs(leftEye.getRotation()[3]) != 1.0F || Math.abs(rightEye.getRotation()[3]) != 1.0F) {
-			throw new AssertionError("gaze restore self-check failed");
-		}
-
-		DefaultNodeModel leftElbow = new DefaultNodeModel();
-		leftElbow.setTranslation(new float[] {1.0F, -1.0F, 0.0F});
-		DefaultNodeModel rightElbow = new DefaultNodeModel();
-		rightElbow.setTranslation(new float[] {-1.0F, -1.0F, 0.0F});
-		VrmRig arms = new VrmRig(Map.of(
-			"leftUpperArm", Bone.capture(new DefaultNodeModel()),
-			"rightUpperArm", Bone.capture(new DefaultNodeModel()),
-			"leftLowerArm", Bone.capture(leftElbow),
-			"rightLowerArm", Bone.capture(rightElbow)), null);
-		arms.applyLocoOnly(Map.of(), false);
-		float expectedRoll = (float) Math.sin(Math.PI / 8.0);
-		if (Math.abs(arms.rotation("leftUpperArm")[2] + expectedRoll) > 1.0E-5F
-			|| Math.abs(arms.rotation("rightUpperArm")[2] - expectedRoll) > 1.0E-5F) {
-			throw new AssertionError("L3 neutral pose did not lower the arms");
-		}
-	}
 
 	private static float clamp01(float value) {
 		return Math.max(0.0F, Math.min(1.0F, value));
@@ -437,7 +326,7 @@ final class VrmRig {
 		return false;
 	}
 
-	private static final class Bone {
+	static final class Bone {
 		private final NodeModel node;
 		private final float[] translation;
 		private final float[] rotation;

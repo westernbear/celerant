@@ -2,9 +2,6 @@ package io.github.westernbear.celerant.loco;
 
 import java.util.Map;
 
-/**
- * Facade for L3 locomotion evaluation used by client runtime and remote sync.
- */
 public final class VrmLocomotion {
 	private static volatile boolean locomotionEnabled = true;
 	private static volatile boolean breathingEnabled = true;
@@ -35,11 +32,6 @@ public final class VrmLocomotion {
 
 	public static boolean swayingEnabled() {
 		return swayingEnabled;
-	}
-
-	/** Procedural catalog always provides clips. */
-	public static boolean hasClips() {
-		return true;
 	}
 
 	public static Map<String, float[]> evaluate(LocoParams params) {

@@ -305,7 +305,8 @@ public final class VrmSpringBoneParser {
 			return fallback;
 		}
 		try {
-			return parent.get(key).getAsFloat();
+			float value = parent.get(key).getAsFloat();
+			return Float.isFinite(value) ? value : fallback;
 		} catch (RuntimeException ignored) {
 			return fallback;
 		}

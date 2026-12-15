@@ -1,10 +1,12 @@
 package io.github.westernbear.celerant.api;
 
+import java.nio.file.Path;
 import java.util.List;
 import java.util.Optional;
 import java.util.UUID;
 import java.util.concurrent.CopyOnWriteArrayList;
 
+import io.github.westernbear.celerant.Celerant;
 import io.github.westernbear.celerant.client.VrmRuntime;
 import io.github.westernbear.celerant.client.net.CelerantNetworking;
 import io.github.westernbear.celerant.loco.LocoParams;
@@ -41,10 +43,29 @@ public final class CelerantApiImpl extends CelerantApi {
 		listeners.add(listener);
 	}
 
-	public void fire(AvatarLifecycleListener.Event event) {
-		Optional<java.nio.file.Path> path = Optional.ofNullable(VrmRuntime.getInstance().loadedPath());
+	private void fire(AvatarLifecycleListener.Event event, Optional<Path> path) {
 		for (AvatarLifecycleListener listener : listeners) {
-			listener.onAvatarEvent(event, path);
+			try {
+				listener.onAvatarEvent(event, path);
+			} catch (RuntimeException exception) {
+				Celerant.LOGGER.warn("Avatar lifecycle listener failed for {}", event, exception);
+			}
+		}
+	}
+
+	public static void fireEvent(AvatarLifecycleListener.Event event) {
+		fireEvent(event, VrmRuntime.getInstance().loadedPath());
+	}
+
+	public static void fireEvent(AvatarLifecycleListener.Event event, Path path) {
+		CelerantApi current;
+		try {
+			current = CelerantApi.get();
+		} catch (IllegalStateException ignored) {
+			return;
+		}
+		if (current instanceof CelerantApiImpl impl) {
+			impl.fire(event, Optional.ofNullable(path));
 		}
 	}
 

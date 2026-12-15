@@ -1,9 +1,10 @@
 package io.github.westernbear.celerant.client.net;
 
+import java.util.List;
 import java.util.Map;
 import java.util.UUID;
 import java.util.concurrent.ConcurrentHashMap;
-import java.util.function.Predicate;
+import java.util.function.Consumer;
 
 import io.github.westernbear.celerant.Celerant;
 import io.github.westernbear.celerant.client.remote.RemoteAvatarManager;
@@ -14,6 +15,8 @@ import net.minecraft.network.protocol.common.custom.CustomPacketPayload;
 
 /** Loader-neutral Paper plugin messaging. Registration is provided by each loader. */
 public final class CelerantNetworking {
+	public static final int PROTOCOL = 1;
+
 	private static volatile boolean pluginPresent;
 	private static final Map<UUID, LocoParams> remoteLoco = new ConcurrentHashMap<>();
 	private static long lastLocoSendMs;
@@ -50,7 +53,7 @@ public final class CelerantNetworking {
 	}
 
 	public static void announce() {
-		sender.send(HelloPayload.TYPE, new HelloPayload(1));
+		sender.send(HelloPayload.TYPE, new HelloPayload(PROTOCOL));
 	}
 
 	public static void broadcastLoco(LocoParams params) {
@@ -62,14 +65,33 @@ public final class CelerantNetworking {
 			return;
 		}
 		lastLocoSendMs = now;
+		sender.send(LocoPayload.TYPE, new LocoPayload(localPlayerId(), params.toBytes()));
+	}
+
+	public static UUID localPlayerId() {
 		var client = net.minecraft.client.Minecraft.getInstance();
-		UUID self = client.player != null ? client.player.getUUID() : client.getUser().getProfileId();
-		sender.send(LocoPayload.TYPE, new LocoPayload(self, params.toBytes()));
+		return client.player != null ? client.player.getUUID() : client.getUser().getProfileId();
 	}
 
 	public static LocoParams remoteLoco(UUID id) {
 		return remoteLoco.getOrDefault(id, LocoParams.IDLE);
 	}
+
+	public record PayloadRegistration<T extends CustomPacketPayload>(CustomPacketPayload.Type<T> type,
+		StreamCodec<RegistryFriendlyByteBuf, T> codec, Consumer<T> receiver) {
+	}
+
+	private static <T extends CustomPacketPayload> PayloadRegistration<T> payload(CustomPacketPayload.Type<T> type,
+		StreamCodec<RegistryFriendlyByteBuf, T> codec, Consumer<T> receiver) {
+		return new PayloadRegistration<>(type, codec, receiver);
+	}
+
+	public static final List<PayloadRegistration<?>> PAYLOADS = List.of(
+		payload(HelloPayload.TYPE, HelloPayload.CODEC, payload -> onHello(payload.protocol())),
+		payload(LocoPayload.TYPE, LocoPayload.CODEC, payload -> onLoco(payload.playerId(), payload.data())),
+		payload(AvatarMetaPayload.TYPE, AvatarMetaPayload.CODEC, RemoteAvatarManager::onMeta),
+		payload(AvatarChunkPayload.TYPE, AvatarChunkPayload.CODEC, RemoteAvatarManager::onChunk),
+		payload(AvatarKeyPayload.TYPE, AvatarKeyPayload.CODEC, RemoteAvatarManager::onKey));
 
 	public static void sendMeta(AvatarMetaPayload payload) {
 		if (pluginPresent) {

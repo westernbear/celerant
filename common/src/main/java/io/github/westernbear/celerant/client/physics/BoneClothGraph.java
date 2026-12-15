@@ -88,11 +88,6 @@ public final class BoneClothGraph {
 		}
 	}
 
-	int particleCount() {
-		return nodes.length;
-	}
-
-	/** True when every joint node in this chain is present in {@code culled}. */
 	boolean isFullyCulled(Set<NodeModel> culled) {
 		boolean any = false;
 		for (NodeModel node : nodes) {
@@ -289,7 +284,6 @@ public final class BoneClothGraph {
 		x[to + 1] = tmp.y;
 		x[to + 2] = tmp.z;
 
-		// Publish this bone's global (with the spring rotation just written) for the child joint.
 		initialLocal.translationRotateScale(translationOf(bone), outQuat, scaleOf(bone));
 		prevGlobal.set(parentWorld).mul(initialLocal);
 		prevGlobalBone = bone;

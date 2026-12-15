@@ -144,7 +144,7 @@ public final class CelerantFabricClientGameTest implements FabricClientGameTest 
 		resetUiOption(context, "expressionWeight", 1.0F);
 		resetUiOption(context, "toonEnabled", true);
 		context.runOnClient(client -> {
-			var key = CelerantFabricClient.uiKey();
+			var key = CelerantClientBootstrap.uiKey();
 			require(key.getDefaultKey().equals(InputConstants.Type.KEYBOARD.getOrCreate(InputConstants.KEY_V)),
 				"Celerant UI key default must be V");
 			require(!key.isUnbound() && !KeyMappingHelper.getBoundKeyOf(key).equals(InputConstants.UNKNOWN),
@@ -157,7 +157,7 @@ public final class CelerantFabricClientGameTest implements FabricClientGameTest 
 		clearNotifications(context);
 		context.waitTicks(5);
 		BufferedImage worldFrame = capturePresentedWindow(context, "celerant-oneconfig-world-os");
-		context.getInput().pressKey(CelerantFabricClient.uiKey());
+		context.getInput().pressKey(CelerantClientBootstrap.uiKey());
 		context.waitFor(client -> client.gui.screen() != null
 			&& ONECONFIG_SCREEN.equals(client.gui.screen().getClass().getName()), 400);
 		Object firstScreen = context.computeOnClient(client -> client.gui.screen());
@@ -274,7 +274,7 @@ public final class CelerantFabricClientGameTest implements FabricClientGameTest 
 		context.getInput().pressKey(InputConstants.KEY_ESCAPE);
 		context.waitFor(client -> client.gui.screen() == null, 400);
 		context.waitTicks(3);
-		context.getInput().pressKey(CelerantFabricClient.uiKey());
+		context.getInput().pressKey(CelerantClientBootstrap.uiKey());
 		waitForOneConfigScreen(context);
 		require(context.computeOnClient(client -> client.gui.screen()) != firstScreen,
 			"reopening Celerant must create a fresh OneConfig screen");
@@ -293,7 +293,7 @@ public final class CelerantFabricClientGameTest implements FabricClientGameTest 
 			"OneConfig rendering must leave Iris healthy");
 
 		context.waitTicks(3);
-		context.getInput().pressKey(CelerantFabricClient.uiKey());
+		context.getInput().pressKey(CelerantClientBootstrap.uiKey());
 		waitForOneConfigScreen(context);
 		clickUiCategory(context, "Rendering");
 		clickUiRowControl(context, "Iris toon shading", "OnClick :");
@@ -322,10 +322,9 @@ public final class CelerantFabricClientGameTest implements FabricClientGameTest 
 		waitForNotification(context, "No VRM is loaded", NotificationType.ERROR);
 
 		clearNotifications(context);
-		// Start the missing-avatar scenario with a fresh Compose scene after the unload flow.
 		context.getInput().pressKey(InputConstants.KEY_ESCAPE);
 		context.waitFor(client -> client.gui.screen() == null, 400);
-		context.getInput().pressKey(CelerantFabricClient.uiKey());
+		context.getInput().pressKey(CelerantClientBootstrap.uiKey());
 		waitForOneConfigScreen(context);
 		clickUiCategory(context, "Avatar");
 		clickUiRowControl(context, "Replace local player", "OnClick :");
@@ -659,7 +658,6 @@ public final class CelerantFabricClientGameTest implements FabricClientGameTest 
 				return handle.getClass().getMethod("getScene").invoke(handle);
 			}
 		} catch (ReflectiveOperationException ignored) {
-			// Fall through to the legacy field.
 		}
 		return reflectedField(screen, "sceneOrNull");
 	}
@@ -729,7 +727,6 @@ public final class CelerantFabricClientGameTest implements FabricClientGameTest 
 				field.setAccessible(true);
 				return field.get(target);
 			} catch (NoSuchFieldException ignored) {
-				// Try the superclass.
 			}
 		}
 		throw new NoSuchFieldException(name);
@@ -990,8 +987,10 @@ public final class CelerantFabricClientGameTest implements FabricClientGameTest 
 			io.github.westernbear.celerant.loco.VrmLocomotion.setSwayingEnabled(true);
 		});
 		Map<String, float[]> breathOn = io.github.westernbear.celerant.loco.VrmLocomotion.evaluate(idle);
-		require(breathOn.size() >= breathOff.size(),
-			"breathing/sway ON must not shrink idle layer set vs OFF");
+		require(breathOn.containsKey("spine") && !breathOff.containsKey("spine"),
+			"breathing ON must add the spine breath delta vs OFF");
+		require(breathOn.size() > breathOff.size(),
+			"breathing/sway ON must add idle layer deltas vs OFF");
 
 		context.runOnClient(client -> VrmRuntime.getInstance().setSpringBoneEnabled(false));
 		require(!context.computeOnClient(client -> VrmRuntime.getInstance().springBonesEnabled()),
@@ -1001,7 +1000,7 @@ public final class CelerantFabricClientGameTest implements FabricClientGameTest 
 			"spring bone toggle ON must enable simulator");
 
 		clearNotifications(context);
-		context.getInput().pressKey(CelerantFabricClient.uiKey());
+		context.getInput().pressKey(CelerantClientBootstrap.uiKey());
 		waitForOneConfigScreen(context);
 		clickUiCategory(context, "Motion");
 		assertUiText(context, "Locomotion L3");
@@ -1087,7 +1086,7 @@ public final class CelerantFabricClientGameTest implements FabricClientGameTest 
 		sendCommand(context, "celerant vrm remotes", "no remotes");
 
 		clearNotifications(context);
-		context.getInput().pressKey(CelerantFabricClient.uiKey());
+		context.getInput().pressKey(CelerantClientBootstrap.uiKey());
 		waitForOneConfigScreen(context);
 		clickUiCategory(context, "Multiplayer");
 		clickUiRowControl(context, "Upload avatar (Hardened)", "OnClick :");
@@ -1100,7 +1099,7 @@ public final class CelerantFabricClientGameTest implements FabricClientGameTest 
 	}
 
 	private static void openRadialMenu(ClientGameTestContext context) {
-		context.getInput().pressKey(CelerantFabricClient.radialKey());
+		context.getInput().pressKey(CelerantClientBootstrap.radialKey());
 		context.waitFor(client -> client.gui.screen() instanceof io.github.westernbear.celerant.client.ui.RadialMenuScreen,
 			100);
 	}
