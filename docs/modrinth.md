@@ -1,6 +1,18 @@
 Play as your own VRM avatar in Minecraft Java. Celerant imports self-contained `.vrm` models from VRoid Studio or any VRM 0.x / 1.0 tool and uses them as your local player model on **Fabric** and **NeoForge** for **Minecraft 26.3**. The optional **Paper 26.3** relay lets clients share avatars with other players on a server.
 
-![Lyra Archmage facing the camera with relaxed arms in Minecraft, genshin toon style](https://cdn.modrinth.com/data/ff5U1PHn/images/99d3a97c78ea6ada8408304a0d317088f5f382f7.png)
+![Sendagaya Shino in Minecraft with BSL 10.1.9 and Celerant toon shading](https://cdn.modrinth.com/data/ff5U1PHn/images/24473264c8d73ef4aa953201a10f125215d9d148.png)
+
+**Sendagaya Shino** (VRoid Project sample, CC0 1.0) with its derived toon sidecar, captured in Minecraft 26.3 / Iris 1.12.3 / MCglTF 26.3-2.5.1 with BSL 10.1.9 active at noon.
+
+## ShaderPack gallery
+
+| BSL 10.1.9 | Complementary Reimagined r5.10.1 | Complementary Unbound r5.10.1 |
+| --- | --- | --- |
+| ![Sendagaya Shino with BSL 10.1.9](https://cdn.modrinth.com/data/ff5U1PHn/images/24473264c8d73ef4aa953201a10f125215d9d148.png) | ![Sendagaya Shino with Complementary Reimagined r5.10.1](https://cdn.modrinth.com/data/ff5U1PHn/images/d129689387a5fa2af2ee256fea053b31746ebdc0.png) | ![Sendagaya Shino with Complementary Unbound r5.10.1](https://cdn.modrinth.com/data/ff5U1PHn/images/2b2009f6e5be9dfde30c419f383a966c09b14037.png) |
+
+![Sendagaya Shino with Celerant toon shading off, BSL 10.1.9](https://cdn.modrinth.com/data/ff5U1PHn/images/795f6f0d6db42f5ee8719cd0f0bca5bf2f481f83.png)
+
+Toon shading **OFF** (same camera and pose, BSL 10.1.9) for comparison.
 
 ## Features
 
@@ -14,25 +26,11 @@ Play as your own VRM avatar in Minecraft Java. Celerant imports self-contained `
 - Commands: `/celerant vrm load`, `avatar`, `here`, `unload`, and related subcommands.
 - Optional Paper 26.3 relay for shared avatars on multiplayer servers.
 
-![Vita standing, walking, and jumping in Minecraft with the Endfield toon style](https://cdn.modrinth.com/data/ff5U1PHn/images/44d12078e61179e74958cc08a3ad5344225abe68.png)
-
-![Four CC0 VRoid sample avatars in Minecraft: Vivi, Victoria Rubin, Vita, and Shibu](https://cdn.modrinth.com/data/ff5U1PHn/images/e5b7d11760a8f4fc2ce95ac4bee40f34ccd4e41c.png)
-
-All four sample avatars from the screenshots, individually:
-
-![Vivi in Minecraft with the genshin toon style](https://cdn.modrinth.com/data/ff5U1PHn/images/5fda876684f706a9f92504b6b42db3f6b2cb9929.png)
-
-![Victoria Rubin in Minecraft with the zenless-zone-zero toon style](https://cdn.modrinth.com/data/ff5U1PHn/images/8e39f2152ed7707060a9abddb074878431abf314.png)
-
-![Vita in Minecraft with the endfield toon style](https://cdn.modrinth.com/data/ff5U1PHn/images/de0bbc902f18d57fc586c896bd6697ea66d7daf0.png)
-
-![Shibu in Minecraft with the genshin toon style](https://cdn.modrinth.com/data/ff5U1PHn/images/d6a0f69af3459bd76baf8d50e520d92169c76ac1.png)
-
 ## Requirements
 
 - **Minecraft Java 26.3** and **Java 25**.
 - **Fabric Loader 0.19.5+** or **NeoForge 26.3.0.119+**.
-- **MCglTF 26.3-2.5.0 (Celerant-compatible build)** for both loaders. Use the JARs from the [westernbear/MCglTF release](https://github.com/westernbear/MCglTF/releases/tag/v26.3-2.5.0); other MCglTF builds do not include the ToonShader API Celerant needs.
+- **MCglTF 26.3-2.5.1 (Celerant-compatible build)** for both loaders. Use the JARs from the [westernbear/MCglTF release](https://github.com/westernbear/MCglTF/releases/tag/v26.3-2.5.1); other MCglTF builds do not include the ToonShader API Celerant needs.
 - **Paper 26.3** and **Java 25** for the optional server relay.
 
 ### Fabric
@@ -42,13 +40,13 @@ Install these alongside `Celerant-Fabric-*.jar`:
 - [Fabric API](https://modrinth.com/mod/fabric-api)
 - [Iris](https://modrinth.com/mod/iris) with [Sodium](https://modrinth.com/mod/sodium)
 - [OneConfig](https://modrinth.com/mod/oneconfig)
-- [MCglTF Fabric 26.3-2.5.0](https://github.com/westernbear/MCglTF/releases/tag/v26.3-2.5.0)
+- [MCglTF Fabric 26.3-2.5.1](https://github.com/westernbear/MCglTF/releases/tag/v26.3-2.5.1)
 
 Fabric requires Iris and OneConfig for startup. ShaderPacks can stay disabled when loading an avatar.
 
 ### NeoForge
 
-Install `Celerant-NeoForge-*.jar` with [MCglTF NeoForge 26.3-2.5.0](https://github.com/westernbear/MCglTF/releases/tag/v26.3-2.5.0).
+Install `Celerant-NeoForge-*.jar` with [MCglTF NeoForge 26.3-2.5.1](https://github.com/westernbear/MCglTF/releases/tag/v26.3-2.5.1).
 
 [Iris](https://modrinth.com/mod/iris) and [Sodium](https://modrinth.com/mod/sodium) are optional and only needed for toon shading with a ShaderPack.
 
@@ -82,7 +80,7 @@ See the [player guide](https://github.com/westernbear/celerant/blob/main/docs/RE
 
 ## Try a sample avatar
 
-The lead portrait is **Lyra Archmage** by [LBG Studios](https://sdesharches.itch.io/cyber-fantasy-avatar-pack-1) (CC0, built on the CC0 Victoria base model; attribution appreciated but not required), shown in the genshin style. The other screenshots use four **VRoid Project** sample avatars released under [CC0 1.0](https://creativecommons.org/publicdomain/zero/1.0/): **Vivi** (`AvatarSample_E`, genshin style), **Victoria Rubin** (`AvatarSample_G`, zenless-zone-zero style), **Vita** (`AvatarSample_F`, endfield style standing/walking/jumping), and **Shibu** (`AvatarSample_D`, genshin style), all captured in Minecraft with BSL 10.1.9 and Iris toon shading. Download the CC0 pack from [OpenGameArt](https://opengameart.org/content/vroid-studio-cc0-models), extract a ZIP (for example `avatarsample_f.zip` for Vita), and load the contained `.vrm`. Rename it to `avatar.vrm` if you follow the NeoForge commands above. Character models from commercial games are not used in these screenshots; load only models whose license you have verified.
+The screenshots show **Sendagaya Shino**, a **VRoid Project** sample avatar released under [CC0 1.0](https://creativecommons.org/publicdomain/zero/1.0/). Download the CC0 sample from [OpenGameArt](https://opengameart.org/content/vroid-studio-cc0-models) (`sendagaya_shino.zip`), extract the `.vrm`, and load it in Minecraft. Rename it to `avatar.vrm` if you follow the NeoForge commands above. Shipped Celerant images use only CC0 models; load only models whose license you have verified.
 
 ## Avatar compatibility
 
@@ -118,6 +116,6 @@ Avatar replacement is client-side and works on ordinary servers. Shared avatar v
 
 Celerant is licensed under [AGPL-3.0-only](https://github.com/westernbear/celerant/blob/main/LICENSE).
 
-- Sample avatars: **Lyra Archmage** by LBG Studios (CC0, on the CC0 Victoria base), plus **Vivi**, **Victoria Rubin**, **Vita**, and **Shibu** by the VRoid Project, CC0 1.0.
+- Sample avatar: **Sendagaya Shino** by the VRoid Project, CC0 1.0.
 - Built with the [Celerant-compatible MCglTF build](https://github.com/westernbear/MCglTF), [Iris](https://modrinth.com/mod/iris), and [OneConfig](https://modrinth.com/mod/oneconfig).
 - Not affiliated with Mojang, Microsoft, pixiv, VRoid, or any ShaderPack author.

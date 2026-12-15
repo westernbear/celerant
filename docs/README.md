@@ -11,7 +11,7 @@ Use Minecraft Java **26.3** and **Java 25**. Select your loader's player JAR und
 Set up [Fabric Loader 0.19.5 or later](https://fabricmc.net/use/installer/). Install `Celerant-Fabric-*.jar` with these mods.
 
 - [Fabric API 0.169.0+26.3](https://modrinth.com/mod/fabric-api/version/nhe4QKNC)
-- [MCglTF 26.3-2.5.0 for Fabric](https://github.com/westernbear/MCglTF/releases/download/v26.3-2.5.0/MCglTF-Fabric-26.3-2.5.0.jar)
+- [MCglTF 26.3-2.5.1 for Fabric](https://github.com/westernbear/MCglTF/releases/download/v26.3-2.5.1/MCglTF-Fabric-26.3-2.5.1.jar)
 - [Iris 1.12.3 for Fabric 26.3](https://modrinth.com/mod/iris/version/fvZhQOqk) with [Sodium 0.9.4 for Fabric 26.3](https://modrinth.com/mod/sodium/version/WpLMZKBh)
 - [OneConfig 1.11.2 for Fabric 26.3](https://modrinth.com/mod/oneconfig/version/bLwmVvHA) with [PolyCompose 3.1.5](https://modrinth.com/mod/polycompose/version/m4uSNYKb) and [Fabric Language Kotlin 1.14.4](https://modrinth.com/mod/fabric-language-kotlin/version/5gm6MHc3)
 
@@ -23,7 +23,7 @@ Fabric requires Iris and OneConfig for startup. You can leave ShaderPacks disabl
 
 ### NeoForge
 
-Set up [NeoForge 26.3.0.119 or later for Minecraft 26.3](https://projects.neoforged.net/neoforged/neoforge) and install `Celerant-NeoForge-*.jar` with [MCglTF 26.3-2.5.0 for NeoForge](https://github.com/westernbear/MCglTF/releases/download/v26.3-2.5.0/MCglTF-NeoForge-26.3-2.5.0.jar).
+Set up [NeoForge 26.3.0.119 or later for Minecraft 26.3](https://projects.neoforged.net/neoforged/neoforge) and install `Celerant-NeoForge-*.jar` with [MCglTF 26.3-2.5.1 for NeoForge](https://github.com/westernbear/MCglTF/releases/download/v26.3-2.5.1/MCglTF-NeoForge-26.3-2.5.1.jar).
 
 For optional Iris toon shading, add [Iris 1.12.3 for NeoForge 26.3](https://modrinth.com/mod/iris/version/FXnlSFOS) and [Sodium 0.9.4 for NeoForge 26.3](https://modrinth.com/mod/sodium/version/oDyChBjA).
 
@@ -41,11 +41,11 @@ Both quickstarts change the player model on your client. Separate multiplayer av
 
 ## Try a sample avatar
 
-[Download Vita (AvatarSample_F)](https://opengameart.org/sites/default/files/avatarsample_f.zip), extract the ZIP, and use the `.vrm` in the quickstart for your loader. Rename it to `avatar.vrm` if you follow the NeoForge commands above. Models by the VRoid Project, released under [CC0 1.0](https://creativecommons.org/publicdomain/zero/1.0/); the same CC0 pack also contains Vivi, Victoria Rubin, Shibu, and Sendagaya Shino samples. [Official model terms](https://vroid.pixiv.help/hc/en-us/articles/4402614652569-Do-VRoid-Studio-s-sample-models-come-with-conditions-of-use) · [Download mirror and attribution](https://opengameart.org/content/vroid-studio-cc0-models)
+[Download Sendagaya Shino](https://opengameart.org/sites/default/files/sendagaya_shino.zip), extract the ZIP, and use the `.vrm` in the quickstart for your loader. Rename it to `avatar.vrm` if you follow the NeoForge commands above. Models by the VRoid Project, released under [CC0 1.0](https://creativecommons.org/publicdomain/zero/1.0/). [Official model terms](https://vroid.pixiv.help/hc/en-us/articles/4402614652569-Do-VRoid-Studio-s-sample-models-come-with-conditions-of-use) · [Download mirror and attribution](https://opengameart.org/content/vroid-studio-cc0-models)
 
-![Vita standing, walking, and jumping in third person](images/example-vita-poses.png)
+![Sendagaya Shino in third person with BSL 10.1.9 and the genshin toon style](images/example-shino-bsl.png)
 
-The gallery uses an active Iris ShaderPack and the Endfield toon style. The first-avatar steps work with the extracted VRM. See [capture details](images/README.md) and [sidecar tools](examples/sendagaya-shino/README.md) for customizing its materials.
+The gallery uses an active Iris ShaderPack and the genshin toon style. The first-avatar steps work with the extracted VRM. See [capture details](images/README.md) and [sidecar tools](examples/sendagaya-shino/README.md) for customizing its materials.
 
 ## Troubleshooting
 

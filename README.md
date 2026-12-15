@@ -4,21 +4,11 @@ Play as your own VRM avatar in Minecraft Java. Celerant imports self-contained `
 
 [Download](https://github.com/westernbear/celerant/releases/latest) · [Installation](#installation) · [Try a sample avatar](docs/README.md#try-a-sample-avatar) · [Get help](#support)
 
-![Lyra Archmage facing the camera with relaxed arms in Minecraft, genshin toon style](docs/images/example-lyra-hero.png)
+![Sendagaya Shino in Minecraft with BSL 10.1.9 and Celerant toon shading](docs/images/example-shino-bsl.png)
 
-Lyra Archmage by [LBG Studios](https://sdesharches.itch.io/cyber-fantasy-avatar-pack-1) (CC0, built on the CC0 Victoria base model), in Minecraft with BSL 10.1.9 and Celerant's genshin toon style, shot front-on at noon like the [UnityGenshinToonShader](https://github.com/kaze-mio/UnityGenshinToonShader) reference captures. [All captures and capture details](docs/images/README.md)
-
-![Four VRoid sample avatars standing in Minecraft: Vivi, Victoria Rubin, Vita, and Shibu](docs/images/example-cast-hero.png)
-
-| Vivi (genshin) | Victoria Rubin (zzz) | Vita (endfield) | Shibu (genshin) |
-| --- | --- | --- | --- |
-| <img src="docs/images/example-vivi-portrait.png" width="200" alt="Vivi in Minecraft with the genshin toon style"> | <img src="docs/images/example-victoria-rubin-portrait.png" width="200" alt="Victoria Rubin in Minecraft with the zenless-zone-zero toon style"> | <img src="docs/images/example-vita-portrait.png" width="200" alt="Vita in Minecraft with the endfield toon style"> | <img src="docs/images/example-shibu-portrait.png" width="200" alt="Shibu in Minecraft with the genshin toon style"> |
-
-![Vita standing, walking, and jumping in Minecraft](docs/images/example-vita-poses.png)
+**Sendagaya Shino** (VRoid Project sample, CC0 1.0) with its derived toon sidecar, captured in Minecraft 26.3 / Iris 1.12.3 / MCglTF 26.3-2.5.1 with BSL 10.1.9 active at noon, using the same front-on framing and [UnityGenshinToonShader](https://github.com/kaze-mio/UnityGenshinToonShader) reference captures. [All captures and capture details](docs/images/README.md)
 
 ### ShaderPack gallery
-
-CC0 Sendagaya Shino with its derived toon sidecar, captured on Minecraft 26.3 / Iris 1.12.3 / MCglTF 26.3-2.5.0 with each ShaderPack active:
 
 | BSL 10.1.9 | Complementary Reimagined r5.10.1 | Complementary Unbound r5.10.1 |
 | --- | --- | --- |
@@ -26,7 +16,7 @@ CC0 Sendagaya Shino with its derived toon sidecar, captured on Minecraft 26.3 / 
 
 ![Sendagaya Shino with Celerant toon shading off, BSL 10.1.9](docs/images/example-shino-toon-off.png)
 
-Toon shading **OFF** (same camera and pose, BSL 10.1.9) for comparison. Capture details are in [`docs/images/README.md`](docs/images/README.md).
+Toon shading **OFF** (same camera and pose, BSL 10.1.9) for comparison.
 
 ## What you can do
 
@@ -93,10 +83,10 @@ Local builds use MCglTF multiloader JARs.
 
 ```bash
 ./gradlew buildAll \
-  -PlocalMcgltfApi=/path/mcgltf-api-26.3-26.3-2.5.0.jar \
-  -PlocalMcgltfCommon=/path/mcgltf-common-26.3-26.3-2.5.0.jar \
-  -PlocalMcgltfFabric=/path/MCglTF-Fabric-26.3-2.5.0.jar \
-  -PlocalMcgltfNeoForge=/path/MCglTF-NeoForge-26.3-2.5.0.jar
+  -PlocalMcgltfApi=/path/mcgltf-api-26.3-26.3-2.5.1.jar \
+  -PlocalMcgltfCommon=/path/mcgltf-common-26.3-26.3-2.5.1.jar \
+  -PlocalMcgltfFabric=/path/MCglTF-Fabric-26.3-2.5.1.jar \
+  -PlocalMcgltfNeoForge=/path/MCglTF-NeoForge-26.3-2.5.1.jar
 ```
 
 CI downloads the same artifacts from the MCglTF GitHub Release or builds `mcgltf-common` if the artifact is unavailable.
@@ -152,7 +142,7 @@ CELERANT_TOON_STYLE=endfield \
 ./scripts/toon-run-pack.sh /absolute/path/ShaderPack.zip
 ```
 
-As of 2026-12-15 on Minecraft 26.3 / Iris 1.12.3 / MCglTF 26.3-2.5.0, current Modrinth BSL 10.1.9, Complementary Reimagined r5.10.1, and Complementary Unbound r5.10.1 were each tested in a separate fresh JVM with the CC0 Sendagaya Shino example and its derived toon sidecar. All three packs kept the source ZIP SHA-256 intact, `patched_entity_programs=0/30`, the pack active in ON/OFF/restored states, restored pixel stability `1.000`, and a true toon signal; ON/OFF/restored and opposed-light frames passed the visual check (gallery above). A 300-sample BSL run on the same machine recorded ON 5.47 ms median (p95 6.89 / p99 7.56), OFF 5.12 ms (p95 6.34 / p99 7.31), and shaders-off baseline 4.86 ms at 1280×720. Shipped README and example images use only CC0 VRoid Project sample models, captured as described in [`docs/images/`](docs/images/README.md) (the Sendagaya Shino sidecar example remains under [`docs/examples/sendagaya-shino/`](docs/examples/sendagaya-shino/)); copyrighted models stay in local-only validation runs.
+As of 2026-12-15 on Minecraft 26.3 / Iris 1.12.3 / MCglTF 26.3-2.5.1, current Modrinth BSL 10.1.9, Complementary Reimagined r5.10.1, and Complementary Unbound r5.10.1 were each tested in a separate fresh JVM with the CC0 Sendagaya Shino example and its derived toon sidecar. All three packs kept the source ZIP SHA-256 intact, `patched_entity_programs=0/30`, the pack active in ON/OFF/restored states, restored pixel stability `1.000`, and a true toon signal; ON/OFF/restored and opposed-light frames passed the visual check (gallery above). A 300-sample BSL run on the same machine recorded ON 5.47 ms median (p95 6.89 / p99 7.56), OFF 5.12 ms (p95 6.34 / p99 7.31), and shaders-off baseline 4.86 ms at 1280×720. Shipped README and example images use only CC0 VRoid Project sample models, captured as described in [`docs/images/`](docs/images/README.md) (the Sendagaya Shino sidecar example remains under [`docs/examples/sendagaya-shino/`](docs/examples/sendagaya-shino/)); copyrighted models stay in local-only validation runs.
 
 Local MCglTF builds override Maven during capture and GameTest:
 
@@ -166,7 +156,7 @@ Local MCglTF builds override Maven during capture and GameTest:
 The main branch and pull requests run `:common:test`, `:fabric:runClientGameTest`, and `:neoforge:runClientGameTest`. Create a release from a clean, synced `main` branch:
 
 ```bash
-./scripts/release.sh 1.3.0
+./scripts/release.sh 1.3.1
 ```
 
 The Release workflow for `v*` tags builds and tests each loader in parallel jobs, uploads separate Actions artifacts (`celerant-fabric-*`, `celerant-neoforge-*`, `celerant-api-*`), then publishes the main **Celerant-Fabric**, **Celerant-NeoForge**, and **celerant-api** JARs (no sources/javadoc) with SHA-256 checksums on the GitHub Release.

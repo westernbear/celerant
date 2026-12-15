@@ -1,5 +1,12 @@
 # Changelog
 
+## 1.3.1
+
+- Optimize the MCglTF/Vrm toon pipeline: persistent indexed and resident vertex buffers, vertex-stage GPU skinning with sparse morph targets, a rim G-buffer with half-resolution rim mask, per-material shader variants, bbox-scissored post passes, a smaller bloom pyramid with an RGBA8 HDR fallback when bloom is off, cached material UBOs and texture views, and distance-based outline/accessory LOD.
+- Require MCglTF 26.3-2.5.1 with the optimized common and loader JARs.
+- Validate BSL 10.1.9, Complementary Reimagined r5.10.1, and Complementary Unbound r5.10.1 in separate fresh JVMs on Minecraft 26.3 / Iris 1.12.3, with source hashes intact, `patched_entity_programs=0/30`, restored stability 1.000, and toon signal true. A 300-sample BSL run recorded ON 5.47 ms / OFF 5.12 ms / baseline 4.86 ms at 1280x720.
+- Replace the README, Modrinth, and CurseForge gallery with CC0 Sendagaya Shino captures across BSL 10.1.9, Complementary Reimagined r5.10.1, and Complementary Unbound r5.10.1, plus a toon-off comparison and refreshed icon/social preview.
+
 ## 1.3.0
 
 - Migrate to Minecraft 26.3: Fabric API 0.169.0, Fabric Loader 0.19.5, Iris 1.12.3, Sodium 0.9.4, OneConfig 1.11.2, NeoForge 26.3.0.119, and MCglTF 26.3-2.5.0, including the Renderpearl/SDL API changes (`PoseStack.rotate`, `InputConstants.Type.KEYBOARD`, `FirstPersonHandsAndItemsRenderer`).
