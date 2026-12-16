@@ -28,19 +28,19 @@ Play as your own VRM avatar in Minecraft Java. Celerant imports self-contained `
 
 ### Morning, noon, sunset, and night (BSL 10.1.9)
 
-![Sendagaya Shino at morning, noon, sunset, and night in Minecraft](https://cdn.modrinth.com/data/ff5U1PHn/images/9ec74ed53a7ba99e012867477c29a1885d13316e.png)
+![Sendagaya Shino at morning, noon, sunset, and night in Minecraft](https://raw.githubusercontent.com/westernbear/celerant/feat/minecraft-26.3/docs/images/example-shino-times-of-day.png)
 
 Morning, noon, sunset, and night with BSL 10.1.9 active.
 
 ### Walking and jumping (BSL 10.1.9)
 
-![Sendagaya Shino walking and jumping in Minecraft](https://cdn.modrinth.com/data/ff5U1PHn/images/adbdb7bc0b0d8599913e3a8a32ba8391d5329a7d.gif)
+![Sendagaya Shino walking and jumping in Minecraft](https://raw.githubusercontent.com/westernbear/celerant/feat/minecraft-26.3/docs/images/example-shino-motion.gif)
 
 Walking and jumping in third person with BSL 10.1.9 active.
 
 ### Day/night cycle (BSL 10.1.9)
 
-![Sendagaya Shino through a Minecraft day and night cycle](https://cdn.modrinth.com/data/ff5U1PHn/images/04951c493b14dd9f565d657d714a61c0c2ecc2a6.gif)
+![Sendagaya Shino through a Minecraft day and night cycle](https://raw.githubusercontent.com/westernbear/celerant/feat/minecraft-26.3/docs/images/example-shino-daynight.gif)
 
 A full day/night cycle with BSL 10.1.9 active.
 
