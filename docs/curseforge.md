@@ -60,7 +60,7 @@ A full day/night cycle with BSL 10.1.9 active.
 
 - **Minecraft Java 26.3** and **Java 25**.
 - **Fabric Loader 0.19.5+** or **NeoForge 26.3.0.119+**.
-- **MCglTF 26.3-2.5.2 (Celerant-compatible build)** for both loaders. Use the JARs from the [westernbear/MCglTF release](https://github.com/westernbear/MCglTF/releases/tag/v26.3-2.5.2); other MCglTF builds do not include the ToonShader API Celerant needs.
+- **MCglTF 26.3-2.5.3 (Celerant-compatible build)** for both loaders. Use the JARs from the [westernbear/MCglTF release](https://github.com/westernbear/MCglTF/releases/tag/v26.3-2.5.3); other MCglTF builds do not include the ToonShader API Celerant needs.
 - **Paper 26.3** and **Java 25** for the optional server relay.
 
 ### Fabric
@@ -70,13 +70,13 @@ Install these alongside `Celerant-Fabric-*.jar`:
 - [Fabric API](https://modrinth.com/mod/fabric-api)
 - [Iris](https://modrinth.com/mod/iris) with [Sodium](https://modrinth.com/mod/sodium)
 - [OneConfig](https://modrinth.com/mod/oneconfig)
-- [MCglTF Fabric 26.3-2.5.2](https://github.com/westernbear/MCglTF/releases/tag/v26.3-2.5.2)
+- [MCglTF Fabric 26.3-2.5.3](https://github.com/westernbear/MCglTF/releases/tag/v26.3-2.5.3)
 
 Fabric requires Iris and OneConfig for startup. ShaderPacks can stay disabled when loading an avatar.
 
 ### NeoForge
 
-Install `Celerant-NeoForge-*.jar` with [MCglTF NeoForge 26.3-2.5.2](https://github.com/westernbear/MCglTF/releases/tag/v26.3-2.5.2).
+Install `Celerant-NeoForge-*.jar` with [MCglTF NeoForge 26.3-2.5.3](https://github.com/westernbear/MCglTF/releases/tag/v26.3-2.5.3).
 
 [Iris](https://modrinth.com/mod/iris) and [Sodium](https://modrinth.com/mod/sodium) are optional and only needed for toon shading with a ShaderPack.
 

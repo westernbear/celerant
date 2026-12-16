@@ -1,5 +1,10 @@
 # Changelog
 
+## 1.3.3
+
+- Require MCglTF 26.3-2.5.3, which bundles the public `com.modularmods.mcgltf.api` classes into the Fabric and NeoForge loader JARs. This fixes startup `NoClassDefFoundError: com/modularmods/mcgltf/api/MCglTFApi` when only the MCglTF loader JAR is installed.
+- Refresh the gallery captures with the toon shader fixes in MCglTF 26.3-2.5.3.
+
 ## 1.3.2
 
 - Require MCglTF 26.3-2.5.2 with smooth-normal interior toon shading, viewport-scaled screen-space outlines, fixed inverted-hull outline culling, derivative-antialiased face SDF, and `faceShadowOffset` parity between the in-game and offline toon asset generators.

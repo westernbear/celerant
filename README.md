@@ -93,10 +93,10 @@ Local builds use MCglTF multiloader JARs.
 
 ```bash
 ./gradlew buildAll \
-  -PlocalMcgltfApi=/path/mcgltf-api-26.3-26.3-2.5.2.jar \
-  -PlocalMcgltfCommon=/path/mcgltf-common-26.3-26.3-2.5.2.jar \
-  -PlocalMcgltfFabric=/path/MCglTF-Fabric-26.3-2.5.2.jar \
-  -PlocalMcgltfNeoForge=/path/MCglTF-NeoForge-26.3-2.5.2.jar
+  -PlocalMcgltfApi=/path/mcgltf-api-26.3-26.3-2.5.3.jar \
+  -PlocalMcgltfCommon=/path/mcgltf-common-26.3-26.3-2.5.3.jar \
+  -PlocalMcgltfFabric=/path/MCglTF-Fabric-26.3-2.5.3.jar \
+  -PlocalMcgltfNeoForge=/path/MCglTF-NeoForge-26.3-2.5.3.jar
 ```
 
 CI downloads the same artifacts from the MCglTF GitHub Release or builds `mcgltf-common` if the artifact is unavailable.
@@ -152,7 +152,7 @@ CELERANT_TOON_STYLE=endfield \
 ./scripts/toon-run-pack.sh /absolute/path/ShaderPack.zip
 ```
 
-As of 2026-12-16 on Minecraft 26.3 / Iris 1.12.3 / MCglTF 26.3-2.5.2, current Modrinth BSL 10.1.9, Complementary Reimagined r5.10.1, and Complementary Unbound r5.10.1 were each re-validated in a separate fresh JVM with the CC0 Sendagaya Shino example and its derived toon sidecar. All three packs kept the source ZIP SHA-256 intact, `patched_entity_programs=0/30`, the pack active in ON/OFF/restored states, restored pixel stability `1.000`, and a true toon signal; ON/OFF/restored and opposed-light frames passed the visual check. A 300-sample BSL run with MCglTF 26.3-2.5.1 on the same machine recorded ON 5.47 ms median (p95 6.89 / p99 7.56), OFF 5.12 ms (p95 6.34 / p99 7.31), and shaders-off baseline 4.86 ms at 1280×720. Shipped README and example images use only CC0 VRoid Project sample models, captured as described in [`docs/images/`](docs/images/README.md) (the Sendagaya Shino sidecar example remains under [`docs/examples/sendagaya-shino/`](docs/examples/sendagaya-shino/)); copyrighted models stay in local-only validation runs.
+As of 2026-12-16 on Minecraft 26.3 / Iris 1.12.3 / MCglTF 26.3-2.5.3, current Modrinth BSL 10.1.9, Complementary Reimagined r5.10.1, and Complementary Unbound r5.10.1 were each re-validated in a separate fresh JVM with the CC0 Sendagaya Shino example and its derived toon sidecar. All three packs kept the source ZIP SHA-256 intact, `patched_entity_programs=0/30`, the pack active in ON/OFF/restored states, restored pixel stability `1.000`, and a true toon signal; ON/OFF/restored and opposed-light frames passed the visual check. A 300-sample BSL run with MCglTF 26.3-2.5.1 on the same machine recorded ON 5.47 ms median (p95 6.89 / p99 7.56), OFF 5.12 ms (p95 6.34 / p99 7.31), and shaders-off baseline 4.86 ms at 1280×720. Shipped README and example images use only CC0 VRoid Project sample models, captured as described in [`docs/images/`](docs/images/README.md) (the Sendagaya Shino sidecar example remains under [`docs/examples/sendagaya-shino/`](docs/examples/sendagaya-shino/)); copyrighted models stay in local-only validation runs.
 
 Local MCglTF builds override Maven during capture and GameTest:
 
