@@ -1,6 +1,6 @@
 Play as your own VRM avatar in Minecraft Java. Celerant imports self-contained `.vrm` models from VRoid Studio or any VRM 0.x / 1.0 tool and uses them as your local player model on **Fabric** and **NeoForge** for **Minecraft 26.3**. The optional **Paper 26.3** relay lets clients share avatars with other players on a server.
 
-![Sendagaya Shino in Minecraft with BSL 10.1.9 and Celerant toon shading](https://cdn.modrinth.com/data/ff5U1PHn/images/24473264c8d73ef4aa953201a10f125215d9d148.png)
+![Sendagaya Shino in Minecraft with BSL 10.1.9 and Celerant toon shading](https://raw.githubusercontent.com/westernbear/celerant/feat/minecraft-26.3/docs/images/example-shino-bsl.png)
 
 **Sendagaya Shino** (VRoid Project sample, CC0 1.0) with its derived toon sidecar, captured in Minecraft 26.3 / Iris 1.12.3 / MCglTF 26.3-2.5.1 with BSL 10.1.9 active at noon.
 
@@ -8,23 +8,23 @@ Play as your own VRM avatar in Minecraft Java. Celerant imports self-contained `
 
 | BSL 10.1.9 | Complementary Reimagined r5.10.1 | Complementary Unbound r5.10.1 |
 | --- | --- | --- |
-| ![Sendagaya Shino with BSL 10.1.9](https://cdn.modrinth.com/data/ff5U1PHn/images/24473264c8d73ef4aa953201a10f125215d9d148.png) | ![Sendagaya Shino with Complementary Reimagined r5.10.1](https://cdn.modrinth.com/data/ff5U1PHn/images/d129689387a5fa2af2ee256fea053b31746ebdc0.png) | ![Sendagaya Shino with Complementary Unbound r5.10.1](https://cdn.modrinth.com/data/ff5U1PHn/images/2b2009f6e5be9dfde30c419f383a966c09b14037.png) |
+| ![Sendagaya Shino with BSL 10.1.9](https://raw.githubusercontent.com/westernbear/celerant/feat/minecraft-26.3/docs/images/example-shino-bsl.png) | ![Sendagaya Shino with Complementary Reimagined r5.10.1](https://raw.githubusercontent.com/westernbear/celerant/feat/minecraft-26.3/docs/images/example-shino-reimagined.png) | ![Sendagaya Shino with Complementary Unbound r5.10.1](https://raw.githubusercontent.com/westernbear/celerant/feat/minecraft-26.3/docs/images/example-shino-unbound.png) |
 
-![Sendagaya Shino with Celerant toon shading off, BSL 10.1.9](https://cdn.modrinth.com/data/ff5U1PHn/images/795f6f0d6db42f5ee8719cd0f0bca5bf2f481f83.png)
+![Sendagaya Shino with Celerant toon shading off, BSL 10.1.9](https://raw.githubusercontent.com/westernbear/celerant/feat/minecraft-26.3/docs/images/example-shino-toon-off.png)
 
 Toon shading **OFF** (same camera and pose, BSL 10.1.9) for comparison.
 
 ## Time of day and motion
 
-![Sendagaya Shino at morning, noon, sunset, and night in Minecraft](https://cdn.modrinth.com/data/ff5U1PHn/images/9ec74ed53a7ba99e012867477c29a1885d13316e.png)
+![Sendagaya Shino at morning, noon, sunset, and night in Minecraft](https://raw.githubusercontent.com/westernbear/celerant/feat/minecraft-26.3/docs/images/example-shino-times-of-day.png)
 
 Morning, noon, sunset, and night with BSL 10.1.9 active.
 
-![Sendagaya Shino walking and jumping in Minecraft](https://cdn.modrinth.com/data/ff5U1PHn/images/adbdb7bc0b0d8599913e3a8a32ba8391d5329a7d.gif)
+![Sendagaya Shino walking and jumping in Minecraft](https://raw.githubusercontent.com/westernbear/celerant/feat/minecraft-26.3/docs/images/example-shino-motion.gif)
 
 Walking and jumping in third person with BSL 10.1.9 active.
 
-![Sendagaya Shino through a Minecraft day and night cycle](https://cdn.modrinth.com/data/ff5U1PHn/images/04951c493b14dd9f565d657d714a61c0c2ecc2a6.gif)
+![Sendagaya Shino through a Minecraft day and night cycle](https://raw.githubusercontent.com/westernbear/celerant/feat/minecraft-26.3/docs/images/example-shino-daynight.gif)
 
 A full day/night cycle with BSL 10.1.9 active.
 
