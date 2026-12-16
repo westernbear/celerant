@@ -2,8 +2,9 @@
 
 ## 1.3.3
 
-- Require MCglTF 26.3-2.5.3, which bundles the public `com.modularmods.mcgltf.api` classes into the Fabric and NeoForge loader JARs. This fixes startup `NoClassDefFoundError: com/modularmods/mcgltf/api/MCglTFApi` when only the MCglTF loader JAR is installed.
-- Refresh the gallery captures with the toon shader fixes in MCglTF 26.3-2.5.3.
+- Require MCglTF 26.3-2.5.4. It bundles the public `com.modularmods.mcgltf.api` classes into the Fabric and NeoForge loader JARs, fixing startup `NoClassDefFoundError: com.modularmods/mcgltf/api/MCglTFApi` when only the MCglTF loader JAR is installed.
+- MCglTF 26.3-2.5.4 renders character color, depth, rim, and rim-mask targets at 4x supersampling and resolves them into the main target, so inverted-hull outlines and depth-derived rim light are anti-aliased instead of stair-stepped.
+- Refresh the README, Modrinth, and CurseForge gallery with 2560x1440 QHD captures from MCglTF 26.3-2.5.4 / Celerant 1.3.3, including new 2560x1440 stills, a time-of-day collage, a 960x540 motion GIF, and a 1280x720 day/night GIF.
 
 ## 1.3.2
 

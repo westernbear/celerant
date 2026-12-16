@@ -2,7 +2,7 @@ Play as your own VRM avatar in Minecraft Java. Celerant imports self-contained `
 
 ![Sendagaya Shino in Minecraft with BSL 10.1.9 and Celerant toon shading](https://raw.githubusercontent.com/westernbear/celerant/feat/minecraft-26.3/docs/images/example-shino-bsl.png)
 
-**Sendagaya Shino** (VRoid Project sample, CC0 1.0) with its derived toon sidecar, captured in Minecraft 26.3 / Iris 1.12.3 / MCglTF 26.3-2.5.1 with BSL 10.1.9 active at noon.
+**Sendagaya Shino** (VRoid Project sample, CC0 1.0) with its derived toon sidecar, captured in Minecraft 26.3 / Iris 1.12.3 / MCglTF 26.3-2.5.4 with BSL 10.1.9 active at noon.
 
 ## ShaderPack gallery
 
@@ -44,7 +44,7 @@ A full day/night cycle with BSL 10.1.9 active.
 
 - **Minecraft Java 26.3** and **Java 25**.
 - **Fabric Loader 0.19.5+** or **NeoForge 26.3.0.119+**.
-- **MCglTF 26.3-2.5.3 (Celerant-compatible build)** for both loaders. Use the JARs from the [westernbear/MCglTF release](https://github.com/westernbear/MCglTF/releases/tag/v26.3-2.5.3); other MCglTF builds do not include the ToonShader API Celerant needs.
+- **MCglTF 26.3-2.5.4 (Celerant-compatible build)** for both loaders. Use the JARs from the [westernbear/MCglTF release](https://github.com/westernbear/MCglTF/releases/tag/v26.3-2.5.4); other MCglTF builds do not include the ToonShader API Celerant needs.
 - **Paper 26.3** and **Java 25** for the optional server relay.
 
 ### Fabric
@@ -54,13 +54,13 @@ Install these alongside `Celerant-Fabric-*.jar`:
 - [Fabric API](https://modrinth.com/mod/fabric-api)
 - [Iris](https://modrinth.com/mod/iris) with [Sodium](https://modrinth.com/mod/sodium)
 - [OneConfig](https://modrinth.com/mod/oneconfig)
-- [MCglTF Fabric 26.3-2.5.3](https://github.com/westernbear/MCglTF/releases/tag/v26.3-2.5.3)
+- [MCglTF Fabric 26.3-2.5.4](https://github.com/westernbear/MCglTF/releases/tag/v26.3-2.5.4)
 
 Fabric requires Iris and OneConfig for startup. ShaderPacks can stay disabled when loading an avatar.
 
 ### NeoForge
 
-Install `Celerant-NeoForge-*.jar` with [MCglTF NeoForge 26.3-2.5.3](https://github.com/westernbear/MCglTF/releases/tag/v26.3-2.5.3).
+Install `Celerant-NeoForge-*.jar` with [MCglTF NeoForge 26.3-2.5.4](https://github.com/westernbear/MCglTF/releases/tag/v26.3-2.5.4).
 
 [Iris](https://modrinth.com/mod/iris) and [Sodium](https://modrinth.com/mod/sodium) are optional and only needed for toon shading with a ShaderPack.
 
