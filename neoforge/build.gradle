@@ -105,7 +105,7 @@ sourceSets.configureEach {
 ext.celerantLoaderName = 'NeoForge'
 ext.celerantModrinthRequired = []
 ext.celerantModrinthOptional = ['iris']
-ext.celerantCurseForgeRequirements = ['1875965']
+ext.celerantCurseForgeRequirements = ['mcgltf-with-vrm']
 ext.celerantCurseForgeOptional = ['irisshaders']
 // Must match the ModDev clientGameTest run gameDirectory above.
 ext.irisGameTestDir = layout.projectDirectory.dir('runs/clientGameTest').asFile

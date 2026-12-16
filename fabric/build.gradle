@@ -96,7 +96,7 @@ sourceSets.configureEach {
 ext.celerantLoaderName = 'Fabric'
 ext.celerantModrinthRequired = ['fabric-api', 'iris', 'oneconfig']
 ext.celerantModrinthOptional = []
-ext.celerantCurseForgeRequirements = ['fabric-api', 'irisshaders', 'oneconfig', '1875965']
+ext.celerantCurseForgeRequirements = ['fabric-api', 'irisshaders', 'oneconfig', 'mcgltf-with-vrm']
 ext.celerantCurseForgeOptional = []
 // Must match Loom's clientGameTest run directory.
 ext.irisGameTestDir = layout.buildDirectory.dir('run/clientGameTest').get().asFile
