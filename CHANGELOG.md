@@ -1,7 +1,9 @@
 # Changelog
 
-## Unreleased
+## 1.3.2
 
+- Require MCglTF 26.3-2.5.2 with smooth-normal interior toon shading, viewport-scaled screen-space outlines, fixed inverted-hull outline culling, derivative-antialiased face SDF, and `faceShadowOffset` parity between the in-game and offline toon asset generators.
+- Re-validate BSL 10.1.9, Complementary Reimagined r5.10.1, and Complementary Unbound r5.10.1 in separate fresh JVMs on Minecraft 26.3 / Iris 1.12.3: source ZIP hashes intact, `patched_entity_programs=0/30`, restored stability `1.000`, and toon signal true on all three packs.
 - Extend the public `VrmAvatarHandle` API with simultaneous expression mixes (`setExpressions`/`clearExpressions`), manual humanoid pose overrides with optional per-bone local translation deltas (`setPose(euler, translations)`/`clearPose`), actual rest-pose `skeletonProfile()` joints for accurate two-bone IK calibration, and spring-bone physics toggling (`springBonesEnabled`/`setSpringBonesEnabled`).
 - `VrmRig.applyPoseOverride` applies pose translation deltas through a stable per-bone translation slot while restoring rest transforms on clear/unload; `skeletonProfile()` returns canonical avatar-local joint positions after the arm-down stance.
 - `VrmRuntime.setExpressionMix` applies additive VRM morph layers and honours VRM 1.0 `isBinary`, `overrideMouth`, `overrideBlink` and `overrideLookAt` (`block`/`blend`) rules between emotion and procedural lip-sync/blink/gaze groups.
