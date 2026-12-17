@@ -723,7 +723,9 @@ public final class VrmRuntime {
 		io.github.westernbear.celerant.client.physics.BoneClothSimulator newSprings;
 		try {
 			Path sidecar = sidecarFor(parsed.path());
-			newModel = new RenderedGltfModel(newCleanup, parsed.gltfModel(), sidecar);
+			try (var sharing = Boolean.getBoolean("celerant.disableSharedSkinning") ? null : SharedSkinning.open()) {
+				newModel = new RenderedGltfModel(newCleanup, parsed.gltfModel(), sidecar);
+			}
 			newRig = VrmRig.create(parsed.gltfModel(), parsed.humanoid());
 			newSprings = parsed.springBones();
 		} catch (RuntimeException exception) {

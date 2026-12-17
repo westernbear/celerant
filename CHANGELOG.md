@@ -1,5 +1,12 @@
 # Changelog
 
+## 1.3.4
+
+- Reuse the same CPU-skinned vertex stream across materials when their inputs, current pose, and expression weights match. This reduces repeated deformation and render-thread heap allocation on compatible avatars, especially models with many material splits. Material draws, GPU skinning, and per-material toon geometry are unchanged.
+- Reuse stable collider transforms within each spring bone simulation step. Colliders affected by other springs retain their original evaluation order.
+- In a third-person walking test with Sendagaya Shino, measured CPU deformation dropped from 67 streams per frame to three. Gains depend on the avatar and render path.
+- Requires Minecraft 26.3, Java 25, and MCglTF 26.3-2.5.4.
+
 ## 1.3.3
 
 - Require MCglTF 26.3-2.5.4. It bundles the public `com.modularmods.mcgltf.api` classes into the Fabric and NeoForge loader JARs, fixing startup `NoClassDefFoundError: com.modularmods/mcgltf/api/MCglTFApi` when only the MCglTF loader JAR is installed.
