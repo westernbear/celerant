@@ -9,10 +9,22 @@ case "$loader" in
 esac
 
 export SDL_VIDEO_DRIVER=x11 LIBGL_ALWAYS_SOFTWARE=1 GALLIUM_DRIVER=llvmpipe
-export VK_DRIVER_FILES=${VK_DRIVER_FILES:-/usr/share/vulkan/icd.d/lvp_icd.x86_64.json}
+# Mesa packages use an architecture suffix on older Ubuntu releases only.
+if [[ -z "${VK_DRIVER_FILES:-}" ]]; then
+  for manifest in /usr/share/vulkan/icd.d/lvp_icd.json "/usr/share/vulkan/icd.d/lvp_icd.$(uname -m).json"; do
+    if [[ -r "$manifest" ]]; then
+      VK_DRIVER_FILES="$manifest"
+      break
+    fi
+  done
+fi
+export VK_DRIVER_FILES
 unset VK_ICD_FILENAMES
 
-test -r "$VK_DRIVER_FILES" || { echo "Mesa Lavapipe ICD not found: $VK_DRIVER_FILES" >&2; exit 1; }
+test -r "${VK_DRIVER_FILES:-}" || {
+  echo "Mesa Lavapipe ICD not found: ${VK_DRIVER_FILES:-/usr/share/vulkan/icd.d/lvp_icd[.*].json}" >&2
+  exit 1
+}
 # An explicit usable runtime directory avoids default failures in Vulkan WSI tools.
 xruntime=$(mktemp -d)
 trap 'rm -rf -- "$xruntime"' EXIT
