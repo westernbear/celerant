@@ -137,13 +137,21 @@ public final class BoneClothGraph {
 		return worlds;
 	}
 
-	private void refreshColliderWorlds() {
-		for (int i = 0; i < colliders.size(); i++) {
-			colliderWorlds[i].set(colliders.get(i).node().computeGlobalTransform(matScratch));
+	void collectWriters(Set<NodeModel> writers) {
+		for (int i = 0; i < nodes.length; i++) {
+			if (writable[i]) {
+				writers.add(nodes[i]);
+			}
 		}
 	}
 
-	void step(float dt) {
+	private void refreshColliderWorlds(ColliderWorlds shared) {
+		for (int i = 0; i < colliders.size(); i++) {
+			shared.read(colliders.get(i).node(), matScratch, colliderWorlds[i]);
+		}
+	}
+
+	void step(float dt, ColliderWorlds shared) {
 		if (nodes.length < 2) {
 			return;
 		}
@@ -160,7 +168,7 @@ public final class BoneClothGraph {
 		}
 		prevGlobalValid = false;
 		if (colliderWorlds != null) {
-			refreshColliderWorlds();
+			refreshColliderWorlds(shared);
 		}
 		// Root → tip so each child sees parent spring rotations already written.
 		for (int joint = 0; joint < nodes.length - 1; joint++) {

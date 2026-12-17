@@ -10,11 +10,13 @@ public final class BoneClothSimulator {
 	private static final int MAX_STEPS_PER_FRAME = 2;
 
 	private final List<BoneClothGraph> graphs;
+	private final ColliderWorlds colliderWorlds;
 	private boolean enabled = true;
 	private float accumulator;
 
 	BoneClothSimulator(List<BoneClothGraph> graphs) {
 		this.graphs = List.copyOf(graphs);
+		colliderWorlds = new ColliderWorlds(this.graphs);
 	}
 
 	public static BoneClothSimulator empty() {
@@ -68,11 +70,12 @@ public final class BoneClothSimulator {
 	}
 
 	private void stepOnce(float dt, Set<NodeModel> culledJoints) {
+		colliderWorlds.nextStep();
 		for (BoneClothGraph graph : graphs) {
 			if (culledJoints != null && !culledJoints.isEmpty() && graph.isFullyCulled(culledJoints)) {
 				continue;
 			}
-			graph.step(dt);
+			graph.step(dt, colliderWorlds);
 		}
 	}
 }
