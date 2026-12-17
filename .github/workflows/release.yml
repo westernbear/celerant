@@ -3,42 +3,64 @@ name: Release
 on:
   push:
     tags: ["v*"]
+    branches: ["release/github-v*"]
 
 permissions:
-  contents: write
+  contents: read
 
 jobs:
   version:
     runs-on: ubuntu-24.04
     timeout-minutes: 5
+    permissions:
+      contents: read
+      actions: read
     outputs:
       version: ${{ steps.version.outputs.version }}
       minecraft: ${{ steps.version.outputs.minecraft }}
       java: ${{ steps.version.outputs.java }}
+      tag: ${{ steps.version.outputs.tag }}
     steps:
       - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
       - name: Verify release version
         id: version
         shell: bash
+        env:
+          DEFAULT_BRANCH: ${{ github.event.repository.default_branch }}
+          GH_TOKEN: ${{ github.token }}
         run: |
-          version="${GITHUB_REF_NAME#v}"
+          tag="${GITHUB_REF_NAME#release/github-}"
+          version="${tag#v}"
+          if [[ "$GITHUB_REF_TYPE" == branch ]]; then
+            # This GitHub-only path must publish an already merged and tested default-branch commit.
+            default_head=$(gh api "repos/$GITHUB_REPOSITORY/git/ref/heads/$DEFAULT_BRANCH" --jq .object.sha)
+            [[ "$GITHUB_SHA" == "$default_head" ]] || { echo "Release branch must match default branch HEAD"; exit 1; }
+            encoded_branch=$(jq -nr --arg b "$DEFAULT_BRANCH" '$b|@uri')
+            ci_count=$(gh api "repos/$GITHUB_REPOSITORY/actions/workflows/build.yml/runs?head_sha=$GITHUB_SHA&branch=$encoded_branch&event=push&status=success" --jq .total_count)
+            [[ "$ci_count" =~ ^[1-9][0-9]*$ ]] || { echo "Default-branch CI must pass before a GitHub-only release"; exit 1; }
+            [[ "$tag" =~ ^v[0-9]+\.[0-9]+\.[0-9]+-(alpha|beta|rc)[0-9]+$ ]] || { echo "GitHub-only releases must be prereleases"; exit 1; }
+          fi
           grep -qxF "version=$version" gradle.properties
           minecraft=$(grep '^minecraft_version=' gradle.properties | cut -d= -f2-)
           java=$(grep '^java_version=' gradle.properties | cut -d= -f2-)
           test -n "$minecraft"
           test -n "$java"
-          printf 'version=%s\nminecraft=%s\njava=%s\n' "$version" "$minecraft" "$java" >> "$GITHUB_OUTPUT"
+          printf 'version=%s\nminecraft=%s\njava=%s\ntag=%s\n' "$version" "$minecraft" "$java" "$tag" >> "$GITHUB_OUTPUT"
 
   fabric:
     needs: version
     runs-on: ubuntu-24.04
     timeout-minutes: 60
     env:
-      MODRINTH_ACCESS_TOKEN: ${{ secrets.MODRINTH_ACCESS_TOKEN }}
-      CURSEFORGE_API_TOKEN: ${{ secrets.CURSEFORGE_API_TOKEN }}
+      MODRINTH_ACCESS_TOKEN: ${{ github.ref_type == 'tag' && secrets.MODRINTH_ACCESS_TOKEN || '' }}
+      CURSEFORGE_API_TOKEN: ${{ github.ref_type == 'tag' && secrets.CURSEFORGE_API_TOKEN || '' }}
       CURSEFORGE_PROJECT_ID: ${{ vars.CURSEFORGE_PROJECT_ID }}
     steps:
       - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
       - uses: actions/setup-java@v5
         with:
           distribution: temurin
@@ -77,14 +99,14 @@ jobs:
           path: release/fabric/*.jar
           if-no-files-found: error
       - name: Publish Fabric to CurseForge
-        if: ${{ env.CURSEFORGE_API_TOKEN != '' && env.CURSEFORGE_PROJECT_ID != '' }}
+        if: ${{ github.ref_type == 'tag' && env.CURSEFORGE_API_TOKEN != '' && env.CURSEFORGE_PROJECT_ID != '' }}
         run: |
           ./gradlew :fabric:curseforge --no-daemon --stacktrace \
             -PlocalMcgltfApi="$LOCAL_MCGLTF_API" \
             -PlocalMcgltfCommon="$LOCAL_MCGLTF_COMMON" \
             -PlocalMcgltfFabric="$LOCAL_MCGLTF_FABRIC"
       - name: Publish Fabric to Modrinth
-        if: ${{ env.MODRINTH_ACCESS_TOKEN != '' }}
+        if: ${{ github.ref_type == 'tag' && env.MODRINTH_ACCESS_TOKEN != '' }}
         run: |
           ./gradlew :fabric:modrinth --no-daemon --stacktrace \
             -PlocalMcgltfApi="$LOCAL_MCGLTF_API" \
@@ -96,11 +118,13 @@ jobs:
     runs-on: ubuntu-24.04
     timeout-minutes: 60
     env:
-      MODRINTH_ACCESS_TOKEN: ${{ secrets.MODRINTH_ACCESS_TOKEN }}
-      CURSEFORGE_API_TOKEN: ${{ secrets.CURSEFORGE_API_TOKEN }}
+      MODRINTH_ACCESS_TOKEN: ${{ github.ref_type == 'tag' && secrets.MODRINTH_ACCESS_TOKEN || '' }}
+      CURSEFORGE_API_TOKEN: ${{ github.ref_type == 'tag' && secrets.CURSEFORGE_API_TOKEN || '' }}
       CURSEFORGE_PROJECT_ID: ${{ vars.CURSEFORGE_PROJECT_ID }}
     steps:
       - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
       - uses: actions/setup-java@v5
         with:
           distribution: temurin
@@ -141,14 +165,14 @@ jobs:
           path: release/neoforge/*.jar
           if-no-files-found: error
       - name: Publish NeoForge to CurseForge
-        if: ${{ env.CURSEFORGE_API_TOKEN != '' && env.CURSEFORGE_PROJECT_ID != '' }}
+        if: ${{ github.ref_type == 'tag' && env.CURSEFORGE_API_TOKEN != '' && env.CURSEFORGE_PROJECT_ID != '' }}
         run: |
           ./gradlew :neoforge:curseforge --no-daemon --stacktrace \
             -PlocalMcgltfApi="$LOCAL_MCGLTF_API" \
             -PlocalMcgltfCommon="$LOCAL_MCGLTF_COMMON" \
             -PlocalMcgltfNeoForge="$LOCAL_MCGLTF_NEOFORGE"
       - name: Publish NeoForge to Modrinth
-        if: ${{ env.MODRINTH_ACCESS_TOKEN != '' }}
+        if: ${{ github.ref_type == 'tag' && env.MODRINTH_ACCESS_TOKEN != '' }}
         run: |
           ./gradlew :neoforge:modrinth --no-daemon --stacktrace \
             -PlocalMcgltfApi="$LOCAL_MCGLTF_API" \
@@ -160,9 +184,11 @@ jobs:
     runs-on: ubuntu-24.04
     timeout-minutes: 15
     env:
-      MODRINTH_ACCESS_TOKEN: ${{ secrets.MODRINTH_ACCESS_TOKEN }}
+      MODRINTH_ACCESS_TOKEN: ${{ github.ref_type == 'tag' && secrets.MODRINTH_ACCESS_TOKEN || '' }}
     steps:
       - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
       - uses: actions/setup-java@v5
         with:
           distribution: temurin
@@ -177,7 +203,7 @@ jobs:
           path: celerant-paper/build/libs/Celerant-Paper-*.jar
           if-no-files-found: error
       - name: Publish Paper to Modrinth
-        if: ${{ env.MODRINTH_ACCESS_TOKEN != '' }}
+        if: ${{ github.ref_type == 'tag' && env.MODRINTH_ACCESS_TOKEN != '' }}
         run: ./gradlew -p celerant-paper modrinth --no-daemon --stacktrace
 
   api:
@@ -186,6 +212,8 @@ jobs:
     timeout-minutes: 30
     steps:
       - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
       - uses: actions/setup-java@v5
         with:
           distribution: temurin
@@ -217,6 +245,8 @@ jobs:
           if-no-files-found: error
 
   publish:
+    permissions:
+      contents: write
     needs: [version, fabric, neoforge, paper, api]
     runs-on: ubuntu-24.04
     timeout-minutes: 15
@@ -256,11 +286,12 @@ jobs:
           GH_TOKEN: ${{ github.token }}
           GH_REPO: ${{ github.repository }}
           VERSION: ${{ needs.version.outputs.version }}
+          RELEASE_TAG: ${{ needs.version.outputs.tag }}
           MINECRAFT_VERSION: ${{ needs.version.outputs.minecraft }}
           JAVA_VERSION: ${{ needs.version.outputs.java }}
         shell: bash
         run: |
-          guide="https://github.com/$GH_REPO/blob/$GITHUB_REF_NAME/docs/README.md"
+          guide="https://github.com/$GH_REPO/blob/$RELEASE_TAG/docs/README.md"
           notes=$(cat <<EOF
           ## Install
 
@@ -274,17 +305,22 @@ jobs:
 
           ## Changes
 
-          See the [changelog](https://github.com/$GH_REPO/blob/$GITHUB_REF_NAME/CHANGELOG.md) for compatibility notes and changes.
+          See the [changelog](https://github.com/$GH_REPO/blob/$RELEASE_TAG/CHANGELOG.md) for compatibility notes and changes.
           EOF
           )
           args=(
-            "$GITHUB_REF_NAME"
+            "$RELEASE_TAG"
             release/dist/*.jar
             release/dist/SHA256SUMS.txt
-            --verify-tag
             --generate-notes
             --notes "$notes"
             --title "Celerant $VERSION"
           )
+          if [[ "$GITHUB_REF_TYPE" == tag ]]; then
+            args+=(--verify-tag)
+          else
+            # Creating the tag with this workflow token does not trigger the tag workflow.
+            args+=(--target "$GITHUB_SHA")
+          fi
           [[ "$VERSION" == *-*alpha* || "$VERSION" == *-*beta* || "$VERSION" == *-*rc* ]] && args+=(--prerelease)
           gh release create "${args[@]}"

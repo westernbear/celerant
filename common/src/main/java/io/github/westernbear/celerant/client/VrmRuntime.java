@@ -88,6 +88,8 @@ public final class VrmRuntime {
 
 	private RenderedGltfModel model;
 	private VrmRig rig;
+	private final VivecraftTracking tracking = new VivecraftTracking();
+	private VrFrame lastTracked;
 	private io.github.westernbear.celerant.client.physics.BoneClothSimulator springBones =
 		io.github.westernbear.celerant.client.physics.BoneClothSimulator.empty();
 	private RenderedGltfModel.RenderView firstPersonView = RenderedGltfModel.FULL_VIEW;
@@ -127,6 +129,7 @@ public final class VrmRuntime {
 			return;
 		}
 		INSTANCE.initialized = true;
+		INSTANCE.tracking.initialize(Services.PLATFORM::isModLoaded);
 		Services.PLATFORM.registerCollectSubmits(INSTANCE::render);
 	}
 
@@ -185,6 +188,7 @@ public final class VrmRuntime {
 			return false;
 		}
 		this.scale = scale;
+		tracking.clear();
 		return true;
 	}
 
@@ -214,6 +218,10 @@ public final class VrmRuntime {
 		}
 		boolean changed = enabled != avatarEnabled;
 		avatarEnabled = enabled;
+		if (!enabled) {
+			lastTracked = null;
+			tracking.clear();
+		}
 		if (!enabled && posePrepared && rig != null) {
 			rig.restore();
 			posePrepared = false;
@@ -260,11 +268,36 @@ public final class VrmRuntime {
 		return isLocalAvatarActive() && client.player != null && state.id == client.player.getId();
 	}
 
+	private VivecraftTracking.View trackedView() {
+		if (!isLocalAvatarActive() || poseOverride != null) return null;
+		Minecraft client = Minecraft.getInstance();
+		if (client.player == null || client.level == null || client.getCameraEntity() != client.player) return null;
+		return tracking.view(vrm0, scale);
+	}
+
+	public boolean hasTrackedHands() {
+		var view = trackedView();
+		return view != null && view.firstPerson();
+	}
+
+	void setTrackingEnabled(boolean enabled) {
+		tracking.setEnabled(enabled);
+	}
+
+	String trackingStatus() {
+		if (!isLocalAvatarActive()) return "avatar inactive";
+		if (poseOverride != null) return "manual pose";
+		return tracking.status();
+	}
+
 	public void submitPlayer(AvatarRenderState state, PlayerModel playerModel, PoseStack poseStack,
 		SubmitNodeCollector collector) {
 		if (!shouldReplacePlayer(state) || state.isInvisible || state.isSpectator || model.renderedGltfScenes.isEmpty()) {
 			return;
 		}
+		// The VR path submits once in the level callback. Vivecraft's entity renderer
+		// replaces the vanilla body yaw, so do not compose its setupRotations a second time.
+		if (trackedView() != null) return;
 		playerModel.setupAnim(state);
 		submitPosed(state, playerModel, poseStack, collector, thirdPersonView, null);
 	}
@@ -501,7 +534,9 @@ public final class VrmRuntime {
 
 	private void render(LevelRenderBridge context) {
 		if (isLocalAvatarActive()) {
-			renderFirstPerson(context);
+			var vr = trackedView();
+			if (vr != null) renderTracked(context, vr);
+			else renderFirstPerson(context);
 			return;
 		}
 		renderPlaced(context);
@@ -567,6 +602,47 @@ public final class VrmRuntime {
 			new AABB(x - radius, y - radius, z - radius, x + radius, y + radius, z + radius));
 	}
 
+	private void renderTracked(LevelRenderBridge context, VivecraftTracking.View vr) {
+		Minecraft client = Minecraft.getInstance();
+		CameraRenderState camera = context.cameraRenderState();
+		PoseStack stack = context.poseStack();
+		if (camera == null || camera.pos == null || stack == null || model.renderedGltfScenes.isEmpty()) return;
+		float partialTick = client.getDeltaTracker().getGameTimeDeltaPartialTick(true);
+		@SuppressWarnings("unchecked")
+		AvatarRenderer<AbstractClientPlayer> renderer = (AvatarRenderer<AbstractClientPlayer>) (Object) client
+			.getEntityRenderDispatcher().getRenderer(client.player);
+		AvatarRenderState state = renderer.createRenderState(client.player, partialTick);
+		if (state.isInvisible || state.isSpectator) return;
+		VrFrame frame = vr.frame();
+		RenderedGltfModel.RenderView view = vr.firstPerson() ? firstPersonView : thirdPersonView;
+		if (!posePrepared || lastTracked != frame) {
+			rig.applyTracking(frame, firstPersonAnchor, state.walkAnimationPos, state.walkAnimationSpeed);
+			lastTracked = frame;
+			posePrepared = true;
+			poseAnchorFrameNs = Long.MIN_VALUE;
+			// The existing network protocol sends locomotion only, never device coordinates.
+			boolean airborne = !client.player.onGround() && !state.isInWater && !state.isPassenger;
+			io.github.westernbear.celerant.client.net.CelerantNetworking.broadcastLoco(
+				localLocoParams(client.player, state, airborne));
+			springBones.step(client.getDeltaTracker().getGameTimeDeltaTicks() / 20f, view.hiddenJoints());
+		}
+		stack.pushPose();
+		try {
+			positionTracking(stack, frame, camera.pos);
+			model.renderedGltfScenes.get(sceneIndex).submit(stack, context.submitNodeCollector(),
+				state.lightCoords, vrmOverlay(), view);
+		} finally {
+			stack.popPose();
+		}
+	}
+
+	static void positionTracking(PoseStack stack, VrFrame frame, Vec3 camera) {
+		// Keep eye separation: the head center is common, the camera is per render pass.
+		stack.translate(frame.origin().subtract(camera));
+		stack.rotate(frame.worldFromModel());
+		stack.scale(frame.scale(), frame.scale(), frame.scale());
+	}
+
 	private void renderFirstPerson(LevelRenderBridge context) {
 		Minecraft client = Minecraft.getInstance();
 		if (client.player == null || client.level == null || client.getCameraEntity() != client.player
@@ -608,7 +684,8 @@ public final class VrmRuntime {
 	private void submitPosed(AvatarRenderState state, PlayerModel playerModel, PoseStack poseStack,
 		SubmitNodeCollector collector, RenderedGltfModel.RenderView view, FirstPersonAnchor cameraAnchor) {
 		long frameNs = Minecraft.getInstance().getFrameTimeNs();
-		if (!posePrepared || frameNs != lastPoseFrameNs) {
+		if (!posePrepared || lastTracked != null || frameNs != lastPoseFrameNs) {
+			lastTracked = null;
 			preparePose(state, playerModel, view);
 			lastPoseFrameNs = frameNs;
 			posePrepared = true;
@@ -778,6 +855,8 @@ public final class VrmRuntime {
 		lastPoseFrameNs = Long.MIN_VALUE;
 		poseAnchorFrameNs = Long.MIN_VALUE;
 		rig = null;
+		tracking.clear();
+		lastTracked = null;
 		springBones = io.github.westernbear.celerant.client.physics.BoneClothSimulator.empty();
 		firstPersonView = RenderedGltfModel.FULL_VIEW;
 		thirdPersonView = RenderedGltfModel.FULL_VIEW;
@@ -1062,7 +1141,19 @@ public final class VrmRuntime {
 		JsonObject rawOffset = nodeIndexed
 			? object(object(vrm1, "lookAt"), "offsetFromHeadBone")
 			: object(firstPerson, "firstPersonBoneOffset");
-		if (rawOffset != null) {
+		JsonArray vector = nodeIndexed ? array(object(vrm1, "lookAt"), "offsetFromHeadBone") : null;
+		if (vector != null) {
+			// VRM 1.0 uses a glTF-local [x,y,z], not the legacy Unity-space object.
+			if (vector.size() != 3) throw new IOException("invalid VRM lookAt offset");
+			offset = new float[3];
+			for (int i = 0; i < 3; i++) {
+				JsonElement value = vector.get(i);
+				if (!value.isJsonPrimitive() || !value.getAsJsonPrimitive().isNumber()
+					|| !Float.isFinite(offset[i] = value.getAsFloat())) {
+					throw new IOException("invalid VRM lookAt offset");
+				}
+			}
+		} else if (rawOffset != null) {
 			float[] parsed = {
 				decimal(rawOffset, "x", 0.0F), decimal(rawOffset, "y", 0.0F), -decimal(rawOffset, "z", 0.0F)
 			};

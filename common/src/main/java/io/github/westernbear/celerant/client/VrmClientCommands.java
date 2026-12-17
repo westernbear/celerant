@@ -26,16 +26,14 @@ public final class VrmClientCommands {
 		int error(S source, String message);
 	}
 
-	private static boolean registered;
-
 	private VrmClientCommands() {
 	}
 
 	public static <S> void register(CommandDispatcher<S> dispatcher, Source<S> source) {
-		if (registered) {
-			return;
-		}
-		registered = true;
+		// NeoForge rebuilds its dispatcher when the server command tree arrives.
+		// A process-wide flag drops every client command after that first rebuild.
+		var existing = dispatcher.getRoot().getChild("celerant");
+		if (existing != null && existing.getChild("vrm") != null) return;
 		dispatcher.register(
 			source.literal("celerant").then(source.literal("vrm")
 				.then(source.literal("load")
@@ -97,6 +95,14 @@ public final class VrmClientCommands {
 							.executes(context -> setExpression(source, context.getSource(),
 								StringArgumentType.getString(context, "name"),
 								FloatArgumentType.getFloat(context, "weight"))))))
+				.then(source.literal("tracking")
+					.executes(context -> feedback(source, context.getSource(),
+						"Vivecraft: " + VrmRuntime.getInstance().trackingStatus()))
+					.then(source.argument("enabled", BoolArgumentType.bool()).executes(context -> {
+						boolean enabled = BoolArgumentType.getBool(context, "enabled");
+						VrmRuntime.getInstance().setTrackingEnabled(enabled);
+						return feedback(source, context.getSource(), "VR tracking " + (enabled ? "enabled" : "disabled"));
+					})))
 				.then(source.literal("remotes").executes(context ->
 					feedback(source, context.getSource(), RemoteLocoApplicator.summarize())))
 				.then(source.literal("info").executes(context ->

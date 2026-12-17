@@ -1,5 +1,12 @@
 # Changelog
 
+## 1.4.0-beta1
+
+- Add optional Vivecraft 26.3-1.3.19 tracking through Architectury API 22.1.7 on Fabric and NeoForge. The local VRM uses the headset and hand controllers, optionally adds waist and feet, and uses knee and elbow positions when Vivecraft reports them.
+- Preserve ordinary animation without Vivecraft. Fall back to three-point estimates when a waist or foot target is unavailable, or to ordinary animation when the head or a hand is unavailable. Use `/celerant vrm tracking` to check the mode and `/celerant vrm tracking false` to disable it for the session.
+- Keep existing VRM loading and preserve arm and leg lengths during retargeting. Read VRM 1.0 head-local eye offset arrays. Fix NeoForge client command registration after rebuilding the dispatcher.
+- This is a prerelease. Verified with Vivecraft NullVR and synthetic positions in running Fabric and NeoForge clients, with VRM 0.x and 1.0. Physical headsets and trackers, individual finger motion and remote avatar tracking are outside this verification.
+
 ## 1.3.3
 
 - Require MCglTF 26.3-2.5.4. It bundles the public `com.modularmods.mcgltf.api` classes into the Fabric and NeoForge loader JARs, fixing startup `NoClassDefFoundError: com.modularmods/mcgltf/api/MCglTFApi` when only the MCglTF loader JAR is installed.

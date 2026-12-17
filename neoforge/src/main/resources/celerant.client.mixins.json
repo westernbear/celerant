@@ -5,6 +5,7 @@
 	"client": [
 		"AvatarRendererAccessor",
 		"AvatarRendererMixin",
+		"VivecraftArmMixin",
 		"ItemInHandRendererMixin",
 		"LivingEntityRendererMixin",
 		"IrisFinalPassMixin",

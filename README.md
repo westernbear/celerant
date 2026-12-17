@@ -45,6 +45,26 @@ Use **Minecraft Java 26.3** with **Java 25**. Download the JAR for your loader f
 
 These guides cover local player replacement. The standard setup works without a server plugin. See the [player docs](docs/README.md) for the CC0 sample, troubleshooting, and multiplayer scope.
 
+## Optional Vivecraft tracking
+
+For Minecraft **26.3** add [Vivecraft 1.3.19](https://github.com/Vivecraft/VivecraftMod/releases/tag/26.3-1.3.19) and Architectury API 22.1.7 ([Fabric](https://modrinth.com/mod/architectury-api/version/BqvOgTp1) or [NeoForge](https://modrinth.com/mod/architectury-api/version/qsquQ3dx)) alongside the regular dependencies above. Use the same loader for all mods. Neither VR dependency is required for normal Celerant animation.
+
+1. Calibrate height and any full-body trackers in Vivecraft. Enter a world in VR.
+2. Load the same humanoid avatar as usual. For example, put a model in `celerant/models/avatar.vrm`, run `/celerant vrm load avatar.vrm`, wait for loading to finish and run `/celerant vrm avatar true`. The Fabric control center also works.
+3. Run `/celerant vrm tracking` for the current mode. Tracking defaults to on. Turn it off for the session with `/celerant vrm tracking false`, or back on with `/celerant vrm tracking true`. If the body is too large or small, adjust `/celerant vrm scale 1.0` to match your proportions. Use Vivecraft's third-person mirror to inspect the full body.
+
+| Vivecraft mode | Input and retargeting |
+| --- | --- |
+| 3-point | Headset and two controllers. The hips, torso lean, elbow/knee bends and steps are estimated. Seated mode uses Vivecraft's displayed hand positions. |
+| 6-point | Adds the waist and both feet. The arms and legs use two-link inverse kinematics with inferred bend directions. |
+| 10-point | Also uses elbow and knee positions to direct the joint bends. |
+
+Only the **local** avatar is driven from this pose. The existing multiplayer protocol does not relay tracker coordinates. A manual pose override takes priority. Missing waist or foot data falls back to three-point estimation; missing head or hand data returns to ordinary animation. Recovery uses new data, not a frozen pose.
+
+Vivecraft reports controller aim rather than individual finger joints or a calibrated palm. Body twists and limb roll are approximations. Bone lengths are preserved, so unreachable targets are clamped. Differing proportions can cause hand or eye offsets, and three devices cannot reliably distinguish sitting, kneeling and lying down. There is no foot collision or self-collision solver.
+
+The common JUnit tests include synthetic Vivecraft samples and forward-kinematic trajectories (`VrMotionTest`). They check rig matrices, segment lengths, reachable targets, continuity, and recovery, not real headset or tracker calibration.
+
 ## Model compatibility
 
 The `/celerant vrm` commands also work on Fabric. Commands load relative paths under `celerant/models/`. The Fabric file picker supports an explicitly selected `.vrm` anywhere on disk.

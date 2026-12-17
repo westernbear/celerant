@@ -14,6 +14,10 @@ java {
 
 repositories {
     maven {
+        url = 'https://maven.architectury.dev/'
+        content { includeGroup 'dev.architectury' }
+    }
+    maven {
         name = 'Polyfrost'
         url = 'https://repo.polyfrost.org/releases'
         content { includeGroup 'org.polyfrost.oneconfig' }
@@ -21,6 +25,14 @@ repositories {
 }
 
 dependencies {
+    // The loaders recompile common Java. Resolve only API signatures; never bundle VR mods.
+    if (project.name == 'common') {
+        compileOnly("dev.architectury:architectury:${architectury_version}:dev@jar") { transitive = false }
+    } else {
+        compileOnly("dev.architectury:architectury-${project.name}:${architectury_version}") { transitive = false }
+    }
+    def vivecraftFile = project.name == 'neoforge' ? vivecraft_neoforge_id : vivecraft_fabric_id
+    compileOnly("maven.modrinth:vivecraft:${vivecraftFile}") { transitive = false }
     compileOnly("org.polyfrost.oneconfig:26.3-fabric:${oneconfig_api_version}") { transitive = false }
     compileOnly("org.polyfrost.oneconfig:config:${oneconfig_api_version}") { transitive = false }
     compileOnly("org.polyfrost.oneconfig:config-impl:${oneconfig_api_version}") { transitive = false }

@@ -33,6 +33,7 @@ final class VrmRig {
 	private final Bone[] neckChain;
 	private final float neckWeight;
 	private final Bone hipsBone;
+	private VrSolver tracking;
 	private final Bone leftEyeBone;
 	private final Bone rightEyeBone;
 	// Render-thread scratch: VrmRig is only driven from submitPosed on the render thread.
@@ -113,6 +114,12 @@ final class VrmRig {
 
 	String problem() {
 		return problem == null ? "-" : problem;
+	}
+
+	void applyTracking(VrFrame frame, VrmRuntime.FirstPersonAnchor anchor, float walk, float speed) {
+		restore();
+		if (tracking == null) tracking = new VrSolver(bones, this::setNormalizedRotation);
+		tracking.apply(frame, anchor, walk, speed);
 	}
 
 	void apply(PlayerModel source, AvatarRenderState state, float verticalSpeed, boolean airborne) {
