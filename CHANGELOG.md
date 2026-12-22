@@ -1,5 +1,15 @@
 # Changelog
 
+## 1.4.0
+
+- Add Warudo-style local avatar features: procedural one-shot emotes (`wave`, `cheer`, `bow`, `nod`, `dance`, `clap`, `stretch`, `think`, `laugh`, `sleep`, `spin`), idle presets (`default`, `relaxed`, `energetic`, `sleepy`, `shy`), and expression hotkeys (`K` cycle, `L` clear).
+- Add configurable wind physics for VRM spring bones, motion recording/playback clips (`celerant/motions/*.json`), scene save/load presets (`celerant/scenes/*.json`), and a read-only Twitch IRC chat bridge.
+- Add VMC Protocol and generic OSC UDP input (`/VMC/Ext/Bone/Pos`, `/VMC/Ext/Blend/Val`, `/VMC/Ext/Blend/Clear`, `/celerant/*`) with rest-pose calibration and multi-expression mixing.
+- Add prop attachment for self-contained `.glb`/`.gltf`/`.vrm` models on humanoid bones, sound/music cue playback, and an in-game Blueprint rule builder with chat, interval, and manual triggers.
+- Add declarative Blueprint rules (`celerant/blueprints/*.json`) with expression, emote, idle, avatar, wind, scene, motion, sound/music, prop, and nested blueprint actions.
+- Extend the public `VrmAvatarHandle` API with emote playback, idle preset selection, and wind control.
+- Add commands for all new systems under `/celerant` and keep `en_us`/`ko_kr` language keys in parity.
+
 ## 1.3.4
 
 - Reuse the same CPU-skinned vertex stream across materials when their inputs, current pose, and expression weights match. This reduces repeated deformation and render-thread heap allocation on compatible avatars, especially models with many material splits. Material draws, GPU skinning, and per-material toon geometry are unchanged.
