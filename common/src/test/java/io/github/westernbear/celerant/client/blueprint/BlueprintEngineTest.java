@@ -122,4 +122,44 @@ class BlueprintEngineTest {
 		assertTrue(BlueprintStore.list(tempDir).isEmpty());
 	}
 
+	@Test
+	void redeemTriggerSubstitutesInput(@TempDir Path tempDir) throws Exception {
+		Files.createDirectories(BlueprintStore.blueprintsDir(tempDir));
+		Files.writeString(BlueprintStore.blueprintPath(tempDir, "redeems"), """
+			{"name":"redeems","rules":[
+			  {"trigger":{"type":"redeem","match":"water"},"actions":[
+			    {"type":"expression","name":"happy","weight":1.0},
+			    {"type":"actionbar","name":"{input} from {reward}"}
+			  ]}
+			]}
+			""", StandardCharsets.UTF_8);
+		List<Blueprint.Action> executed = new ArrayList<>();
+		BlueprintEngine engine = new BlueprintEngine(executed::add);
+		engine.load(tempDir);
+		engine.onRedeem("Water", "big splash");
+		assertEquals(2, executed.size());
+		assertEquals("expression", executed.get(0).type());
+		assertEquals("big splash from Water", executed.get(1).text());
+		engine.onRedeem("Other", "ignored");
+		assertEquals(2, executed.size());
+	}
+
+	@Test
+	void graphLayoutBuildsNodesAndEdges() {
+		Blueprint blueprint = BlueprintStore.parse("graph", JsonParser.parseString("""
+			{"rules":[
+			  {"trigger":{"type":"chat","match":"wave"},"actions":[
+			    {"type":"emote","name":"wave"},{"type":"expression","name":"happy"}
+			  ]},
+			  {"trigger":{"type":"manual"},"actions":[{"type":"toggle_avatar"}]}
+			]}
+			""").getAsJsonObject());
+		var nodes = BlueprintGraph.nodes(blueprint, 16, 40, 800);
+		assertEquals(5, nodes.size());
+		assertEquals(BlueprintGraph.Kind.TRIGGER, nodes.get(0).kind());
+		assertEquals(3, BlueprintGraph.edges(nodes).size());
+		assertTrue(BlueprintGraph.triggerLabel(blueprint.rules().get(0).trigger()).contains("chat"));
+		assertTrue(BlueprintGraph.actionLabel(blueprint.rules().get(0).actions().get(0)).contains("emote"));
+	}
+
 }

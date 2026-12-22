@@ -255,6 +255,18 @@ public final class VrmClientCommands {
 						Blueprints.engine().onChat(StringArgumentType.getString(context, "message"));
 						return feedback(source, context.getSource(), "Blueprint chat trigger fired");
 					})))
+				.then(source.literal("editor").executes(context -> {
+					io.github.westernbear.celerant.client.ui.BlueprintEditorScreen.open();
+					return feedback(source, context.getSource(), "Blueprint editor opened");
+				}))
+				.then(source.literal("add-redeem")
+					.then(source.argument("name", StringArgumentType.word())
+						.then(source.argument("reward", StringArgumentType.word())
+							.then(source.argument("action", StringArgumentType.greedyString()).executes(context ->
+								addBlueprintRule(source, context.getSource(),
+									StringArgumentType.getString(context, "name"), "redeem",
+									StringArgumentType.getString(context, "reward"), 0.0,
+									StringArgumentType.getString(context, "action")))))))
 				.then(source.literal("create")
 					.then(source.argument("name", StringArgumentType.word()).executes(context -> {
 						String name = StringArgumentType.getString(context, "name");
@@ -450,13 +462,19 @@ public final class VrmClientCommands {
 						}))))
 			.then(source.literal("stream")
 				.then(source.literal("status").executes(context -> {
-					var bridge = io.github.westernbear.celerant.client.stream.TwitchChatBridge.INSTANCE;
-					return feedback(source, context.getSource(), "Twitch chat: " + (bridge.isRunning()
-						? "connected to #" + bridge.channel() : "stopped"));
+					var chat = io.github.westernbear.celerant.client.stream.TwitchChatBridge.INSTANCE;
+					var redeems = io.github.westernbear.celerant.client.stream.TwitchEventSubBridge.INSTANCE;
+					var youtube = io.github.westernbear.celerant.client.stream.YouTubeChatBridge.INSTANCE;
+					return feedback(source, context.getSource(),
+						"Twitch chat: " + (chat.isRunning() ? "#" + chat.channel() : "stopped")
+						+ ", Twitch redeems: " + (redeems.isRunning() ? "#" + redeems.channel() : "stopped")
+						+ ", YouTube chat: " + (youtube.isRunning() ? youtube.videoId() : "stopped"));
 				}))
 				.then(source.literal("stop").executes(context -> {
 					io.github.westernbear.celerant.client.stream.TwitchChatBridge.INSTANCE.stop();
-					return feedback(source, context.getSource(), "Twitch chat stopped");
+					io.github.westernbear.celerant.client.stream.TwitchEventSubBridge.INSTANCE.stop();
+					io.github.westernbear.celerant.client.stream.YouTubeChatBridge.INSTANCE.stop();
+					return feedback(source, context.getSource(), "Stream integrations stopped");
 				}))
 				.then(source.literal("twitch")
 					.then(source.argument("channel", StringArgumentType.word()).executes(context -> {
@@ -466,7 +484,42 @@ public final class VrmClientCommands {
 						}
 						return feedback(source, context.getSource(),
 							"Connecting to Twitch chat #" + io.github.westernbear.celerant.client.stream.TwitchChatBridge.INSTANCE.channel());
-					})))));
+					})))
+				.then(source.literal("twitchredeem")
+					.then(source.argument("channel", StringArgumentType.word()).executes(context -> {
+						String channel = StringArgumentType.getString(context, "channel");
+						if (!io.github.westernbear.celerant.client.stream.TwitchEventSubBridge.INSTANCE.start(channel)) {
+							return error(source, context.getSource(),
+								"Set TWITCH_ACCESS_TOKEN and TWITCH_CLIENT_ID, or invalid channel: " + channel);
+						}
+						return feedback(source, context.getSource(),
+							"Listening for Twitch redemptions on #" + channel);
+					})))
+				.then(source.literal("youtube")
+					.then(source.argument("videoId", StringArgumentType.word()).executes(context -> {
+						String videoId = StringArgumentType.getString(context, "videoId");
+						if (!io.github.westernbear.celerant.client.stream.YouTubeChatBridge.INSTANCE.start(videoId)) {
+							return error(source, context.getSource(), "Set YOUTUBE_ACCESS_TOKEN first");
+						}
+						return feedback(source, context.getSource(),
+							"Connecting to YouTube live chat for " + videoId);
+					}))))
+			.then(source.literal("vcam")
+				.then(source.literal("status").executes(context ->
+					feedback(source, context.getSource(), VirtualCameraBridge.INSTANCE.status())))
+				.then(source.literal("stop").executes(context -> {
+					VirtualCameraBridge.INSTANCE.stop();
+					return feedback(source, context.getSource(), "Virtual camera stopped");
+				}))
+				.then(source.literal("start")
+					.executes(context -> startVcam(source, context.getSource(), 8086, 10))
+					.then(source.argument("port", FloatArgumentType.floatArg(1024.0F, 65535.0F))
+						.executes(context -> startVcam(source, context.getSource(),
+							Math.round(FloatArgumentType.getFloat(context, "port")), 10))
+						.then(source.argument("fps", FloatArgumentType.floatArg(1.0F, 30.0F))
+							.executes(context -> startVcam(source, context.getSource(),
+								Math.round(FloatArgumentType.getFloat(context, "port")),
+								Math.round(FloatArgumentType.getFloat(context, "fps")))))))));
 	}
 
 	private static <S> int addBlueprintRule(Source<S> source, S commandSource, String name,
@@ -483,6 +536,13 @@ public final class VrmClientCommands {
 			return error(source, commandSource, "Could not update blueprint: " + exception.getMessage());
 		}
 		return feedback(source, commandSource, "Updated blueprint " + name);
+	}
+
+	private static <S> int startVcam(Source<S> source, S commandSource, int port, int fps) {
+		if (!VirtualCameraBridge.INSTANCE.start(port, fps)) {
+			return error(source, commandSource, "Could not start virtual camera on port " + port);
+		}
+		return feedback(source, commandSource, VirtualCameraBridge.INSTANCE.status());
 	}
 
 	private static <S> int playSound(Source<S> source, S commandSource, String id,

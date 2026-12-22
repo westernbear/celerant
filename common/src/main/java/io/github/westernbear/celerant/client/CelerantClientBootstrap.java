@@ -44,6 +44,7 @@ public final class CelerantClientBootstrap {
 		Services.PLATFORM.registerClientTick(() -> {
 			syncConfig.run();
 			Blueprints.tick();
+			VirtualCameraBridge.INSTANCE.tick();
 			while (OPEN_UI_KEY.consumeClick()) {
 				Services.PLATFORM.openConfig();
 			}
@@ -62,6 +63,9 @@ public final class CelerantClientBootstrap {
 			disconnectPending = false;
 			io.github.westernbear.celerant.client.vmc.VmcBridge.INSTANCE.stop();
 			io.github.westernbear.celerant.client.stream.TwitchChatBridge.INSTANCE.stop();
+			io.github.westernbear.celerant.client.stream.TwitchEventSubBridge.INSTANCE.stop();
+			io.github.westernbear.celerant.client.stream.YouTubeChatBridge.INSTANCE.stop();
+			VirtualCameraBridge.INSTANCE.stop();
 			Props.clear();
 			SoundCues.stopAll();
 			VrmRuntime runtime = VrmRuntime.getInstance();

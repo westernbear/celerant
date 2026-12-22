@@ -1,5 +1,13 @@
 # Changelog
 
+## 1.5.0
+
+- Add Twitch EventSub channel-point redemption support (`/celerant stream twitchredeem`) and YouTube live chat polling (`/celerant stream youtube`) with Blueprint `redeem` triggers and `{reward}`/`{input}` substitution.
+- Add an HTTP MJPEG virtual camera (`/celerant vcam`, `Output` config) serving `/mjpeg` and `/snapshot` from the captured framebuffer.
+- Add Blueprint actions for Minecraft environment/screen/lighting/post-processing control: `command`, `title`, `subtitle`, `actionbar`, `camera`, and `toon_bloom`.
+- Add an in-game Blueprint visual node editor (`/celerant blueprint editor`) that draws trigger/action nodes and edges and supports keyboard rule creation, deletion, and triggering.
+- Document the mocap hardware/software bridge design in `docs/mocap-bridge-design.md`; VMC/OSC remains the protocol boundary and no vendor SDK binaries are bundled.
+
 ## 1.4.0
 
 - Add Warudo-style local avatar features: procedural one-shot emotes (`wave`, `cheer`, `bow`, `nod`, `dance`, `clap`, `stretch`, `think`, `laugh`, `sleep`, `spin`), idle presets (`default`, `relaxed`, `energetic`, `sleepy`, `shy`), and expression hotkeys (`K` cycle, `L` clear).

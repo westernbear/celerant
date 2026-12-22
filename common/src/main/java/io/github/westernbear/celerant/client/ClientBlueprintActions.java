@@ -70,10 +70,41 @@ public final class ClientBlueprintActions implements BlueprintEngine.ActionExecu
 				case "prop_bone" -> Props.setBone(action.text());
 				case "prop_clear" -> Props.clear();
 				case "blueprint_trigger" -> Blueprints.engine().triggerManual(action.text());
+				case "command" -> runCommand(action.text());
+				case "title" -> runCommand("title @s title " + action.text());
+				case "subtitle" -> runCommand("title @s subtitle " + action.text());
+				case "actionbar" -> runCommand("title @s actionbar " + action.text());
+				case "camera" -> setCamera(action.text());
+				case "toon_bloom" -> com.modularmods.mcgltf.ToonShader.setBloomEnabled(
+					action.text().equalsIgnoreCase("on") || action.a() > 0.0F);
 				default -> Celerant.LOGGER.warn("Unknown Blueprint action type: {}", action.type());
 			}
 		} catch (IOException | RuntimeException exception) {
 			Celerant.LOGGER.warn("Blueprint action {} failed", action.type(), exception);
+		}
+	}
+
+	private static void runCommand(String rawCommand) {
+		Minecraft client = Minecraft.getInstance();
+		if (client.player == null || rawCommand == null || rawCommand.isBlank()) {
+			return;
+		}
+		String command = rawCommand.trim();
+		while (command.startsWith("/")) {
+			command = command.substring(1);
+		}
+		client.player.connection.sendCommand(command);
+	}
+
+	private static void setCamera(String value) {
+		Minecraft client = Minecraft.getInstance();
+		String normalized = value == null ? "" : value.trim().toLowerCase(java.util.Locale.ROOT);
+		switch (normalized) {
+			case "first" -> client.options.setCameraType(net.minecraft.client.CameraType.FIRST_PERSON);
+			case "third", "back" -> client.options.setCameraType(net.minecraft.client.CameraType.THIRD_PERSON_BACK);
+			case "front" -> client.options.setCameraType(net.minecraft.client.CameraType.THIRD_PERSON_FRONT);
+			default -> {
+			}
 		}
 	}
 

@@ -75,6 +75,23 @@ public final class BlueprintEngine {
 		}
 	}
 
+	public void onRedeem(String rewardTitle, String userInput) {
+		if (rewardTitle == null || rewardTitle.isEmpty()) {
+			return;
+		}
+		String haystack = rewardTitle.toLowerCase(Locale.ROOT);
+		for (ActiveRule active : rules) {
+			Blueprint.Trigger trigger = active.rule.trigger();
+			if (!"redeem".equals(trigger.type())) {
+				continue;
+			}
+			String needle = trigger.match() == null ? "" : trigger.match().trim().toLowerCase(Locale.ROOT);
+			if (needle.isEmpty() || haystack.contains(needle)) {
+				run(active, rewardTitle, userInput);
+			}
+		}
+	}
+
 	public void triggerManual(String blueprintName) {
 		if (blueprintName == null) {
 			return;
@@ -112,12 +129,27 @@ public final class BlueprintEngine {
 	}
 
 	private void run(ActiveRule active) {
+		run(active, "", "");
+	}
+
+	private void run(ActiveRule active, String rewardTitle, String userInput) {
 		for (Blueprint.Action action : active.rule.actions()) {
 			try {
-				executor.execute(action);
+				executor.execute(substitute(action, rewardTitle, userInput));
 			} catch (RuntimeException ignored) {
 				// One broken action must not stop the remaining actions or rules.
 			}
 		}
+	}
+
+	private static Blueprint.Action substitute(Blueprint.Action action, String rewardTitle, String userInput) {
+		String text = action.text();
+		if (text == null || (!text.contains("{reward}") && !text.contains("{input}"))) {
+			return action;
+		}
+		return new Blueprint.Action(action.type(),
+			text.replace("{reward}", rewardTitle == null ? "" : rewardTitle)
+				.replace("{input}", userInput == null ? "" : userInput),
+			action.a(), action.b(), action.c());
 	}
 }

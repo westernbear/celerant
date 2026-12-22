@@ -183,7 +183,8 @@ public final class BlueprintStore {
 			return null;
 		}
 		String type = string(triggerJson, "type", "manual").trim().toLowerCase(Locale.ROOT);
-		if (!type.equals("chat") && !type.equals("interval") && !type.equals("manual")) {
+		if (!type.equals("chat") && !type.equals("interval") && !type.equals("manual")
+				&& !type.equals("redeem")) {
 			return null;
 		}
 		String match = string(triggerJson, "match", "");

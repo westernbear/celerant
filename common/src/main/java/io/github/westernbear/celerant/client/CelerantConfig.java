@@ -124,6 +124,20 @@ public final class CelerantConfig extends Config {
 	@Text(title = "Twitch channel", category = "Input", placeholder = "channel")
 	String twitchChannel = "";
 
+	@Info(title = "Virtual camera", category = "Output",
+		description = "Serves the game framebuffer as an HTTP MJPEG stream and JPEG snapshots for OBS/browser capture.")
+	private String outputNotice = "";
+
+	@Switch(title = "Virtual camera", category = "Output",
+		description = "Capture the framebuffer and serve /mjpeg and /snapshot on localhost.")
+	boolean virtualCameraEnabled;
+
+	@Slider(title = "Virtual camera port", category = "Output", min = 1024.0F, max = 65535.0F, step = 1.0F)
+	float virtualCameraPort = 8086.0F;
+
+	@Slider(title = "Virtual camera FPS", category = "Output", min = 1.0F, max = 30.0F, step = 1.0F)
+	float virtualCameraFps = 10.0F;
+
 	@Info(title = "Multiplayer", category = "Multiplayer",
 		description = "Requires the Celerant Paper plugin. Avatars upload Hardened (scrambled+AES); the plugin never stores plaintext.")
 	private String multiplayerNotice = "";
@@ -211,6 +225,18 @@ public final class CelerantConfig extends Config {
 			applyTwitch();
 			return false;
 		});
+		addCallback("virtualCameraEnabled", (Boolean enabled) -> {
+			applyVirtualCamera();
+			return false;
+		});
+		addCallback("virtualCameraPort", (Float value) -> {
+			applyVirtualCamera();
+			return false;
+		});
+		addCallback("virtualCameraFps", (Float value) -> {
+			applyVirtualCamera();
+			return false;
+		});
 		io.github.westernbear.celerant.loco.VrmLocomotion.setLocomotionEnabled(locomotionEnabled);
 		io.github.westernbear.celerant.loco.VrmLocomotion.setBreathingEnabled(breathingEnabled);
 		io.github.westernbear.celerant.loco.VrmLocomotion.setSwayingEnabled(swayingEnabled);
@@ -219,6 +245,15 @@ public final class CelerantConfig extends Config {
 		applyWind();
 		applyVmc();
 		applyTwitch();
+		applyVirtualCamera();
+	}
+
+	private void applyVirtualCamera() {
+		if (!virtualCameraEnabled) {
+			VirtualCameraBridge.INSTANCE.stop();
+			return;
+		}
+		VirtualCameraBridge.INSTANCE.start(Math.round(virtualCameraPort), Math.round(virtualCameraFps));
 	}
 
 	private void applyTwitch() {

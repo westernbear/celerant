@@ -67,4 +67,9 @@ public final class Blueprints {
 		ensureLoaded();
 		ENGINE.onChat(message);
 	}
+
+	public static void onRedeem(String rewardTitle, String userInput) {
+		ensureLoaded();
+		ENGINE.onRedeem(rewardTitle, userInput);
+	}
 }
