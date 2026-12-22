@@ -46,6 +46,8 @@ A full day/night cycle with BSL 10.1.9 active.
 - Blueprint rules with chat, interval, manual, and redemption triggers, an in-game command builder, and a visual node editor.
 - Environment, camera, and post-processing Blueprint actions (`command`, `title`, `camera`, `toon_bloom`, and more).
 
+> **Streaming integrations note:** Twitch channel-point redemptions and YouTube OAuth live chat have not been directly tested in this release. If you encounter any errors, please report them on the [issue tracker](https://github.com/westernbear/celerant/issues) with the relevant log output.
+
 ## Requirements
 
 - **Minecraft Java 26.3** and **Java 25**.
