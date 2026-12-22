@@ -1,6 +1,7 @@
 package io.github.westernbear.celerant.client;
 
 import java.io.IOException;
+import java.nio.file.Files;
 import java.util.List;
 import java.util.Locale;
 
@@ -12,6 +13,9 @@ import com.mojang.brigadier.arguments.StringArgumentType;
 import com.mojang.brigadier.builder.RequiredArgumentBuilder;
 import com.mojang.brigadier.builder.LiteralArgumentBuilder;
 
+import io.github.westernbear.celerant.client.blueprint.Blueprint;
+import io.github.westernbear.celerant.client.blueprint.BlueprintActionParser;
+import io.github.westernbear.celerant.client.blueprint.BlueprintStore;
 import io.github.westernbear.celerant.client.motion.MotionClip;
 import io.github.westernbear.celerant.client.motion.MotionLibrary;
 import io.github.westernbear.celerant.client.motion.MotionStudio;
@@ -19,6 +23,7 @@ import io.github.westernbear.celerant.client.remote.RemoteLocoApplicator;
 import io.github.westernbear.celerant.client.scene.ScenePresetStore;
 import io.github.westernbear.celerant.client.scene.SceneState;
 import io.github.westernbear.celerant.loco.EmoteCatalog;
+import io.github.westernbear.celerant.loco.IdlePresetCatalog;
 import io.github.westernbear.celerant.loco.VrmLocomotion;
 import net.minecraft.client.Minecraft;
 import net.minecraft.commands.SharedSuggestionProvider;
@@ -249,7 +254,254 @@ public final class VrmClientCommands {
 						Blueprints.ensureLoaded();
 						Blueprints.engine().onChat(StringArgumentType.getString(context, "message"));
 						return feedback(source, context.getSource(), "Blueprint chat trigger fired");
+					})))
+				.then(source.literal("create")
+					.then(source.argument("name", StringArgumentType.word()).executes(context -> {
+						String name = StringArgumentType.getString(context, "name");
+						try {
+							java.nio.file.Path path = BlueprintStore.blueprintPath(gameDirectory(), name);
+							if (Files.exists(path)) {
+								return error(source, context.getSource(), "Blueprint already exists: " + name);
+							}
+							BlueprintStore.save(gameDirectory(), new Blueprint(name, List.of()));
+							Blueprints.reload(gameDirectory());
+						} catch (IOException | IllegalArgumentException exception) {
+							return error(source, context.getSource(),
+								"Could not create blueprint: " + exception.getMessage());
+						}
+						return feedback(source, context.getSource(), "Created blueprint " + name);
+					})))
+				.then(source.literal("add-chat")
+					.then(source.argument("name", StringArgumentType.word())
+						.then(source.argument("match", StringArgumentType.word())
+							.then(source.argument("action", StringArgumentType.greedyString()).executes(context ->
+								addBlueprintRule(source, context.getSource(),
+									StringArgumentType.getString(context, "name"), "chat",
+									StringArgumentType.getString(context, "match"), 0.0,
+									StringArgumentType.getString(context, "action")))))))
+				.then(source.literal("add-interval")
+					.then(source.argument("name", StringArgumentType.word())
+						.then(source.argument("seconds", FloatArgumentType.floatArg(0.1F, 86400.0F))
+							.then(source.argument("action", StringArgumentType.greedyString()).executes(context ->
+								addBlueprintRule(source, context.getSource(),
+									StringArgumentType.getString(context, "name"), "interval", "",
+									FloatArgumentType.getFloat(context, "seconds"),
+									StringArgumentType.getString(context, "action")))))))
+				.then(source.literal("add-manual")
+					.then(source.argument("name", StringArgumentType.word())
+						.then(source.argument("action", StringArgumentType.greedyString()).executes(context ->
+							addBlueprintRule(source, context.getSource(),
+								StringArgumentType.getString(context, "name"), "manual", "", 0.0,
+								StringArgumentType.getString(context, "action"))))))
+				.then(source.literal("delete")
+					.then(source.argument("name", StringArgumentType.word()).executes(context -> {
+						String name = StringArgumentType.getString(context, "name");
+						try {
+							if (!BlueprintStore.delete(gameDirectory(), name)) {
+								return error(source, context.getSource(), "Blueprint not found: " + name);
+							}
+							Blueprints.reload(gameDirectory());
+						} catch (IOException | IllegalArgumentException exception) {
+							return error(source, context.getSource(),
+								"Could not delete blueprint: " + exception.getMessage());
+						}
+						return feedback(source, context.getSource(), "Deleted blueprint " + name);
+					}))))
+			.then(source.literal("idle")
+				.then(source.literal("list").executes(context -> feedback(source, context.getSource(),
+					"Idle presets: " + String.join(", ", IdlePresetCatalog.ids()))))
+				.then(source.argument("preset", StringArgumentType.word())
+					.suggests((context, builder) -> SharedSuggestionProvider.suggest(IdlePresetCatalog.ids(), builder))
+					.executes(context -> {
+						String preset = StringArgumentType.getString(context, "preset");
+						if (!IdlePresetCatalog.contains(preset)) {
+							return error(source, context.getSource(), "Unknown idle preset: " + preset);
+						}
+						VrmLocomotion.setIdlePreset(preset);
+						return feedback(source, context.getSource(),
+							"Idle preset set to " + VrmLocomotion.idlePreset());
+					})))
+			.then(source.literal("sound")
+				.then(source.literal("stop").executes(context -> {
+					SoundCues.stopAll();
+					return feedback(source, context.getSource(), "Sound cues stopped");
+				}))
+				.then(source.literal("play")
+					.then(source.argument("id", StringArgumentType.word())
+						.executes(context -> playSound(source, context.getSource(),
+							StringArgumentType.getString(context, "id"), 1.0F, 1.0F, false))
+						.then(source.argument("volume", FloatArgumentType.floatArg(0.0F, 4.0F))
+							.executes(context -> playSound(source, context.getSource(),
+								StringArgumentType.getString(context, "id"),
+								FloatArgumentType.getFloat(context, "volume"), 1.0F, false))
+							.then(source.argument("pitch", FloatArgumentType.floatArg(0.5F, 2.0F))
+								.executes(context -> playSound(source, context.getSource(),
+									StringArgumentType.getString(context, "id"),
+									FloatArgumentType.getFloat(context, "volume"),
+									FloatArgumentType.getFloat(context, "pitch"), false))
+								.then(source.argument("loop", BoolArgumentType.bool())
+									.executes(context -> playSound(source, context.getSource(),
+										StringArgumentType.getString(context, "id"),
+										FloatArgumentType.getFloat(context, "volume"),
+										FloatArgumentType.getFloat(context, "pitch"),
+										BoolArgumentType.getBool(context, "loop")))))))))
+			.then(source.literal("prop")
+				.then(source.literal("load")
+					.then(source.argument("file", StringArgumentType.string())
+						.executes(context -> loadProp(source, context.getSource(),
+							StringArgumentType.getString(context, "file"), Props.bone()))
+						.then(source.argument("bone", StringArgumentType.word())
+							.suggests((context, builder) -> SharedSuggestionProvider.suggest(
+								List.of("rightHand", "leftHand", "head", "spine", "hips"), builder))
+							.executes(context -> loadProp(source, context.getSource(),
+								StringArgumentType.getString(context, "file"),
+								StringArgumentType.getString(context, "bone"))))))
+				.then(source.literal("attach")
+					.then(source.argument("bone", StringArgumentType.word())
+						.suggests((context, builder) -> SharedSuggestionProvider.suggest(
+							List.of("rightHand", "leftHand", "head", "spine", "hips"), builder))
+						.executes(context -> {
+							String bone = StringArgumentType.getString(context, "bone");
+							if (!Props.setBone(bone)) {
+								return error(source, context.getSource(), "Invalid prop bone: " + bone);
+							}
+							return feedback(source, context.getSource(), "Prop attached to " + Props.bone());
+						})))
+				.then(source.literal("scale")
+					.then(source.argument("value", FloatArgumentType.floatArg(0.001F, 100.0F)).executes(context -> {
+						float value = FloatArgumentType.getFloat(context, "value");
+						if (!Props.setScale(value)) {
+							return error(source, context.getSource(), "Invalid prop scale");
+						}
+						return feedback(source, context.getSource(), "Prop scale set to " + value);
+					})))
+				.then(source.literal("offset")
+					.then(source.argument("x", FloatArgumentType.floatArg())
+						.then(source.argument("y", FloatArgumentType.floatArg())
+							.then(source.argument("z", FloatArgumentType.floatArg()).executes(context -> {
+								float x = FloatArgumentType.getFloat(context, "x");
+								float y = FloatArgumentType.getFloat(context, "y");
+								float z = FloatArgumentType.getFloat(context, "z");
+								if (!Props.setOffset(x, y, z)) {
+									return error(source, context.getSource(), "Invalid prop offset");
+								}
+								return feedback(source, context.getSource(),
+									"Prop offset set to " + x + " " + y + " " + z);
+							})))))
+				.then(source.literal("rotate")
+					.then(source.argument("x", FloatArgumentType.floatArg())
+						.then(source.argument("y", FloatArgumentType.floatArg())
+							.then(source.argument("z", FloatArgumentType.floatArg()).executes(context -> {
+								float x = FloatArgumentType.getFloat(context, "x");
+								float y = FloatArgumentType.getFloat(context, "y");
+								float z = FloatArgumentType.getFloat(context, "z");
+								if (!Props.setRotationDegrees(x, y, z)) {
+									return error(source, context.getSource(), "Invalid prop rotation");
+								}
+								return feedback(source, context.getSource(),
+									"Prop rotation set to " + x + " " + y + " " + z);
+							})))))
+				.then(source.literal("clear").executes(context -> {
+					Props.clear();
+					return feedback(source, context.getSource(), "Prop cleared");
+				}))
+				.then(source.literal("info").executes(context ->
+					feedback(source, context.getSource(), Props.info()))))
+			.then(source.literal("wind")
+				.then(source.literal("off").executes(context -> {
+					VrmRuntime.getInstance().setWind(0.0F, 0.0F, 0.0F);
+					return feedback(source, context.getSource(), "Wind disabled");
+				}))
+				.then(source.argument("x", FloatArgumentType.floatArg(-100.0F, 100.0F))
+					.then(source.argument("y", FloatArgumentType.floatArg(-100.0F, 100.0F))
+						.then(source.argument("z", FloatArgumentType.floatArg(-100.0F, 100.0F)).executes(context -> {
+							float x = FloatArgumentType.getFloat(context, "x");
+							float y = FloatArgumentType.getFloat(context, "y");
+							float z = FloatArgumentType.getFloat(context, "z");
+							VrmRuntime.getInstance().setWind(x, y, z);
+							return feedback(source, context.getSource(),
+								"Wind set to " + x + " " + y + " " + z);
+						})))))
+			.then(source.literal("vmc")
+				.then(source.literal("status").executes(context -> {
+					var bridge = io.github.westernbear.celerant.client.vmc.VmcBridge.INSTANCE;
+					return feedback(source, context.getSource(), "VMC: " + (bridge.isRunning()
+						? "listening on UDP " + bridge.port() : "stopped"));
+				}))
+				.then(source.literal("calibrate").executes(context -> {
+					io.github.westernbear.celerant.client.vmc.VmcBridge.INSTANCE.calibrate();
+					return feedback(source, context.getSource(), "VMC rest pose calibrated");
+				}))
+				.then(source.literal("stop").executes(context -> {
+					io.github.westernbear.celerant.client.vmc.VmcBridge.INSTANCE.stop();
+					VrmRuntime.getInstance().clearExternalPoseRotations();
+					return feedback(source, context.getSource(), "VMC receiver stopped");
+				}))
+				.then(source.literal("start")
+					.then(source.argument("port", FloatArgumentType.floatArg(1024.0F, 65535.0F))
+						.executes(context -> {
+							int port = Math.round(FloatArgumentType.getFloat(context, "port"));
+							if (!io.github.westernbear.celerant.client.vmc.VmcBridge.INSTANCE.start(port)) {
+								return error(source, context.getSource(),
+									"Could not bind VMC/OSC UDP port " + port);
+							}
+							return feedback(source, context.getSource(),
+								"VMC/OSC receiver listening on UDP " + port);
+						}))))
+			.then(source.literal("stream")
+				.then(source.literal("status").executes(context -> {
+					var bridge = io.github.westernbear.celerant.client.stream.TwitchChatBridge.INSTANCE;
+					return feedback(source, context.getSource(), "Twitch chat: " + (bridge.isRunning()
+						? "connected to #" + bridge.channel() : "stopped"));
+				}))
+				.then(source.literal("stop").executes(context -> {
+					io.github.westernbear.celerant.client.stream.TwitchChatBridge.INSTANCE.stop();
+					return feedback(source, context.getSource(), "Twitch chat stopped");
+				}))
+				.then(source.literal("twitch")
+					.then(source.argument("channel", StringArgumentType.word()).executes(context -> {
+						String channel = StringArgumentType.getString(context, "channel");
+						if (!io.github.westernbear.celerant.client.stream.TwitchChatBridge.INSTANCE.start(channel)) {
+							return error(source, context.getSource(), "Invalid Twitch channel: " + channel);
+						}
+						return feedback(source, context.getSource(),
+							"Connecting to Twitch chat #" + io.github.westernbear.celerant.client.stream.TwitchChatBridge.INSTANCE.channel());
 					})))));
+	}
+
+	private static <S> int addBlueprintRule(Source<S> source, S commandSource, String name,
+		String triggerType, String match, double seconds, String actionSpec) {
+		Blueprint.Action action = BlueprintActionParser.parse(actionSpec);
+		if (action == null) {
+			return error(source, commandSource, "Invalid action: " + actionSpec);
+		}
+		try {
+			BlueprintStore.appendRule(gameDirectory(), name,
+				new Blueprint.Rule(new Blueprint.Trigger(triggerType, match, seconds), List.of(action)));
+			Blueprints.reload(gameDirectory());
+		} catch (IOException | IllegalArgumentException exception) {
+			return error(source, commandSource, "Could not update blueprint: " + exception.getMessage());
+		}
+		return feedback(source, commandSource, "Updated blueprint " + name);
+	}
+
+	private static <S> int playSound(Source<S> source, S commandSource, String id,
+		float volume, float pitch, boolean loop) {
+		if (!SoundCues.play(id, volume, pitch, loop)) {
+			return error(source, commandSource, "Unknown or unavailable sound: " + id);
+		}
+		return feedback(source, commandSource, "Playing sound " + id);
+	}
+
+	private static <S> int loadProp(Source<S> source, S commandSource, String file, String bone) {
+		if (!Props.load(file, bone, (success, result) -> {
+			if (!success) {
+				io.github.westernbear.celerant.Celerant.LOGGER.warn("{}", result);
+			}
+		})) {
+			return error(source, commandSource, "A prop is already loading");
+		}
+		return feedback(source, commandSource, "Loading prop asynchronously");
 	}
 
 	private static java.nio.file.Path gameDirectory() {

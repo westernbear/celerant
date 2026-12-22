@@ -102,6 +102,28 @@ public final class CelerantConfig extends Config {
 	@Slider(title = "Wind direction", category = "Motion", min = 0.0F, max = 360.0F, step = 5.0F)
 	float windDirection = 0.0F;
 
+	@Text(title = "Idle preset", category = "Motion", placeholder = "default",
+		description = "Procedural idle style: default, relaxed, energetic, sleepy, or shy.")
+	String idlePreset = "default";
+
+	@Info(title = "VMC / OSC", category = "Input",
+		description = "UDP receiver for VMC Protocol bone/blend-shape input and /celerant/* OSC commands.")
+	private String vmcNotice = "";
+
+	@Switch(title = "VMC receiver", category = "Input",
+		description = "Listen on UDP for VMC Protocol and Celerant OSC messages.")
+	boolean vmcEnabled;
+
+	@Slider(title = "VMC port", category = "Input", min = 1024.0F, max = 65535.0F, step = 1.0F)
+	float vmcPort = 39539.0F;
+
+	@Switch(title = "Twitch chat", category = "Input",
+		description = "Connect read-only to Twitch IRC chat and feed Blueprint chat triggers.")
+	boolean twitchEnabled;
+
+	@Text(title = "Twitch channel", category = "Input", placeholder = "channel")
+	String twitchChannel = "";
+
 	@Info(title = "Multiplayer", category = "Multiplayer",
 		description = "Requires the Celerant Paper plugin. Avatars upload Hardened (scrambled+AES); the plugin never stores plaintext.")
 	private String multiplayerNotice = "";
@@ -169,11 +191,50 @@ public final class CelerantConfig extends Config {
 			applyWind();
 			return false;
 		});
+		addCallback("idlePreset", (String value) -> {
+			io.github.westernbear.celerant.loco.VrmLocomotion.setIdlePreset(value);
+			return false;
+		});
+		addCallback("vmcEnabled", (Boolean enabled) -> {
+			applyVmc();
+			return false;
+		});
+		addCallback("vmcPort", (Float value) -> {
+			applyVmc();
+			return false;
+		});
+		addCallback("twitchEnabled", (Boolean enabled) -> {
+			applyTwitch();
+			return false;
+		});
+		addCallback("twitchChannel", (String value) -> {
+			applyTwitch();
+			return false;
+		});
 		io.github.westernbear.celerant.loco.VrmLocomotion.setLocomotionEnabled(locomotionEnabled);
 		io.github.westernbear.celerant.loco.VrmLocomotion.setBreathingEnabled(breathingEnabled);
 		io.github.westernbear.celerant.loco.VrmLocomotion.setSwayingEnabled(swayingEnabled);
 		VrmRuntime.getInstance().setSpringBoneEnabled(springBoneEnabled);
+		io.github.westernbear.celerant.loco.VrmLocomotion.setIdlePreset(idlePreset);
 		applyWind();
+		applyVmc();
+		applyTwitch();
+	}
+
+	private void applyTwitch() {
+		if (!twitchEnabled || twitchChannel == null || twitchChannel.isBlank()) {
+			io.github.westernbear.celerant.client.stream.TwitchChatBridge.INSTANCE.stop();
+			return;
+		}
+		io.github.westernbear.celerant.client.stream.TwitchChatBridge.INSTANCE.start(twitchChannel);
+	}
+
+	private void applyVmc() {
+		if (!vmcEnabled) {
+			io.github.westernbear.celerant.client.vmc.VmcBridge.INSTANCE.stop();
+			return;
+		}
+		io.github.westernbear.celerant.client.vmc.VmcBridge.INSTANCE.start(Math.round(vmcPort));
 	}
 
 	private void applyWind() {

@@ -33,7 +33,7 @@ Walking and jumping in third person, and a full day/night cycle, both with BSL 1
 - Use a VRM 0.x or 1.0 model as your avatar in first or third person, with walking, jumping, and spring bone motion.
 - Place a VRM in the world to preview its scale, expressions, and materials.
 - Apply toon shading to your avatar with an active Iris ShaderPack, using an authored or automatically generated material profile.
-- Use Warudo-style local features: expression hotkeys, one-shot emotes, wind-driven spring bones, motion recording/playback, scene presets, and declarative Blueprint rules for chat/interval/manual interactions. See [Warudo feature parity](docs/warudo-parity.md).
+- Use Warudo-style local features: expression hotkeys, idle presets, one-shot emotes, wind-driven spring bones, motion recording/playback, scene presets, prop attachment, sound/music cues, VMC/OSC input, read-only Twitch chat triggers, and declarative Blueprint rules with an in-game command builder. See [Warudo feature parity](docs/warudo-parity.md).
 
 ## Installation
 

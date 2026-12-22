@@ -58,6 +58,18 @@ public final class ClientBlueprintActions implements BlueprintEngine.ActionExecu
 						MotionLibrary.save(gameDirectory(), clip);
 					}
 				}
+				case "sound" -> SoundCues.play(action.text(),
+					action.a() > 0.0F ? action.a() : 1.0F,
+					action.b() > 0.0F ? action.b() : 1.0F,
+					action.c() > 0.0F);
+				case "music" -> SoundCues.play(action.text(),
+					action.a() > 0.0F ? action.a() : 1.0F,
+					action.b() > 0.0F ? action.b() : 1.0F, true);
+				case "stop_sound" -> SoundCues.stopAll();
+				case "idle" -> VrmLocomotion.setIdlePreset(action.text());
+				case "prop_bone" -> Props.setBone(action.text());
+				case "prop_clear" -> Props.clear();
+				case "blueprint_trigger" -> Blueprints.engine().triggerManual(action.text());
 				default -> Celerant.LOGGER.warn("Unknown Blueprint action type: {}", action.type());
 			}
 		} catch (IOException | RuntimeException exception) {

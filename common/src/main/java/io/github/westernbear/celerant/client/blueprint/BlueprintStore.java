@@ -81,6 +81,68 @@ public final class BlueprintStore {
 		return parse(name, root);
 	}
 
+	public static JsonObject toJson(Blueprint blueprint) {
+		JsonObject root = new JsonObject();
+		root.addProperty("version", 1);
+		root.addProperty("name", blueprint.name());
+		JsonArray rules = new JsonArray();
+		for (Blueprint.Rule rule : blueprint.rules()) {
+			JsonObject ruleJson = new JsonObject();
+			JsonObject trigger = new JsonObject();
+			trigger.addProperty("type", rule.trigger().type());
+			if (!rule.trigger().match().isEmpty()) {
+				trigger.addProperty("match", rule.trigger().match());
+			}
+			if ("interval".equals(rule.trigger().type())) {
+				trigger.addProperty("seconds", rule.trigger().seconds());
+			}
+			ruleJson.add("trigger", trigger);
+			JsonArray actions = new JsonArray();
+			for (Blueprint.Action action : rule.actions()) {
+				JsonObject actionJson = new JsonObject();
+				actionJson.addProperty("type", action.type());
+				if (!action.text().isEmpty()) {
+					actionJson.addProperty("name", action.text());
+				}
+				if (action.type().equals("wind")) {
+					actionJson.addProperty("x", action.a());
+					actionJson.addProperty("y", action.b());
+					actionJson.addProperty("z", action.c());
+				} else if (action.a() != 0.0F || action.b() != 0.0F || action.c() != 0.0F) {
+					actionJson.addProperty("a", action.a());
+					actionJson.addProperty("b", action.b());
+					actionJson.addProperty("c", action.c());
+				}
+				actions.add(actionJson);
+			}
+			ruleJson.add("actions", actions);
+			rules.add(ruleJson);
+		}
+		root.add("rules", rules);
+		return root;
+	}
+
+	public static void save(Path gameDirectory, Blueprint blueprint) throws IOException {
+		validateName(blueprint.name());
+		Path path = blueprintPath(gameDirectory, blueprint.name());
+		String json = new com.google.gson.GsonBuilder().setPrettyPrinting().create().toJson(toJson(blueprint));
+		Files.writeString(path, json, StandardCharsets.UTF_8);
+	}
+
+	public static Blueprint appendRule(Path gameDirectory, String name, Blueprint.Rule rule) throws IOException {
+		Path path = blueprintPath(gameDirectory, name);
+		Blueprint existing = Files.isRegularFile(path) ? load(gameDirectory, name) : new Blueprint(name, List.of());
+		List<Blueprint.Rule> rules = new ArrayList<>(existing.rules());
+		rules.add(rule);
+		Blueprint updated = new Blueprint(existing.name(), List.copyOf(rules));
+		save(gameDirectory, updated);
+		return updated;
+	}
+
+	public static boolean delete(Path gameDirectory, String name) throws IOException {
+		return Files.deleteIfExists(blueprintPath(gameDirectory, name));
+	}
+
 	public static List<Blueprint> loadAll(Path gameDirectory) throws IOException {
 		List<Blueprint> blueprints = new ArrayList<>();
 		for (String name : list(gameDirectory)) {

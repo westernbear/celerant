@@ -19,7 +19,13 @@ public final class EmoteCatalog {
 		new Emote("cheer", 2.0F),
 		new Emote("bow", 2.4F),
 		new Emote("nod", 1.4F),
-		new Emote("dance", 4.0F));
+		new Emote("dance", 4.0F),
+		new Emote("clap", 2.0F),
+		new Emote("stretch", 2.6F),
+		new Emote("think", 2.8F),
+		new Emote("laugh", 2.2F),
+		new Emote("sleep", 3.0F),
+		new Emote("spin", 1.8F));
 	private static final Map<String, Emote> BY_ID = EMOTES.stream()
 		.collect(java.util.stream.Collectors.toUnmodifiableMap(Emote::id, emote -> emote));
 
@@ -94,6 +100,54 @@ public final class EmoteCatalog {
 				add(out, "rightUpperArm", -0.5F + 0.2F * beat, 0.0F, 0.4F);
 				add(out, "leftUpperLeg", 0.2F * beat, 0.0F, 0.0F);
 				add(out, "rightUpperLeg", -0.2F * beat, 0.0F, 0.0F);
+			}
+			case "clap" -> {
+				float clap = (float) Math.sin(t * Math.PI * 8.0F);
+				add(out, "leftUpperArm", -0.55F, 0.25F, -0.45F);
+				add(out, "rightUpperArm", -0.55F, -0.25F, 0.45F);
+				add(out, "leftLowerArm", 0.0F, 0.55F + 0.25F * clap, 0.0F);
+				add(out, "rightLowerArm", 0.0F, -0.55F - 0.25F * clap, 0.0F);
+				add(out, "head", 0.06F, 0.0F, 0.0F);
+			}
+			case "stretch" -> {
+				float reach = (float) Math.sin(Math.PI * Math.min(1.0F, t / emote.durationSeconds()));
+				add(out, "leftUpperArm", -1.3F * reach, 0.0F, -0.55F * reach);
+				add(out, "rightUpperArm", -1.3F * reach, 0.0F, 0.55F * reach);
+				add(out, "leftLowerArm", -0.25F * reach, 0.0F, -0.2F * reach);
+				add(out, "rightLowerArm", -0.25F * reach, 0.0F, 0.2F * reach);
+				add(out, "spine", -0.18F * reach, 0.0F, 0.0F);
+				add(out, "head", -0.15F * reach, 0.0F, 0.0F);
+			}
+			case "think" -> {
+				float tap = (float) Math.sin(t * Math.PI * 3.0F);
+				add(out, "head", 0.08F, 0.16F, 0.05F);
+				add(out, "rightUpperArm", -0.85F, -0.35F, 0.25F);
+				add(out, "rightLowerArm", -0.15F, -0.85F, 0.35F);
+				add(out, "rightHand", 0.05F * tap, 0.0F, 0.0F);
+				add(out, "spine", 0.03F, 0.0F, 0.0F);
+			}
+			case "laugh" -> {
+				float shake = (float) Math.sin(t * Math.PI * 10.0F);
+				add(out, "spine", 0.10F + 0.04F * shake, 0.0F, 0.0F);
+				add(out, "head", -0.08F + 0.06F * shake, 0.0F, 0.0F);
+				add(out, "leftUpperArm", -0.2F, 0.0F, -0.25F);
+				add(out, "rightUpperArm", -0.2F, 0.0F, 0.25F);
+				add(out, "leftLowerArm", 0.0F, 0.45F, 0.0F);
+				add(out, "rightLowerArm", 0.0F, -0.45F, 0.0F);
+			}
+			case "sleep" -> {
+				float breathe = (float) Math.sin(t * Math.PI * 1.5F);
+				add(out, "head", 0.28F + 0.04F * breathe, 0.18F, 0.08F);
+				add(out, "spine", 0.18F + 0.03F * breathe, 0.0F, 0.0F);
+				add(out, "hips", 0.0F, 0.0F, 0.05F);
+				add(out, "leftUpperArm", 0.0F, 0.0F, -0.05F);
+				add(out, "rightUpperArm", 0.0F, 0.0F, 0.05F);
+			}
+			case "spin" -> {
+				float progress = Math.min(1.0F, t / emote.durationSeconds());
+				add(out, "hips", 0.0F, (float) (Math.PI * 2.0 * progress), 0.0F);
+				add(out, "leftUpperArm", -0.15F, 0.0F, -0.35F);
+				add(out, "rightUpperArm", -0.15F, 0.0F, 0.35F);
 			}
 			default -> {
 				return Map.of();

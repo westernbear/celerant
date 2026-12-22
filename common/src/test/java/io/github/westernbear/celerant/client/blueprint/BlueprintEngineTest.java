@@ -89,4 +89,37 @@ class BlueprintEngineTest {
 		List<Blueprint> loaded = BlueprintStore.loadAll(tempDir);
 		assertTrue(loaded.stream().anyMatch(blueprint -> blueprint.name().equals("good")));
 	}
+	@Test
+	void actionParserAndStoreSaveRoundTrip(@TempDir Path tempDir) throws Exception {
+		assertEquals("emote", BlueprintActionParser.parse("emote:wave").type());
+		assertEquals("wave", BlueprintActionParser.parse("emote:wave").text());
+		Blueprint.Action expression = BlueprintActionParser.parse("expression:happy@0.5");
+		assertEquals("happy", expression.text());
+		assertEquals(0.5F, expression.a(), 1.0E-6F);
+		Blueprint.Action wind = BlueprintActionParser.parse("wind:1,0,-2");
+		assertEquals(1.0F, wind.a(), 1.0E-6F);
+		assertEquals(-2.0F, wind.c(), 1.0E-6F);
+		Blueprint.Action sound = BlueprintActionParser.parse("sound:minecraft:entity.player.levelup@0.8@1.2");
+		assertEquals("minecraft:entity.player.levelup", sound.text());
+		assertEquals(0.8F, sound.a(), 1.0E-6F);
+		assertEquals(1.2F, sound.b(), 1.0E-6F);
+		assertEquals(null, BlueprintActionParser.parse("wind:1,2"));
+		assertEquals(null, BlueprintActionParser.parse("   "));
+
+		Blueprint blueprint = BlueprintStore.appendRule(tempDir, "built",
+			new Blueprint.Rule(new Blueprint.Trigger("chat", "wave", 0.0),
+				List.of(BlueprintActionParser.parse("emote:wave"))));
+		Blueprint updated = BlueprintStore.appendRule(tempDir, "built",
+			new Blueprint.Rule(new Blueprint.Trigger("interval", "", 5.0),
+				List.of(BlueprintActionParser.parse("wind:1,0,0"))));
+		assertEquals(2, updated.rules().size());
+		Blueprint reloaded = BlueprintStore.load(tempDir, "built");
+		assertEquals("built", reloaded.name());
+		assertEquals(2, reloaded.rules().size());
+		assertEquals("interval", reloaded.rules().get(1).trigger().type());
+		assertEquals(5.0, reloaded.rules().get(1).trigger().seconds(), 1.0E-6);
+		assertTrue(BlueprintStore.delete(tempDir, "built"));
+		assertTrue(BlueprintStore.list(tempDir).isEmpty());
+	}
+
 }

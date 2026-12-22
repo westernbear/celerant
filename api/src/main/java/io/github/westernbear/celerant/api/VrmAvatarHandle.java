@@ -65,4 +65,26 @@ public interface VrmAvatarHandle {
 	default boolean setSpringBonesEnabled(boolean enabled) {
 		return false;
 	}
+
+	/** Plays a built-in one-shot Warudo-style emote (wave, cheer, bow, nod, dance, ...). */
+	default boolean playEmote(String id) {
+		return false;
+	}
+
+	default boolean stopEmote() {
+		return false;
+	}
+
+	/** Selects a procedural idle preset (default, relaxed, energetic, sleepy, shy). */
+	default boolean setIdlePreset(String preset) {
+		return false;
+	}
+
+	default String idlePreset() {
+		return "default";
+	}
+
+	/** Sets the spring-bone wind acceleration in avatar/world space. */
+	default void setWind(float x, float y, float z) {
+	}
 }

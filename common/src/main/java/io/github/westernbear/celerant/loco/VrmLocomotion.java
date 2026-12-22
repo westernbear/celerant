@@ -8,6 +8,7 @@ public final class VrmLocomotion {
 	private static volatile boolean locomotionEnabled = true;
 	private static volatile boolean breathingEnabled = true;
 	private static volatile boolean swayingEnabled = true;
+	private static volatile String idlePreset = IdlePresetCatalog.DEFAULT;
 	private static String emoteId;
 	private static float emoteStart = Float.NaN;
 
@@ -38,6 +39,14 @@ public final class VrmLocomotion {
 		return swayingEnabled;
 	}
 
+	public static void setIdlePreset(String preset) {
+		idlePreset = IdlePresetCatalog.normalize(preset);
+	}
+
+	public static String idlePreset() {
+		return idlePreset;
+	}
+
 	public static synchronized boolean startEmote(String id) {
 		String normalized = EmoteCatalog.normalizeId(id);
 		if (!EmoteCatalog.contains(normalized)) {
@@ -59,34 +68,49 @@ public final class VrmLocomotion {
 
 	public static synchronized Map<String, float[]> evaluate(LocoParams params) {
 		Map<String, float[]> base = LocoLayerMixer.mix(params, locomotionEnabled, breathingEnabled, swayingEnabled);
-		if (emoteId == null) {
-			return base;
+		Map<String, float[]> merged = null;
+		if (!IdlePresetCatalog.DEFAULT.equals(idlePreset) && params.grounded()) {
+			float idleWeight = LocoClipCatalog.weights(params, breathingEnabled, swayingEnabled).idle();
+			if (idleWeight > 0.01F) {
+				Map<String, float[]> idle = IdlePresetCatalog.sample(idlePreset, params.timeSeconds(), idleWeight);
+				if (!idle.isEmpty()) {
+					merged = new LinkedHashMap<>(base);
+					addAll(merged, idle);
+				}
+			}
 		}
-		if (Float.isNaN(emoteStart)) {
-			emoteStart = params.timeSeconds();
+		if (emoteId != null) {
+			if (Float.isNaN(emoteStart)) {
+				emoteStart = params.timeSeconds();
+			}
+			float elapsed = params.timeSeconds() - emoteStart;
+			if (elapsed < 0.0F || elapsed >= EmoteCatalog.duration(emoteId)) {
+				emoteId = null;
+				emoteStart = Float.NaN;
+			} else {
+				Map<String, float[]> overlay = EmoteCatalog.sample(emoteId, elapsed);
+				if (!overlay.isEmpty()) {
+					if (merged == null) {
+						merged = new LinkedHashMap<>(base);
+					}
+					addAll(merged, overlay);
+				}
+			}
 		}
-		float elapsed = params.timeSeconds() - emoteStart;
-		if (elapsed < 0.0F || elapsed >= EmoteCatalog.duration(emoteId)) {
-			emoteId = null;
-			emoteStart = Float.NaN;
-			return base;
-		}
-		Map<String, float[]> overlay = EmoteCatalog.sample(emoteId, elapsed);
-		if (overlay.isEmpty()) {
-			return base;
-		}
-		Map<String, float[]> merged = new LinkedHashMap<>(base);
-		for (Map.Entry<String, float[]> entry : overlay.entrySet()) {
+		return merged == null ? base : Collections.unmodifiableMap(merged);
+	}
+
+	private static void addAll(Map<String, float[]> target, Map<String, float[]> source) {
+		for (Map.Entry<String, float[]> entry : source.entrySet()) {
 			float[] delta = entry.getValue();
-			float[] existing = merged.get(entry.getKey());
+			float[] existing = target.get(entry.getKey());
 			if (existing == null) {
-				merged.put(entry.getKey(), delta.clone());
+				target.put(entry.getKey(), delta.clone());
 			} else {
 				existing[0] += delta[0];
 				existing[1] += delta[1];
 				existing[2] += delta[2];
 			}
 		}
-		return Collections.unmodifiableMap(merged);
 	}
 }

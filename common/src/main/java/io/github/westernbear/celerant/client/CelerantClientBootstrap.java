@@ -60,7 +60,12 @@ public final class CelerantClientBootstrap {
 				return;
 			}
 			disconnectPending = false;
+			io.github.westernbear.celerant.client.vmc.VmcBridge.INSTANCE.stop();
+			io.github.westernbear.celerant.client.stream.TwitchChatBridge.INSTANCE.stop();
+			Props.clear();
+			SoundCues.stopAll();
 			VrmRuntime runtime = VrmRuntime.getInstance();
+			runtime.clearExternalPoseRotations();
 			runtime.unload();
 			runtime.place(null);
 		});

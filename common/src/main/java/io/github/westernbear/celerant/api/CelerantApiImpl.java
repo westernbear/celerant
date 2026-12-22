@@ -9,7 +9,9 @@ import java.util.concurrent.CopyOnWriteArrayList;
 import io.github.westernbear.celerant.Celerant;
 import io.github.westernbear.celerant.client.VrmRuntime;
 import io.github.westernbear.celerant.client.net.CelerantNetworking;
+import io.github.westernbear.celerant.loco.IdlePresetCatalog;
 import io.github.westernbear.celerant.loco.LocoParams;
+import io.github.westernbear.celerant.loco.VrmLocomotion;
 
 public final class CelerantApiImpl extends CelerantApi {
 
@@ -135,6 +137,36 @@ public final class CelerantApiImpl extends CelerantApi {
 		@Override
 		public boolean setSpringBonesEnabled(boolean enabled) {
 			return runtime.setSpringBoneEnabled(enabled);
+		}
+
+		@Override
+		public boolean playEmote(String id) {
+			return VrmLocomotion.startEmote(id);
+		}
+
+		@Override
+		public boolean stopEmote() {
+			VrmLocomotion.stopEmote();
+			return true;
+		}
+
+		@Override
+		public boolean setIdlePreset(String preset) {
+			if (!IdlePresetCatalog.contains(preset)) {
+				return false;
+			}
+			VrmLocomotion.setIdlePreset(preset);
+			return true;
+		}
+
+		@Override
+		public String idlePreset() {
+			return VrmLocomotion.idlePreset();
+		}
+
+		@Override
+		public void setWind(float x, float y, float z) {
+			runtime.setWind(x, y, z);
 		}
 	}
 }

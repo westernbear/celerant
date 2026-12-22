@@ -123,6 +123,7 @@ public final class VrmRuntime {
 	private float activeExpressionWeight;
 	private volatile Map<String, float[]> poseOverride;
 	private volatile Map<String, float[]> poseOverrideTranslations;
+	private volatile Map<String, float[]> externalPoseRotations = Map.of();
 
 	private VrmRuntime() {
 	}
@@ -222,11 +223,11 @@ public final class VrmRuntime {
 		return windZ;
 	}
 
-	MotionStudio motionStudio() {
+	public MotionStudio motionStudio() {
 		return motion;
 	}
 
-	static float motionTimeSeconds() {
+	public static float motionTimeSeconds() {
 		return (float) ((Minecraft.getInstance().getFrameTimeNs() % 86_400_000_000_000L) / 1_000_000_000.0);
 	}
 
@@ -246,7 +247,7 @@ public final class VrmRuntime {
 		return activeExpressionWeight;
 	}
 
-	boolean setAvatarEnabled(boolean enabled) {
+	public boolean setAvatarEnabled(boolean enabled) {
 		if (enabled && (model == null || rig == null || !rig.isUsable())) {
 			return false;
 		}
@@ -262,6 +263,28 @@ public final class VrmRuntime {
 				: AvatarLifecycleListener.Event.AVATAR_DISABLED);
 		}
 		return true;
+	}
+
+	public void setExternalPoseRotations(Map<String, float[]> rotations) {
+		if (rotations == null || rotations.isEmpty()) {
+			externalPoseRotations = Map.of();
+			return;
+		}
+		LinkedHashMap<String, float[]> copy = new LinkedHashMap<>();
+		for (Map.Entry<String, float[]> entry : rotations.entrySet()) {
+			float[] value = entry.getValue();
+			if (entry.getKey() == null || value == null || value.length < 4
+				|| !Float.isFinite(value[0]) || !Float.isFinite(value[1])
+				|| !Float.isFinite(value[2]) || !Float.isFinite(value[3])) {
+				continue;
+			}
+			copy.put(entry.getKey(), new float[] {value[0], value[1], value[2], value[3]});
+		}
+		externalPoseRotations = Collections.unmodifiableMap(copy);
+	}
+
+	public void clearExternalPoseRotations() {
+		externalPoseRotations = Map.of();
 	}
 
 	public boolean setSpringBoneEnabled(boolean enabled) {
@@ -311,7 +334,7 @@ public final class VrmRuntime {
 		return rig == null ? null : rig.rotation(bone);
 	}
 
-	boolean setExpression(String name, float weight) {
+	public boolean setExpression(String name, float weight) {
 		if (name == null || !Float.isFinite(weight) || weight < 0.0F || weight > 1.0F) {
 			return false;
 		}
@@ -500,6 +523,7 @@ public final class VrmRuntime {
 		}
 		poseOverride = null;
 		poseOverrideTranslations = null;
+		externalPoseRotations = Map.of();
 		return true;
 	}
 
@@ -678,6 +702,7 @@ public final class VrmRuntime {
 				poseStack.translate(-anchor[0], -anchor[1], -anchor[2]);
 			}
 			model.renderedGltfScenes.get(sceneIndex).submit(poseStack, collector, state.lightCoords, vrmOverlay(), view);
+			Props.renderAttached(poseStack, collector, state.lightCoords, rig);
 		} finally {
 			poseStack.popPose();
 			// The pose stays applied for the rest of the frame (MCglTF snapshots node transforms
@@ -711,6 +736,9 @@ public final class VrmRuntime {
 			rig.applyLocoDeltas(locoDeltas);
 		}
 		rig.applyGaze(-playerModel.head.yRot, -playerModel.head.xRot, 0.25F);
+		if (!externalPoseRotations.isEmpty()) {
+			rig.applyNormalizedRotations(externalPoseRotations);
+		}
 		float motionTime = motionTimeSeconds();
 		if (motion.isPlaying()) {
 			Map<String, float[]> sample = motion.sample(motionTime);

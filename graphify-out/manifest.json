@@ -36,9 +36,9 @@
     "semantic_hash": "6981387b525d230881d1937656f045dc"
   },
   "api/src/main/java/io/github/westernbear/celerant/api/VrmAvatarHandle.java": {
-    "mtime": 1797900016.143533,
-    "seen": 1797900824.0430217,
-    "ast_hash": "372272377aabd2ada69ddc0b1592cec3",
+    "mtime": 1797904086.228369,
+    "seen": 1797904263.0250697,
+    "ast_hash": "711a8e58a4ee7c355693e9e74f0695ae",
     "semantic_hash": ""
   },
   "api/src/main/java/io/github/westernbear/celerant/loco/LocoParams.java": {
@@ -108,9 +108,9 @@
     "semantic_hash": "5fa6927c696bced1f5880dd1ddf5e79c"
   },
   "common/src/main/java/io/github/westernbear/celerant/api/CelerantApiImpl.java": {
-    "mtime": 1797900016.1525335,
-    "seen": 1797900824.043046,
-    "ast_hash": "4eaf9a6bf1718bc4d1cece2a21cf05ff",
+    "mtime": 1797904086.230369,
+    "seen": 1797904263.025098,
+    "ast_hash": "2cfde6cfdf7042b3d84cc484dbb81b16",
     "semantic_hash": ""
   },
   "common/src/main/java/io/github/westernbear/celerant/client/AvatarHandCancelProbe.java": {
@@ -126,15 +126,15 @@
     "semantic_hash": ""
   },
   "common/src/main/java/io/github/westernbear/celerant/client/VrmRig.java": {
-    "mtime": 1797900033.5264075,
-    "seen": 1797900824.043062,
-    "ast_hash": "8737b1696a1de9018f69eb1a921bda80",
+    "mtime": 1797903789.2435288,
+    "seen": 1797904263.0251203,
+    "ast_hash": "c114e1c56e620c18ff570a0199807e01",
     "semantic_hash": ""
   },
   "common/src/main/java/io/github/westernbear/celerant/client/VrmRuntime.java": {
-    "mtime": 1797900033.5254073,
-    "seen": 1797900824.0430636,
-    "ast_hash": "9b863123b4b1f46c96f39da2e05fd9ae",
+    "mtime": 1797903938.1459663,
+    "seen": 1797904263.0251215,
+    "ast_hash": "10d9a739e561051968ea321c689f9537",
     "semantic_hash": ""
   },
   "common/src/main/java/io/github/westernbear/celerant/client/net/CelerantChannels.java": {
@@ -216,9 +216,9 @@
     "semantic_hash": "3982d0ba5d952907cabbbbf2df4e2f4c"
   },
   "common/src/main/java/io/github/westernbear/celerant/loco/VrmLocomotion.java": {
-    "mtime": 1797899991.0192692,
-    "seen": 1797900824.043115,
-    "ast_hash": "bd3eaa378090431fc092c8492d86ea86",
+    "mtime": 1797903797.6079464,
+    "seen": 1797904263.0251927,
+    "ast_hash": "20a95e20589d77b88c1347d912e8e3f9",
     "semantic_hash": ""
   },
   "common/src/main/java/io/github/westernbear/celerant/platform/LevelRenderBridge.java": {
@@ -474,9 +474,9 @@
     "semantic_hash": ""
   },
   "README.md": {
-    "mtime": 1797900685.2381978,
-    "seen": 1797900824.0432765,
-    "ast_hash": "6986763719be37c4240e2a8744c58c91",
+    "mtime": 1797904091.670641,
+    "seen": 1797904263.0253427,
+    "ast_hash": "5c829ff4cad7225d92bc57ee9d738811",
     "semantic_hash": ""
   },
   "api/README.md": {
@@ -1068,21 +1068,21 @@
     "semantic_hash": "07b32c8be8fa450e562ed42cc7208669"
   },
   "common/src/main/java/io/github/westernbear/celerant/client/CelerantClientBootstrap.java": {
-    "mtime": 1797900619.582894,
-    "seen": 1797900824.0430512,
-    "ast_hash": "4df017be58eb0f79d8a6b044ded71866",
+    "mtime": 1797904082.6861918,
+    "seen": 1797904263.025104,
+    "ast_hash": "a533926d16839d2c2d0a6d98874b1593",
     "semantic_hash": ""
   },
   "common/src/main/java/io/github/westernbear/celerant/client/CelerantConfig.java": {
-    "mtime": 1797900026.9110746,
-    "seen": 1797900824.043053,
-    "ast_hash": "3b9e140e4d86bef53c9a78dba443e436",
+    "mtime": 1797904082.6831915,
+    "seen": 1797904263.025106,
+    "ast_hash": "2e6e500f3f173642a9ecd2b9291c981e",
     "semantic_hash": ""
   },
   "common/src/main/java/io/github/westernbear/celerant/client/VrmClientCommands.java": {
-    "mtime": 1797900619.5888944,
-    "seen": 1797900824.0430608,
-    "ast_hash": "08abfac2fa29ea5f8e915ac75599d544",
+    "mtime": 1797904082.688192,
+    "seen": 1797904263.025119,
+    "ast_hash": "f737baf24095d7f3b9dba0b49772157b",
     "semantic_hash": ""
   },
   "common/src/main/java/io/github/westernbear/celerant/client/mixin/AvatarRendererAccessor.java": {
@@ -1188,9 +1188,9 @@
     "semantic_hash": ""
   },
   "common/src/main/java/io/github/westernbear/celerant/client/ClientBlueprintActions.java": {
-    "mtime": 1797900619.5708935,
-    "seen": 1797900824.0430543,
-    "ast_hash": "128f3501a0eab4a383b48db9a6584e4c",
+    "mtime": 1797903807.7784543,
+    "seen": 1797904263.0251079,
+    "ast_hash": "c28dad257ada15a566be6c44c96a8a90",
     "semantic_hash": ""
   },
   "common/src/main/java/io/github/westernbear/celerant/client/ScenePresets.java": {
@@ -1218,9 +1218,9 @@
     "semantic_hash": ""
   },
   "common/src/main/java/io/github/westernbear/celerant/client/blueprint/BlueprintStore.java": {
-    "mtime": 1797900611.9995124,
-    "seen": 1797900824.0430675,
-    "ast_hash": "30f807389e1514c6de3800b076c1fc03",
+    "mtime": 1797903819.8840587,
+    "seen": 1797904263.0251284,
+    "ast_hash": "445b646fa4223f4e6f93a8e17fb74356",
     "semantic_hash": ""
   },
   "common/src/main/java/io/github/westernbear/celerant/client/mixin/ChatListenerMixin.java": {
@@ -1272,9 +1272,9 @@
     "semantic_hash": ""
   },
   "common/src/main/java/io/github/westernbear/celerant/loco/EmoteCatalog.java": {
-    "mtime": 1797900549.8173835,
-    "seen": 1797900824.0431085,
-    "ast_hash": "c6700d943d53feaa64673c2db6310499",
+    "mtime": 1797903801.0171165,
+    "seen": 1797904263.025184,
+    "ast_hash": "78495887b8cf2da8ed98de4493a65e5a",
     "semantic_hash": ""
   },
   "common/src/test/java/io/github/westernbear/celerant/client/SharedSkinningTest.java": {
@@ -1284,9 +1284,9 @@
     "semantic_hash": ""
   },
   "common/src/test/java/io/github/westernbear/celerant/client/blueprint/BlueprintEngineTest.java": {
-    "mtime": 1797900622.5980458,
-    "seen": 1797900824.0431347,
-    "ast_hash": "806d2e1ef33fa2f37279d49c27559849",
+    "mtime": 1797903857.5579402,
+    "seen": 1797904263.0252147,
+    "ast_hash": "6bf9f14efc6f15cedd293881461e0553",
     "semantic_hash": ""
   },
   "common/src/test/java/io/github/westernbear/celerant/client/motion/MotionClipTest.java": {
@@ -1308,9 +1308,9 @@
     "semantic_hash": ""
   },
   "common/src/test/java/io/github/westernbear/celerant/loco/EmoteTests.java": {
-    "mtime": 1797900055.0694911,
-    "seen": 1797900824.043145,
-    "ast_hash": "fd87bdb63bf262e64b31e220047ce2f8",
+    "mtime": 1797903857.5579402,
+    "seen": 1797904263.0252295,
+    "ast_hash": "f40f294454e3c3b3266a3bcf987d9bf0",
     "semantic_hash": ""
   },
   "autoresearch/impl-261215-1120/HANDOFF.md": {
@@ -1326,9 +1326,9 @@
     "semantic_hash": ""
   },
   "docs/warudo-parity.md": {
-    "mtime": 1797900685.1171918,
-    "seen": 1797900824.04331,
-    "ast_hash": "ed72bc79da8ffec880ceb6c9c2edbc52",
+    "mtime": 1797904091.667641,
+    "seen": 1797904263.0275593,
+    "ast_hash": "f0cb1771fd5033cd16a7baaa46ab3683",
     "semantic_hash": ""
   },
   "docs/images/example-shino-bsl.png": {
@@ -1371,6 +1371,78 @@
     "mtime": 1797900016.3185418,
     "seen": 1797900824.0433803,
     "ast_hash": "a595d05ddc0eec3ec3be47ecaa5fcc27",
+    "semantic_hash": ""
+  },
+  "common/src/main/java/io/github/westernbear/celerant/client/Props.java": {
+    "mtime": 1797903815.6698482,
+    "seen": 1797904263.0251098,
+    "ast_hash": "08e91f2edf7c35b32d805ec1c5bd22a4",
+    "semantic_hash": ""
+  },
+  "common/src/main/java/io/github/westernbear/celerant/client/SoundCues.java": {
+    "mtime": 1797903807.7164512,
+    "seen": 1797904263.025117,
+    "ast_hash": "c6ba452a6d464fa3f14cba431775bb3a",
+    "semantic_hash": ""
+  },
+  "common/src/main/java/io/github/westernbear/celerant/client/blueprint/BlueprintActionParser.java": {
+    "mtime": 1797903819.8150551,
+    "seen": 1797904263.0251248,
+    "ast_hash": "3d9ef62bd8d2e8a85f8b786101cf0f7b",
+    "semantic_hash": ""
+  },
+  "common/src/main/java/io/github/westernbear/celerant/client/stream/TwitchChatBridge.java": {
+    "mtime": 1797904082.3891768,
+    "seen": 1797904263.0251656,
+    "ast_hash": "533731ea4db2126783e21ce9d670d428",
+    "semantic_hash": ""
+  },
+  "common/src/main/java/io/github/westernbear/celerant/client/stream/TwitchChatParser.java": {
+    "mtime": 1797904082.3851767,
+    "seen": 1797904263.0251677,
+    "ast_hash": "c8977e9cc04e1d9132e4b112b004da34",
+    "semantic_hash": ""
+  },
+  "common/src/main/java/io/github/westernbear/celerant/client/vmc/OscCodec.java": {
+    "mtime": 1797903781.5921469,
+    "seen": 1797904263.025177,
+    "ast_hash": "d11156b1f28fd441578cf66bbd19fd79",
+    "semantic_hash": ""
+  },
+  "common/src/main/java/io/github/westernbear/celerant/client/vmc/OscMessage.java": {
+    "mtime": 1797903781.5921469,
+    "seen": 1797904263.0251794,
+    "ast_hash": "96509f6cf6375853caa0de6f41292aff",
+    "semantic_hash": ""
+  },
+  "common/src/main/java/io/github/westernbear/celerant/client/vmc/VmcBridge.java": {
+    "mtime": 1797903789.2395287,
+    "seen": 1797904263.0251813,
+    "ast_hash": "2e6ae6dd8c8092aa3a06cc9234648a85",
+    "semantic_hash": ""
+  },
+  "common/src/main/java/io/github/westernbear/celerant/client/vmc/VmcState.java": {
+    "mtime": 1797903938.1449661,
+    "seen": 1797904263.0251825,
+    "ast_hash": "da002c2eafd572f2aa8ea1bddefecf5c",
+    "semantic_hash": ""
+  },
+  "common/src/main/java/io/github/westernbear/celerant/loco/IdlePresetCatalog.java": {
+    "mtime": 1797903797.5859454,
+    "seen": 1797904263.0251858,
+    "ast_hash": "74ad37e9ae8f16bc44f92390864cbe14",
+    "semantic_hash": ""
+  },
+  "common/src/test/java/io/github/westernbear/celerant/client/stream/TwitchChatParserTest.java": {
+    "mtime": 1797904086.2013676,
+    "seen": 1797904263.025225,
+    "ast_hash": "36abde8914690f6bb2b70da38d1a7726",
+    "semantic_hash": ""
+  },
+  "common/src/test/java/io/github/westernbear/celerant/client/vmc/OscCodecTest.java": {
+    "mtime": 1797904038.430979,
+    "seen": 1797904263.025228,
+    "ast_hash": "18527738a0b1716ce12defea155e00fc",
     "semantic_hash": ""
   }
 }

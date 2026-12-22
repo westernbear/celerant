@@ -349,6 +349,14 @@ final class VrmRig {
 		}
 	}
 
+	float[] boneWorldTransform(String boneName) {
+		Bone bone = bones.get(boneName);
+		if (bone == null || !bone.valid()) {
+			return null;
+		}
+		return bone.node().computeGlobalTransform(new float[16]);
+	}
+
 	float[] rotation(String bone) {
 		Bone value = bones.get(bone);
 		return value == null ? null : value.lastRotation().clone();

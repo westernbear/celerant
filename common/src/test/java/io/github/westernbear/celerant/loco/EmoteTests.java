@@ -69,4 +69,34 @@ class EmoteTests {
 		assertTrue(EmoteCatalog.contains(" WAVE "));
 		assertFalse(EmoteCatalog.contains("missing"));
 	}
+	@Test
+	void idlePresetsProduceFiniteIdleDeltas() {
+		assertTrue(IdlePresetCatalog.ids().contains("default"));
+		for (String id : IdlePresetCatalog.ids()) {
+			assertTrue(IdlePresetCatalog.contains(id));
+			Map<String, float[]> sampled = IdlePresetCatalog.sample(id, 1.3F, 1.0F);
+			if (id.equals("default")) {
+				assertTrue(sampled.isEmpty());
+			} else {
+				assertFalse(sampled.isEmpty(), "idle preset must animate: " + id);
+				for (float[] xyz : sampled.values()) {
+					assertEquals(3, xyz.length);
+					for (float component : xyz) {
+						assertTrue(Float.isFinite(component));
+					}
+				}
+			}
+		}
+		VrmLocomotion.setIdlePreset("relaxed");
+		try {
+			LocoParams idle = LocoParamExtractor.from(0, 0, 0, true, false, false, 1.3F);
+			Map<String, float[]> deltas = VrmLocomotion.evaluate(idle);
+			assertTrue(deltas.containsKey("head"), "relaxed idle preset must add head motion");
+			VrmLocomotion.setIdlePreset("not-a-preset");
+			assertEquals("default", VrmLocomotion.idlePreset());
+		} finally {
+			VrmLocomotion.setIdlePreset("default");
+		}
+	}
+
 }
