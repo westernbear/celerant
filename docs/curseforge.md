@@ -55,6 +55,12 @@ A full day/night cycle with BSL 10.1.9 active.
 - OneConfig control center: press `V` in game to load, place, style, or unload an avatar.
 - Commands: `/celerant vrm load`, `avatar`, `here`, `unload`, and related subcommands.
 - Optional Paper 26.3 relay for shared avatars on multiplayer servers.
+- Warudo-style local features: expression hotkeys, idle presets, one-shot emotes, wind-driven spring bones, motion recording/playback, scene presets, prop attachment, and sound/music cues.
+- VMC Protocol / OSC mocap input with rest-pose calibration for external tracking apps.
+- Minecraft chat, Twitch chat, Twitch channel-point redemptions, and YouTube live chat as Blueprint triggers.
+- HTTP MJPEG virtual camera output (`/celerant vcam`) for OBS, Streamlabs, or any browser.
+- Blueprint rules with chat, interval, manual, and redemption triggers, an in-game command builder, and a visual node editor.
+- Environment, camera, and post-processing Blueprint actions (`command`, `title`, `camera`, `toon_bloom`, and more).
 
 ## Requirements
 

@@ -3,6 +3,15 @@ plugins {
 	id 'net.neoforged.moddev'
 }
 
+repositories {
+	maven {
+		name = 'MavenCentralMirror'
+		url = 'https://maven-central-eu.storage-download.googleapis.com/maven2/'
+		// CI hits 429 on repo.maven.apache.org; the Google-hosted mirror serves the same artifacts.
+		content { includeGroup 'com.google.code.gson' }
+	}
+}
+
 neoForge {
 	neoFormVersion = neo_form_version
 }
