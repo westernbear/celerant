@@ -20,6 +20,7 @@ public final class RadialMenuActions {
 	}
 
 	private static final AtomicInteger EXPRESSION_INDEX = new AtomicInteger();
+	private static final AtomicInteger EMOTE_INDEX = new AtomicInteger();
 
 	private RadialMenuActions() {
 	}
@@ -39,22 +40,35 @@ public final class RadialMenuActions {
 		client.gui.setScreen(new RadialMenuScreen());
 	}
 
-	/** GameTest: reset expression cycle cursor. */
+	/** GameTest: reset expression and emote cycle cursors. */
 	static void resetIndexForTest() {
 		EXPRESSION_INDEX.set(0);
+		EMOTE_INDEX.set(0);
+	}
+
+	public static void cycleExpression() {
+		VrmRuntime runtime = VrmRuntime.getInstance();
+		var names = runtime.expressionNames();
+		if (names.isEmpty()) {
+			return;
+		}
+		int i = Math.floorMod(EXPRESSION_INDEX.getAndIncrement(), names.size());
+		runtime.setExpression(names.get(i), 1.0F);
+	}
+
+	public static void cycleEmote() {
+		var ids = io.github.westernbear.celerant.loco.EmoteCatalog.ids();
+		if (ids.isEmpty()) {
+			return;
+		}
+		int i = Math.floorMod(EMOTE_INDEX.getAndIncrement(), ids.size());
+		io.github.westernbear.celerant.loco.VrmLocomotion.startEmote(ids.get(i));
 	}
 
 	public static List<Slice> slices() {
 		VrmRuntime runtime = VrmRuntime.getInstance();
 		return List.of(
-			new Slice(Component.translatable("celerant.radial.expressions"), () -> {
-				var names = runtime.expressionNames();
-				if (names.isEmpty()) {
-					return;
-				}
-				int i = Math.floorMod(EXPRESSION_INDEX.getAndIncrement(), names.size());
-				runtime.setExpression(names.get(i), 1.0F);
-			}),
+			new Slice(Component.translatable("celerant.radial.expressions"), RadialMenuActions::cycleExpression),
 			new Slice(Component.translatable("celerant.radial.clear_expression"), runtime::clearExpression),
 			new Slice(Component.translatable("celerant.radial.toggle_avatar"), () -> {
 				runtime.setAvatarEnabled(!runtime.isLocalAvatarActive());
@@ -71,7 +85,8 @@ public final class RadialMenuActions {
 			new Slice(Component.translatable("celerant.radial.open_config"),
 				io.github.westernbear.celerant.platform.Services.PLATFORM::openConfig),
 			new Slice(Component.translatable("celerant.radial.close"), () -> {
-			})
+			}),
+			new Slice(Component.translatable("celerant.radial.emote"), RadialMenuActions::cycleEmote)
 		);
 	}
 }

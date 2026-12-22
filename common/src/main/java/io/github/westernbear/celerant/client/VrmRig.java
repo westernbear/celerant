@@ -142,6 +142,37 @@ final class VrmRig {
 		rotateCurrentBone(rightEyeBone, scratchDelta);
 	}
 
+	java.util.Map<String, float[]> snapshotNormalizedRotations() {
+		java.util.Map<String, float[]> out = new java.util.LinkedHashMap<>();
+		for (java.util.Map.Entry<String, Bone> entry : bones.entrySet()) {
+			float[] value = entry.getValue().normalizedRotation();
+			out.put(entry.getKey(), new float[] {value[0], value[1], value[2], value[3]});
+		}
+		return out;
+	}
+
+	void applyNormalizedRotations(java.util.Map<String, float[]> rotations) {
+		if (rotations == null || rotations.isEmpty()) {
+			return;
+		}
+		for (java.util.Map.Entry<String, float[]> entry : rotations.entrySet()) {
+			float[] value = entry.getValue();
+			if (value == null || value.length < 4 || !Float.isFinite(value[0]) || !Float.isFinite(value[1])
+				|| !Float.isFinite(value[2]) || !Float.isFinite(value[3])) {
+				continue;
+			}
+			if (value[0] == 0.0F && value[1] == 0.0F && value[2] == 0.0F && Math.abs(value[3]) >= 0.999999F) {
+				continue;
+			}
+			scratchDelta.set(value[0], value[1], value[2], value[3]);
+			if (scratchDelta.lengthSquared() < 1.0E-10F) {
+				continue;
+			}
+			scratchDelta.normalize();
+			rotateCurrentBone(bones.get(entry.getKey()), scratchDelta);
+		}
+	}
+
 	void applyLocoDeltas(java.util.Map<String, float[]> eulerDeltas) {
 		if (eulerDeltas == null || eulerDeltas.isEmpty()) {
 			return;

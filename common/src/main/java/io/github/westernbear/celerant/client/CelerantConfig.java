@@ -92,6 +92,16 @@ public final class CelerantConfig extends Config {
 		description = "VRM spring bones (UniVRM Verlet: stiffness, gravity, drag, colliders).")
 	boolean springBoneEnabled = true;
 
+	@Switch(title = "Wind", category = "Motion",
+		description = "Warudo-style wind pushes spring bones and cloth.")
+	boolean windEnabled;
+
+	@Slider(title = "Wind strength", category = "Motion", min = 0.0F, max = 10.0F, step = 0.1F)
+	float windStrength = 2.0F;
+
+	@Slider(title = "Wind direction", category = "Motion", min = 0.0F, max = 360.0F, step = 5.0F)
+	float windDirection = 0.0F;
+
 	@Info(title = "Multiplayer", category = "Multiplayer",
 		description = "Requires the Celerant Paper plugin. Avatars upload Hardened (scrambled+AES); the plugin never stores plaintext.")
 	private String multiplayerNotice = "";
@@ -147,10 +157,34 @@ public final class CelerantConfig extends Config {
 			VrmRuntime.getInstance().setSpringBoneEnabled(enabled);
 			return false;
 		});
+		addCallback("windEnabled", (Boolean enabled) -> {
+			applyWind();
+			return false;
+		});
+		addCallback("windStrength", (Float value) -> {
+			applyWind();
+			return false;
+		});
+		addCallback("windDirection", (Float value) -> {
+			applyWind();
+			return false;
+		});
 		io.github.westernbear.celerant.loco.VrmLocomotion.setLocomotionEnabled(locomotionEnabled);
 		io.github.westernbear.celerant.loco.VrmLocomotion.setBreathingEnabled(breathingEnabled);
 		io.github.westernbear.celerant.loco.VrmLocomotion.setSwayingEnabled(swayingEnabled);
 		VrmRuntime.getInstance().setSpringBoneEnabled(springBoneEnabled);
+		applyWind();
+	}
+
+	private void applyWind() {
+		VrmRuntime runtime = VrmRuntime.getInstance();
+		if (!windEnabled || windStrength <= 0.0F) {
+			runtime.setWind(0.0F, 0.0F, 0.0F);
+			return;
+		}
+		double radians = Math.toRadians(windDirection);
+		runtime.setWind((float) (Math.cos(radians) * windStrength), 0.0F,
+			(float) (Math.sin(radians) * windStrength));
 	}
 
 	public String modelPathValue() {

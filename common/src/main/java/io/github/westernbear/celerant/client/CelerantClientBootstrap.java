@@ -17,6 +17,10 @@ public final class CelerantClientBootstrap {
 		InputConstants.Type.KEYBOARD, InputConstants.KEY_V, INTERFACE_CATEGORY);
 	private static final KeyMapping OPEN_RADIAL_KEY = new KeyMapping("key.celerant.open_radial",
 		InputConstants.Type.KEYBOARD, InputConstants.KEY_B, INTERFACE_CATEGORY);
+	private static final KeyMapping NEXT_EXPRESSION_KEY = new KeyMapping("key.celerant.next_expression",
+		InputConstants.Type.KEYBOARD, InputConstants.KEY_K, INTERFACE_CATEGORY);
+	private static final KeyMapping CLEAR_EXPRESSION_KEY = new KeyMapping("key.celerant.clear_expression",
+		InputConstants.Type.KEYBOARD, InputConstants.KEY_L, INTERFACE_CATEGORY);
 	private static volatile boolean disconnectPending;
 
 	private CelerantClientBootstrap() {
@@ -26,6 +30,8 @@ public final class CelerantClientBootstrap {
 		new CelerantApiImpl();
 		Services.PLATFORM.registerKeyMapping(OPEN_UI_KEY);
 		Services.PLATFORM.registerKeyMapping(OPEN_RADIAL_KEY);
+		Services.PLATFORM.registerKeyMapping(NEXT_EXPRESSION_KEY);
+		Services.PLATFORM.registerKeyMapping(CLEAR_EXPRESSION_KEY);
 		VrmRuntime.initialize();
 		initializeConfig.run();
 		Services.PLATFORM.registerClientNetworking();
@@ -37,11 +43,18 @@ public final class CelerantClientBootstrap {
 		});
 		Services.PLATFORM.registerClientTick(() -> {
 			syncConfig.run();
+			Blueprints.tick();
 			while (OPEN_UI_KEY.consumeClick()) {
 				Services.PLATFORM.openConfig();
 			}
 			while (OPEN_RADIAL_KEY.consumeClick()) {
 				RadialMenuActions.open();
+			}
+			while (NEXT_EXPRESSION_KEY.consumeClick()) {
+				RadialMenuActions.cycleExpression();
+			}
+			while (CLEAR_EXPRESSION_KEY.consumeClick()) {
+				VrmRuntime.getInstance().clearExpression();
 			}
 			if (!disconnectPending) {
 				return;

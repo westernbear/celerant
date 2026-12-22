@@ -47,6 +47,7 @@ import io.github.westernbear.celerant.Celerant;
 import io.github.westernbear.celerant.api.AvatarLifecycleListener;
 import io.github.westernbear.celerant.api.CelerantApiImpl;
 import io.github.westernbear.celerant.client.mixin.AvatarRendererAccessor;
+import io.github.westernbear.celerant.client.motion.MotionStudio;
 import io.github.westernbear.celerant.client.net.CelerantNetworking;
 import io.github.westernbear.celerant.client.toon.ToonShader;
 import io.github.westernbear.celerant.client.toon.ToonStyleProfile;
@@ -99,6 +100,10 @@ public final class VrmRuntime {
 	private Path loadedPath;
 	private Vec3 position;
 	private float scale = 1.0F;
+	private float windX;
+	private float windY;
+	private float windZ;
+	private final MotionStudio motion = new MotionStudio();
 	private long fileSize;
 	private long generation;
 	private int sceneIndex;
@@ -190,6 +195,39 @@ public final class VrmRuntime {
 
 	public float scale() {
 		return scale;
+	}
+
+	Vec3 position() {
+		return position;
+	}
+
+	public void setWind(float x, float y, float z) {
+		windX = Float.isFinite(x) ? x : 0.0F;
+		windY = Float.isFinite(y) ? y : 0.0F;
+		windZ = Float.isFinite(z) ? z : 0.0F;
+		if (springBones != null) {
+			springBones.setWind(windX, windY, windZ);
+		}
+	}
+
+	public float windX() {
+		return windX;
+	}
+
+	public float windY() {
+		return windY;
+	}
+
+	public float windZ() {
+		return windZ;
+	}
+
+	MotionStudio motionStudio() {
+		return motion;
+	}
+
+	static float motionTimeSeconds() {
+		return (float) ((Minecraft.getInstance().getFrameTimeNs() % 86_400_000_000_000L) / 1_000_000_000.0);
 	}
 
 	public java.nio.file.Path loadedPath() {
@@ -673,6 +711,16 @@ public final class VrmRuntime {
 			rig.applyLocoDeltas(locoDeltas);
 		}
 		rig.applyGaze(-playerModel.head.yRot, -playerModel.head.xRot, 0.25F);
+		float motionTime = motionTimeSeconds();
+		if (motion.isPlaying()) {
+			Map<String, float[]> sample = motion.sample(motionTime);
+			if (!sample.isEmpty()) {
+				rig.applyNormalizedRotations(sample);
+			}
+		}
+		if (motion.isRecording()) {
+			motion.capture(motionTime, rig.snapshotNormalizedRotations());
+		}
 		io.github.westernbear.celerant.client.net.CelerantNetworking.broadcastLoco(locoParams);
 		float dt = Minecraft.getInstance().getDeltaTracker().getGameTimeDeltaTicks() / 20.0F;
 		// Skip head-attached spring chains in first person (joints already culled from submit).
@@ -746,6 +794,7 @@ public final class VrmRuntime {
 		rig = newRig;
 		springBones = newSprings;
 		springBones.setEnabled(springBoneEnabled);
+		springBones.setWind(windX, windY, windZ);
 		firstPersonView = parsed.renderViews().firstPerson();
 		thirdPersonView = parsed.renderViews().thirdPerson();
 		firstPersonAnchor = parsed.renderViews().firstPersonAnchor();

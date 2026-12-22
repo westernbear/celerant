@@ -1,0 +1,136 @@
+package io.github.westernbear.celerant.loco;
+
+import java.util.Collections;
+import java.util.LinkedHashMap;
+import java.util.List;
+import java.util.Locale;
+import java.util.Map;
+
+/**
+ * Warudo-style one-shot overlay animations applied on top of locomotion.
+ * Procedural clips keep the mod free of bundled animation binaries.
+ */
+public final class EmoteCatalog {
+	public record Emote(String id, float durationSeconds) {
+	}
+
+	private static final List<Emote> EMOTES = List.of(
+		new Emote("wave", 2.4F),
+		new Emote("cheer", 2.0F),
+		new Emote("bow", 2.4F),
+		new Emote("nod", 1.4F),
+		new Emote("dance", 4.0F));
+	private static final Map<String, Emote> BY_ID = EMOTES.stream()
+		.collect(java.util.stream.Collectors.toUnmodifiableMap(Emote::id, emote -> emote));
+
+	private EmoteCatalog() {
+	}
+
+	public static List<Emote> all() {
+		return EMOTES;
+	}
+
+	public static List<String> ids() {
+		return EMOTES.stream().map(Emote::id).toList();
+	}
+
+	public static String normalizeId(String id) {
+		return id == null ? "" : id.trim().toLowerCase(Locale.ROOT);
+	}
+
+	public static boolean contains(String id) {
+		return BY_ID.containsKey(normalizeId(id));
+	}
+
+	public static float duration(String id) {
+		Emote emote = BY_ID.get(normalizeId(id));
+		return emote == null ? 0.0F : emote.durationSeconds();
+	}
+
+	public static Map<String, float[]> sample(String id, float timeSeconds) {
+		Emote emote = BY_ID.get(normalizeId(id));
+		if (emote == null || !Float.isFinite(timeSeconds) || timeSeconds < 0.0F
+			|| timeSeconds >= emote.durationSeconds()) {
+			return Map.of();
+		}
+		Map<String, float[]> out = new LinkedHashMap<>();
+		float t = timeSeconds;
+		switch (emote.id()) {
+			case "wave" -> {
+				float osc = (float) Math.sin(t * Math.PI * 4.0F);
+				add(out, "rightUpperArm", -1.15F, 0.0F, 0.35F);
+				add(out, "rightLowerArm", 0.15F, 0.0F, 0.45F + 0.35F * osc);
+				add(out, "rightHand", 0.0F, 0.0F, 0.25F * osc);
+				add(out, "spine", 0.03F, 0.08F * osc, 0.0F);
+			}
+			case "cheer" -> {
+				float bounce = (float) Math.sin(t * Math.PI * 6.0F);
+				add(out, "leftUpperArm", -0.9F, 0.0F, -0.55F);
+				add(out, "rightUpperArm", -0.9F, 0.0F, 0.55F);
+				add(out, "leftLowerArm", 0.0F, 0.0F, -0.35F);
+				add(out, "rightLowerArm", 0.0F, 0.0F, 0.35F);
+				add(out, "spine", -0.05F * bounce, 0.0F, 0.0F);
+				add(out, "head", 0.05F * bounce, 0.0F, 0.0F);
+			}
+			case "bow" -> {
+				add(out, "spine", 0.85F, 0.0F, 0.0F);
+				add(out, "chest", 0.35F, 0.0F, 0.0F);
+				add(out, "head", 0.25F, 0.0F, 0.0F);
+				add(out, "leftUpperArm", -0.15F, 0.0F, -0.25F);
+				add(out, "rightUpperArm", -0.15F, 0.0F, 0.25F);
+				add(out, "leftUpperLeg", -0.2F, 0.0F, 0.0F);
+				add(out, "rightUpperLeg", -0.2F, 0.0F, 0.0F);
+			}
+			case "nod" -> {
+				float nod = (float) Math.sin(t * Math.PI * 4.0F);
+				add(out, "head", 0.24F * nod, 0.0F, 0.0F);
+				add(out, "neck", 0.10F * nod, 0.0F, 0.0F);
+			}
+			case "dance" -> {
+				float beat = (float) Math.sin(t * Math.PI * 4.0F);
+				add(out, "hips", 0.0F, 0.18F * beat, 0.0F);
+				add(out, "spine", 0.04F, -0.12F * beat, 0.05F * beat);
+				add(out, "leftUpperArm", -0.5F - 0.2F * beat, 0.0F, -0.4F);
+				add(out, "rightUpperArm", -0.5F + 0.2F * beat, 0.0F, 0.4F);
+				add(out, "leftUpperLeg", 0.2F * beat, 0.0F, 0.0F);
+				add(out, "rightUpperLeg", -0.2F * beat, 0.0F, 0.0F);
+			}
+			default -> {
+				return Map.of();
+			}
+		}
+		float envelope = envelope(t, emote.durationSeconds());
+		if (envelope <= 0.0F) {
+			return Map.of();
+		}
+		for (float[] xyz : out.values()) {
+			xyz[0] *= envelope;
+			xyz[1] *= envelope;
+			xyz[2] *= envelope;
+		}
+		return Collections.unmodifiableMap(out);
+	}
+
+	private static float envelope(float time, float duration) {
+		float fade = Math.min(0.18F, duration * 0.2F);
+		if (fade <= 0.0F) {
+			return 0.0F;
+		}
+		float value = Math.min(time / fade, (duration - time) / fade);
+		return Math.max(0.0F, Math.min(1.0F, value));
+	}
+
+	private static void add(Map<String, float[]> out, String bone, float x, float y, float z) {
+		if (x == 0.0F && y == 0.0F && z == 0.0F) {
+			return;
+		}
+		float[] previous = out.get(bone);
+		if (previous == null) {
+			out.put(bone, new float[] {x, y, z});
+			return;
+		}
+		previous[0] += x;
+		previous[1] += y;
+		previous[2] += z;
+	}
+}

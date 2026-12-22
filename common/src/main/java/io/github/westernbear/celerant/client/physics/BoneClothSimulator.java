@@ -13,6 +13,9 @@ public final class BoneClothSimulator {
 	private final ColliderWorlds colliderWorlds;
 	private boolean enabled = true;
 	private float accumulator;
+	private float windX;
+	private float windY;
+	private float windZ;
 
 	BoneClothSimulator(List<BoneClothGraph> graphs) {
 		this.graphs = List.copyOf(graphs);
@@ -45,6 +48,24 @@ public final class BoneClothSimulator {
 		return enabled;
 	}
 
+	public void setWind(float x, float y, float z) {
+		windX = Float.isFinite(x) ? x : 0.0F;
+		windY = Float.isFinite(y) ? y : 0.0F;
+		windZ = Float.isFinite(z) ? z : 0.0F;
+	}
+
+	public float windX() {
+		return windX;
+	}
+
+	public float windY() {
+		return windY;
+	}
+
+	public float windZ() {
+		return windZ;
+	}
+
 	/**
 	 * Steps spring graphs, skipping chains whose joints are fully covered by
 	 * {@code culledJoints} (first-person head/hair cull).
@@ -75,7 +96,7 @@ public final class BoneClothSimulator {
 			if (culledJoints != null && !culledJoints.isEmpty() && graph.isFullyCulled(culledJoints)) {
 				continue;
 			}
-			graph.step(dt, colliderWorlds);
+			graph.step(dt, colliderWorlds, windX, windY, windZ);
 		}
 	}
 }

@@ -152,6 +152,10 @@ public final class BoneClothGraph {
 	}
 
 	void step(float dt, ColliderWorlds shared) {
+		step(dt, shared, 0.0F, 0.0F, 0.0F);
+	}
+
+	void step(float dt, ColliderWorlds shared, float windX, float windY, float windZ) {
 		if (nodes.length < 2) {
 			return;
 		}
@@ -176,7 +180,7 @@ public final class BoneClothGraph {
 				prevGlobalValid = false;
 				continue;
 			}
-			updateJoint(joint, clamped);
+			updateJoint(joint, clamped, windX, windY, windZ);
 		}
 	}
 
@@ -206,7 +210,7 @@ public final class BoneClothGraph {
 		}
 	}
 
-	private void updateJoint(int joint, float dt) {
+	private void updateJoint(int joint, float dt, float windX, float windY, float windZ) {
 		NodeModel bone = nodes[joint];
 		NodeModel parent = bone.getParent();
 		if (parent != null && prevGlobalValid && parent == prevGlobalBone
@@ -260,6 +264,9 @@ public final class BoneClothGraph {
 		float gScale = gravityPower[joint] * dt;
 		nextTail.add(gravityDir[joint * 3] * gScale, gravityDir[joint * 3 + 1] * gScale,
 			gravityDir[joint * 3 + 2] * gScale);
+		if (windX != 0.0F || windY != 0.0F || windZ != 0.0F) {
+			nextTail.add(windX * dt, windY * dt, windZ * dt);
+		}
 
 		constrainLength(nextTail, head, worldLen);
 		collideTail(nextTail, hitRadius[joint], head, worldLen);

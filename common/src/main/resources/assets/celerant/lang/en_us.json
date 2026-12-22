@@ -14,5 +14,8 @@
 	"celerant.error.plugin_missing": "Celerant Paper plugin is not present on this server.",
 	"celerant.error.upload_failed": "Avatar upload failed.",
 	"celerant.error.hash_mismatch": "Avatar integrity check failed.",
-	"celerant.error.acl_denied": "Avatar access denied."
+	"celerant.error.acl_denied": "Avatar access denied.",
+	"key.celerant.next_expression": "Next expression",
+	"key.celerant.clear_expression": "Clear expression",
+	"celerant.radial.emote": "Emote"
 }

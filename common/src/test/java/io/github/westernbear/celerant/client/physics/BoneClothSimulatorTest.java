@@ -68,6 +68,25 @@ class BoneClothSimulatorTest {
 		}
 	}
 
+	@Test
+	void windDeflectsSpringChainWithoutGravity() {
+		DefaultNodeModel head = new DefaultNodeModel();
+		DefaultNodeModel tip = new DefaultNodeModel();
+		BoneClothSimulator sim = new BoneClothSimulator(List.of(graph(head, tip, 0.0F)));
+		sim.setWind(12.0F, 0.0F, 0.0F);
+
+		for (int i = 0; i < 30; i++) {
+			sim.step(1.0F / 60.0F, Collections.emptySet());
+		}
+
+		float[] tipAfter = rotationOf(tip);
+		assertFalse(java.util.Arrays.equals(new float[] {0.0F, 0.0F, 0.0F, 1.0F}, tipAfter),
+			"wind must deflect the spring chain even when gravity power is zero");
+		for (float component : tipAfter) {
+			assertTrue(Float.isFinite(component), "wind-deflected rotation must stay finite");
+		}
+	}
+
 	private static float[] rotationOf(DefaultNodeModel node) {
 		float[] rotation = node.getRotation();
 		return rotation == null ? new float[] {0.0F, 0.0F, 0.0F, 1.0F} : rotation.clone();
