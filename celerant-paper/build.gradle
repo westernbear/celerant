@@ -20,6 +20,12 @@ java {
 }
 
 repositories {
+	// CI hits 429 on repo.maven.apache.org; the Google-hosted mirror serves the same artifacts.
+	maven {
+		name = 'MavenCentralMirror'
+		url = uri('https://maven-central-eu.storage-download.googleapis.com/maven2/')
+		content { includeGroup 'io.papermc.paper' }
+	}
 	mavenCentral()
 	maven { url = 'https://repo.papermc.io/repository/maven-public/' }
 }
