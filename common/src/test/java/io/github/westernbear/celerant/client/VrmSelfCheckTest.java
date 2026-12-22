@@ -175,6 +175,122 @@ class VrmSelfCheckTest {
 		}
 	}
 
+	@Test
+	void trackingHooksSelfCheck() {
+		// VRM 0-style layout: anatomical right at +X, so the canonical frame is the identity.
+		var vrm0Nodes = humanoidNodes(1.0F, 1.0F);
+		VrmRig vrm0Rig = rigOf(vrm0Nodes);
+		java.util.Map<String, float[]> raw = vrm0Rig.rawRestProfile();
+		require(!raw.isEmpty() && raw.containsKey("hips") && raw.containsKey("leftHand"), "raw rest profile");
+		require(Math.abs(raw.get("hips")[1] - 0.9F) < 1.0E-5F, "canonical hips height");
+		require(Math.abs(raw.get("hips")[0]) < 1.0E-5F, "canonical hips stays centered");
+		java.util.Map<String, float[]> armed = vrm0Rig.restProfile();
+		require(Math.abs(armed.get("hips")[1] - raw.get("hips")[1]) < 1.0E-5F, "arm-down keeps hips");
+		require(armed.get("leftHand")[1] < raw.get("leftHand")[1] - 0.05F, "arm-down lowers the hands");
+
+		float[] point = vrm0Rig.canonicalPoint(new float[] {0.4F, 1.0F, -0.2F});
+		require(point != null && Math.abs(point[0] - 0.4F) < 1.0E-5F && Math.abs(point[1] - 1.0F) < 1.0E-5F
+			&& Math.abs(point[2] + 0.2F) < 1.0E-5F, "canonical point identity");
+
+		// VRM 1-style layout: anatomical right at -X, so the canonical frame flips x and z.
+		VrmRig vrm1Rig = rigOf(humanoidNodes(-1.0F, 1.0F));
+		float[] mirrored = vrm1Rig.canonicalPoint(new float[] {0.4F, 1.0F, -0.2F});
+		require(mirrored != null && Math.abs(mirrored[0] + 0.4F) < 1.0E-5F && Math.abs(mirrored[1] - 1.0F) < 1.0E-5F
+			&& Math.abs(mirrored[2] - 0.2F) < 1.0E-5F, "canonical point mirrors for VRM 1");
+
+		// Quaternion tracking delta on the head with unposed ancestors: world = delta * rest.
+		Quaternionf headRest = worldRotation(vrm0Nodes.get("head"));
+		Quaternionf delta = new Quaternionf().rotationY(0.5F);
+		vrm0Rig.applyTrackingOverride(
+			java.util.Map.of("head", quat(delta)), java.util.Map.of());
+		Quaternionf headTracked = worldRotation(vrm0Nodes.get("head"));
+		Quaternionf headExpected = new Quaternionf(delta).mul(headRest).normalize();
+		require(Math.abs(headTracked.dot(headExpected)) > 0.99999F, "tracking head rotation");
+
+		// Chained tracking deltas compose through posed ancestors: world = hipsDelta * spineDelta * rest.
+		Quaternionf hipsRest = worldRotation(vrm0Nodes.get("hips"));
+		Quaternionf spineRest = worldRotation(vrm0Nodes.get("spine"));
+		Quaternionf hipsDelta = new Quaternionf().rotationZ(0.3F);
+		Quaternionf spineDelta = new Quaternionf().rotationX(-0.2F);
+		vrm0Rig.applyTrackingOverride(java.util.Map.of(
+			"hips", quat(hipsDelta),
+			"spine", quat(spineDelta)), java.util.Map.of());
+		Quaternionf spineTracked = worldRotation(vrm0Nodes.get("spine"));
+		Quaternionf spineExpected = new Quaternionf(hipsDelta).mul(spineDelta).mul(spineRest).normalize();
+		require(Math.abs(spineTracked.dot(spineExpected)) > 0.99999F, "tracking spine rotation");
+		require(Math.abs(worldRotation(vrm0Nodes.get("hips")).dot(
+			new Quaternionf(hipsDelta).mul(hipsRest).normalize())) > 0.99999F,
+			"tracking hips rotation");
+
+		// Model-space hips translation on a root-level hips lands in global coordinates.
+		vrm0Rig.applyTrackingOverride(java.util.Map.of(), java.util.Map.of("hips", new float[] {0.1F, 0.0F, 0.0F}));
+		float[] hips = position(vrm0Nodes.get("hips"));
+		require(Math.abs(hips[0] - 0.1F) < 1.0E-5F && Math.abs(hips[1] - 0.9F) < 1.0E-5F,
+			"model-space hips translation");
+
+		// Under a scaled root the model-space delta is still honoured in global coordinates.
+		var scaledNodes = humanoidNodes(1.0F, 2.0F);
+		VrmRig scaledRig = rigOf(scaledNodes);
+		scaledRig.applyTrackingOverride(java.util.Map.of(), java.util.Map.of("hips", new float[] {0.1F, 0.0F, 0.0F}));
+		float[] scaledHips = position(scaledNodes.get("hips"));
+		require(Math.abs(scaledHips[0] - 0.1F) < 1.0E-5F, "scaled-root hips translation");
+	}
+
+	private static float[] quat(Quaternionf value) {
+		return new float[] {value.x, value.y, value.z, value.w};
+	}
+
+	/** Builds a T-pose humanoid; {@code sign} places the anatomical right shoulder. */
+	private static java.util.LinkedHashMap<String, DefaultNodeModel> humanoidNodes(float sign, float rootScale) {
+		DefaultNodeModel root = new DefaultNodeModel();
+		root.setScale(new float[] {rootScale, rootScale, rootScale});
+		java.util.LinkedHashMap<String, DefaultNodeModel> nodes = new java.util.LinkedHashMap<>();
+		nodes.put("hips", node(root, 0.0F, 0.9F / rootScale, 0.0F));
+		nodes.put("spine", node(nodes.get("hips"), 0.0F, 0.1F, 0.0F));
+		nodes.put("head", node(nodes.get("spine"), 0.0F, 0.15F, 0.0F));
+		for (String side : new String[] {"left", "right"}) {
+			float direction = "left".equals(side) ? -sign : sign;
+			DefaultNodeModel upperArm = node(nodes.get("spine"), direction * 0.06F, 0.05F, 0.0F);
+			DefaultNodeModel lowerArm = node(upperArm, direction * 0.13F, 0.0F, 0.0F);
+			DefaultNodeModel hand = node(lowerArm, direction * 0.11F, 0.0F, 0.0F);
+			nodes.put(side + "UpperArm", upperArm);
+			nodes.put(side + "LowerArm", lowerArm);
+			nodes.put(side + "Hand", hand);
+			DefaultNodeModel upperLeg = node(nodes.get("hips"), direction * 0.05F, -0.05F, 0.0F);
+			DefaultNodeModel lowerLeg = node(upperLeg, 0.0F, -0.4F, 0.0F);
+			DefaultNodeModel foot = node(lowerLeg, 0.0F, -0.4F, 0.0F);
+			nodes.put(side + "UpperLeg", upperLeg);
+			nodes.put(side + "LowerLeg", lowerLeg);
+			nodes.put(side + "Foot", foot);
+		}
+		return nodes;
+	}
+
+	private static VrmRig rigOf(java.util.LinkedHashMap<String, DefaultNodeModel> nodes) {
+		java.util.Map<String, VrmRig.Bone> bones = new java.util.LinkedHashMap<>();
+		nodes.forEach((name, node) -> bones.put(name, VrmRig.Bone.capture(node)));
+		return new VrmRig(bones, null);
+	}
+
+	private static DefaultNodeModel node(DefaultNodeModel parent, float x, float y, float z) {
+		DefaultNodeModel node = new DefaultNodeModel();
+		node.setTranslation(new float[] {x, y, z});
+		if (parent != null) {
+			parent.addChild(node);
+		}
+		return node;
+	}
+
+	private static float[] position(DefaultNodeModel node) {
+		float[] transform = node.computeGlobalTransform(new float[16]);
+		return new float[] {transform[12], transform[13], transform[14]};
+	}
+
+	private static Quaternionf worldRotation(DefaultNodeModel node) {
+		return new Matrix4f().set(node.computeGlobalTransform(new float[16]))
+			.getUnnormalizedRotation(new Quaternionf()).normalize();
+	}
+
 	private static Quaternionf retarget(Quaternionf parentWorldRest, Quaternionf normalizedDelta,
 			Quaternionf boneRest) {
 		return new Quaternionf(parentWorldRest).conjugate()

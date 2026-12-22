@@ -1,5 +1,17 @@
 # Changelog
 
+## 1.6.0
+
+- Extend the public `celerant-api` with external tracking hooks for VR/IK addon solvers:
+  `setTrackingPose(quaternions, translations)` applies parent-rest-space quaternion deltas on the raw
+  rest pose (no arm-down stance, no locomotion base) and suppresses gaze, VMC input, and motion
+  playback while spring-bone physics and motion recording keep running; `clearPose()` clears it.
+- Add `rawSkeletonProfile()` (raw rest joints without the arm-down stance), `eyeAnchorProfile()`
+  (canonical rest position of the VRM first-person eye anchor), `isVrm0()`, and `vrmVersion()` to
+  `VrmAvatarHandle` so addons can calibrate IK against the real avatar and convert tracked devices
+  into model space.
+- Document the tracking hooks and canonical model-space placement formula in `api/README.md`.
+
 ## 1.5.0
 
 - Add Twitch EventSub channel-point redemption support (`/celerant stream twitchredeem`) and YouTube live chat polling (`/celerant stream youtube`) with Blueprint `redeem` triggers and `{reward}`/`{input}` substitution.

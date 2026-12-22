@@ -125,6 +125,32 @@ public final class CelerantApiImpl extends CelerantApi {
 		}
 
 		@Override
+		public java.util.Map<String, float[]> rawSkeletonProfile() {
+			return runtime.rawSkeletonProfile();
+		}
+
+		@Override
+		public java.util.Optional<float[]> eyeAnchorProfile() {
+			return java.util.Optional.ofNullable(runtime.eyeAnchorProfile());
+		}
+
+		@Override
+		public boolean isVrm0() {
+			return runtime.isVrm0();
+		}
+
+		@Override
+		public String vrmVersion() {
+			return runtime.vrmVersion();
+		}
+
+		@Override
+		public boolean setTrackingPose(java.util.Map<String, float[]> quaternionDeltas,
+				java.util.Map<String, float[]> translationDeltas) {
+			return runtime.setTrackingPoseOverride(quaternionDeltas, translationDeltas);
+		}
+
+		@Override
 		public boolean clearPose() {
 			return runtime.clearPoseOverride();
 		}

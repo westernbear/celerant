@@ -64,4 +64,24 @@ boolean paper = api.isPaperPluginPresent();
 - `springBonesEnabled()` / `setSpringBonesEnabled(boolean)` — inspect and force spring-bone
   physics for deterministic captures, restoring the user's setting afterwards.
 
+### External tracking hooks
+
+For VR and IK addon solvers that own the whole body pose:
+
+- `setTrackingPose(Map<String, float[]> quaternionDeltas, Map<String, float[]> translationDeltas)` /
+  `clearPose()` — quaternion deltas `[x, y, z, w]` in each bone's parent-rest space applied directly
+  on the raw rest pose (no arm-down stance, no locomotion base), plus optional model-space
+  translation deltas. Chained bones compose through their posed ancestors
+  (`world = parentDelta * boneDelta * rest`). The override suppresses gaze, VMC input, and motion
+  playback while spring-bone physics and motion recording keep running.
+- `rawSkeletonProfile()` — raw rest joint positions in the canonical avatar-local frame without the
+  arm-down stance, to calibrate lengths against the avatar's real rest pose.
+- `eyeAnchorProfile()` — canonical avatar-local rest position of the VRM first-person eye anchor so
+  the avatar's eyes, not the head joint, can be placed on a headset.
+- `isVrm0()` / `vrmVersion()` — VRM coordinate table and spec version for model-space conversion.
+
+World placement of canonical model-space points follows
+`world = playerPos + scale * rotY(bodyRot) * canonicalPoint`, so an addon converts tracked devices
+with `canonical = rotY(-bodyRot) * (deviceWorld - playerPos) / scale`.
+
 The API JAR depends on Minecraft and optionally `mcgltf-api`. It does not bundle loader code or OneConfig.

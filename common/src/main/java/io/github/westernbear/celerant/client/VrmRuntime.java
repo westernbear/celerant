@@ -94,6 +94,8 @@ public final class VrmRuntime {
 	private RenderedGltfModel.RenderView firstPersonView = RenderedGltfModel.FULL_VIEW;
 	private RenderedGltfModel.RenderView thirdPersonView = RenderedGltfModel.FULL_VIEW;
 	private FirstPersonAnchor firstPersonAnchor;
+	/** Canonical avatar-local rest position of the VRM first-person eye anchor, or null. */
+	private float[] eyeAnchorCanonical;
 	private List<Runnable> cleanup = List.of();
 	private Map<String, VrmExpression> expressions = Map.of();
 	private IdentityHashMap<NodeModel, float[]> baseWeights = new IdentityHashMap<>();
@@ -123,6 +125,8 @@ public final class VrmRuntime {
 	private float activeExpressionWeight;
 	private volatile Map<String, float[]> poseOverride;
 	private volatile Map<String, float[]> poseOverrideTranslations;
+	private volatile Map<String, float[]> trackingPose;
+	private volatile Map<String, float[]> trackingPoseTranslations;
 	private volatile Map<String, float[]> externalPoseRotations = Map.of();
 
 	private VrmRuntime() {
@@ -517,12 +521,87 @@ public final class VrmRuntime {
 		return rig.restProfile();
 	}
 
+	/** Returns raw rest joint positions without the arm-down stance (canonical avatar-local frame). */
+	public Map<String, float[]> rawSkeletonProfile() {
+		if (rig == null || !rig.isUsable()) {
+			return Map.of();
+		}
+		return rig.rawRestProfile();
+	}
+
+	/** True when the model follows the VRM 0.x coordinate table (character faces -Z in model space). */
+	public boolean isVrm0() {
+		return vrm0;
+	}
+
+	/** VRM spec version reported by the model, or "-" while none is loaded. */
+	public String vrmVersion() {
+		return vrmVersion;
+	}
+
+	/** Canonical avatar-local rest position of the VRM first-person eye anchor, or null. */
+	public float[] eyeAnchorProfile() {
+		return eyeAnchorCanonical == null ? null : eyeAnchorCanonical.clone();
+	}
+
+	/**
+	 * Installs an external full-body tracking pose. Quaternion deltas ({@code [x, y, z, w]}) in
+	 * each bone's parent-rest space are applied on the raw rest pose (no arm-down stance, no
+	 * locomotion base); translation deltas are model-space. The override suppresses gaze,
+	 * VMC input, and motion playback until {@link #clearPoseOverride()} is called, while VRM
+	 * spring-bone physics keep running. Intended for VR/IK addon solvers.
+	 */
+	public boolean setTrackingPoseOverride(Map<String, float[]> quaternionDeltas,
+			Map<String, float[]> translationDeltas) {
+		if (quaternionDeltas == null) {
+			return clearPoseOverride();
+		}
+		if (rig == null || !rig.isUsable()) {
+			return false;
+		}
+		LinkedHashMap<String, float[]> copy = new LinkedHashMap<>();
+		for (Map.Entry<String, float[]> entry : quaternionDeltas.entrySet()) {
+			if (entry.getKey() == null || entry.getKey().isBlank() || entry.getValue() == null
+				|| entry.getValue().length < 4) {
+				continue;
+			}
+			float[] q = entry.getValue();
+			if (!Float.isFinite(q[0]) || !Float.isFinite(q[1]) || !Float.isFinite(q[2]) || !Float.isFinite(q[3])) {
+				continue;
+			}
+			copy.put(entry.getKey(), new float[] {q[0], q[1], q[2], q[3]});
+		}
+		LinkedHashMap<String, float[]> translationCopy = new LinkedHashMap<>();
+		if (translationDeltas != null) {
+			for (Map.Entry<String, float[]> entry : translationDeltas.entrySet()) {
+				if (entry.getKey() == null || entry.getKey().isBlank() || entry.getValue() == null
+					|| entry.getValue().length < 3) {
+					continue;
+				}
+				float[] xyz = entry.getValue();
+				if (!Float.isFinite(xyz[0]) || !Float.isFinite(xyz[1]) || !Float.isFinite(xyz[2])) {
+					continue;
+				}
+				translationCopy.put(entry.getKey(), new float[] {xyz[0], xyz[1], xyz[2]});
+			}
+		}
+		trackingPose = Collections.unmodifiableMap(copy);
+		trackingPoseTranslations = Collections.unmodifiableMap(translationCopy);
+		return true;
+	}
+
+	public boolean hasTrackingPoseOverride() {
+		return trackingPose != null;
+	}
+
 	public boolean clearPoseOverride() {
 		if (rig == null) {
 			return false;
 		}
 		poseOverride = null;
 		poseOverrideTranslations = null;
+		trackingPose = null;
+		trackingPoseTranslations = null;
 		externalPoseRotations = Map.of();
 		return true;
 	}
@@ -721,7 +800,10 @@ public final class VrmRuntime {
 		java.util.Map<String, float[]> locoDeltas =
 			io.github.westernbear.celerant.loco.VrmLocomotion.evaluate(locoParams);
 		java.util.Map<String, float[]> manualPose = poseOverride;
-		if (manualPose != null) {
+		java.util.Map<String, float[]> tracking = trackingPose;
+		if (tracking != null) {
+			rig.applyTrackingOverride(tracking, trackingPoseTranslations);
+		} else if (manualPose != null) {
 			rig.applyPoseOverride(manualPose, poseOverrideTranslations);
 			if (io.github.westernbear.celerant.loco.VrmLocomotion.locomotionEnabled()) {
 				rig.applyLocoDeltas(io.github.westernbear.celerant.loco.VrmLocomotion.evaluate(
@@ -735,15 +817,17 @@ public final class VrmRuntime {
 			rig.apply(playerModel, state, verticalSpeed, airborne);
 			rig.applyLocoDeltas(locoDeltas);
 		}
-		rig.applyGaze(-playerModel.head.yRot, -playerModel.head.xRot, 0.25F);
-		if (!externalPoseRotations.isEmpty()) {
-			rig.applyNormalizedRotations(externalPoseRotations);
-		}
 		float motionTime = motionTimeSeconds();
-		if (motion.isPlaying()) {
-			Map<String, float[]> sample = motion.sample(motionTime);
-			if (!sample.isEmpty()) {
-				rig.applyNormalizedRotations(sample);
+		if (tracking == null) {
+			rig.applyGaze(-playerModel.head.yRot, -playerModel.head.xRot, 0.25F);
+			if (!externalPoseRotations.isEmpty()) {
+				rig.applyNormalizedRotations(externalPoseRotations);
+			}
+			if (motion.isPlaying()) {
+				Map<String, float[]> sample = motion.sample(motionTime);
+				if (!sample.isEmpty()) {
+					rig.applyNormalizedRotations(sample);
+				}
 			}
 		}
 		if (motion.isRecording()) {
@@ -826,6 +910,8 @@ public final class VrmRuntime {
 		firstPersonView = parsed.renderViews().firstPerson();
 		thirdPersonView = parsed.renderViews().thirdPerson();
 		firstPersonAnchor = parsed.renderViews().firstPersonAnchor();
+		eyeAnchorCanonical = firstPersonAnchor == null || newRig == null ? null
+			: newRig.canonicalPoint(firstPersonAnchor.position());
 		cleanup = newCleanup;
 		expressions = parsed.expressions();
 		baseWeights = captureBaseWeights(expressions);
@@ -861,6 +947,7 @@ public final class VrmRuntime {
 		firstPersonView = RenderedGltfModel.FULL_VIEW;
 		thirdPersonView = RenderedGltfModel.FULL_VIEW;
 		firstPersonAnchor = null;
+		eyeAnchorCanonical = null;
 		cleanup = List.of();
 		expressions = Map.of();
 		baseWeights = new IdentityHashMap<>();
@@ -874,6 +961,8 @@ public final class VrmRuntime {
 		activeExpressionWeight = 0.0F;
 		poseOverride = null;
 		poseOverrideTranslations = null;
+		trackingPose = null;
+		trackingPoseTranslations = null;
 	}
 
 	private void restoreBaseWeights() {

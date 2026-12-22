@@ -54,6 +54,44 @@ public interface VrmAvatarHandle {
 		return Map.of();
 	}
 
+	/**
+	 * Raw humanoid joint rest positions in the same canonical avatar-local frame without the
+	 * arm-down stance. External tracking solvers pair this with {@link #setTrackingPose}.
+	 */
+	default Map<String, float[]> rawSkeletonProfile() {
+		return Map.of();
+	}
+
+	/**
+	 * Canonical avatar-local rest position of the VRM first-person eye anchor (model units),
+	 * or empty when the model has no head anchor. VR IK solvers use it to place the avatar's
+	 * eyes on the headset instead of the head joint.
+	 */
+	default Optional<float[]> eyeAnchorProfile() {
+		return Optional.empty();
+	}
+
+	/** True when the model follows the VRM 0.x coordinate table (faces -Z in model space). */
+	default boolean isVrm0() {
+		return false;
+	}
+
+	/** VRM spec version reported by the model, or "-" while none is loaded. */
+	default String vrmVersion() {
+		return "-";
+	}
+
+	/**
+	 * Installs an external full-body tracking pose: quaternion deltas {@code [x, y, z, w]} in
+	 * each bone's parent-rest space applied directly on the raw rest pose (no arm-down stance,
+	 * no locomotion base), plus optional model-space translation deltas. The override
+	 * suppresses gaze, VMC input, and motion playback until {@link #clearPose()} while
+	 * spring-bone physics keep running. Intended for VR/IK addon solvers.
+	 */
+	default boolean setTrackingPose(Map<String, float[]> quaternionDeltas, Map<String, float[]> translationDeltas) {
+		return false;
+	}
+
 	default boolean clearPose() {
 		return false;
 	}

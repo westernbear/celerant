@@ -249,60 +249,170 @@ final class VrmRig {
 	 * stance. Used by addons to calibrate IK against the real avatar proportions.
 	 */
 	java.util.Map<String, float[]> restProfile() {
+		return restProfile(true);
+	}
+
+	/**
+	 * Rest humanoid joint positions in the canonical avatar-local frame without the arm-down
+	 * stance. External tracking solvers pair this with {@link #applyTrackingOverride} so the
+	 * avatar's own rest stance (for example a T-pose) is the calibration baseline.
+	 */
+	java.util.Map<String, float[]> rawRestProfile() {
+		return restProfile(false);
+	}
+
+	private java.util.Map<String, float[]> restProfile(boolean armDown) {
 		if (!isUsable()) {
 			return java.util.Map.of();
 		}
 		restore();
-		applyArmDown();
+		if (armDown) {
+			applyArmDown();
+		}
 		try {
-			java.util.Map<String, float[]> raw = new LinkedHashMap<>();
-			for (String name : REQUIRED_BONES) {
-				Bone bone = bones.get(name);
-				if (bone == null || !bone.valid()) {
-					continue;
-				}
-				float[] transform = bone.node().computeGlobalTransform(new float[16]);
-				raw.put(name, new float[] {transform[12], transform[13], transform[14]});
-			}
-			float[] hips = raw.get("hips");
-			float[] head = raw.get("head");
-			float[] leftShoulder = raw.get("leftUpperArm");
-			float[] rightShoulder = raw.get("rightUpperArm");
-			if (hips == null || leftShoulder == null || rightShoulder == null) {
+			java.util.Map<String, float[]> raw = rawJointPositions();
+			float[] frame = canonicalFrame(raw);
+			if (frame == null) {
 				return java.util.Map.of();
 			}
-			Vector3f up = new Vector3f(0.0F, 1.0F, 0.0F);
-			if (head != null) {
-				Vector3f headDir = new Vector3f(head[0] - hips[0], head[1] - hips[1], head[2] - hips[2]);
-				if (headDir.lengthSquared() > 1.0E-8F) {
-					up.set(headDir).normalize();
-				}
-			}
-			Vector3f right = new Vector3f(rightShoulder[0] - leftShoulder[0],
-				rightShoulder[1] - leftShoulder[1], rightShoulder[2] - leftShoulder[2]);
-			float projection = right.dot(up);
-			right.x -= up.x * projection;
-			right.y -= up.y * projection;
-			right.z -= up.z * projection;
-			if (right.lengthSquared() < 1.0E-8F) {
-				right.set(1.0F, 0.0F, 0.0F);
-			} else {
-				right.normalize();
-			}
-			Vector3f forward = new Vector3f(right).cross(up).normalize();
 			java.util.Map<String, float[]> canonical = new LinkedHashMap<>();
 			for (var entry : raw.entrySet()) {
-				float[] point = entry.getValue();
-				canonical.put(entry.getKey(), new float[] {
-					point[0] * right.x + point[1] * right.y + point[2] * right.z,
-					point[0] * up.x + point[1] * up.y + point[2] * up.z,
-					point[0] * forward.x + point[1] * forward.y + point[2] * forward.z
-				});
+				canonical.put(entry.getKey(), project(entry.getValue(), frame));
 			}
 			return java.util.Collections.unmodifiableMap(canonical);
 		} finally {
 			restore();
 		}
+	}
+
+	private java.util.Map<String, float[]> rawJointPositions() {
+		java.util.Map<String, float[]> raw = new LinkedHashMap<>();
+		for (String name : REQUIRED_BONES) {
+			Bone bone = bones.get(name);
+			if (bone == null || !bone.valid()) {
+				continue;
+			}
+			float[] transform = bone.node().computeGlobalTransform(new float[16]);
+			raw.put(name, new float[] {transform[12], transform[13], transform[14]});
+		}
+		return raw;
+	}
+
+	/** Canonical frame axes packed as {right, up, forward}, or null without hips and shoulders. */
+	private float[] canonicalFrame(java.util.Map<String, float[]> raw) {
+		float[] hips = raw.get("hips");
+		float[] head = raw.get("head");
+		float[] leftShoulder = raw.get("leftUpperArm");
+		float[] rightShoulder = raw.get("rightUpperArm");
+		if (hips == null || leftShoulder == null || rightShoulder == null) {
+			return null;
+		}
+		Vector3f up = new Vector3f(0.0F, 1.0F, 0.0F);
+		if (head != null) {
+			Vector3f headDir = new Vector3f(head[0] - hips[0], head[1] - hips[1], head[2] - hips[2]);
+			if (headDir.lengthSquared() > 1.0E-8F) {
+				up.set(headDir).normalize();
+			}
+		}
+		Vector3f right = new Vector3f(rightShoulder[0] - leftShoulder[0],
+			rightShoulder[1] - leftShoulder[1], rightShoulder[2] - leftShoulder[2]);
+		float projection = right.dot(up);
+		right.x -= up.x * projection;
+		right.y -= up.y * projection;
+		right.z -= up.z * projection;
+		if (right.lengthSquared() < 1.0E-8F) {
+			right.set(1.0F, 0.0F, 0.0F);
+		} else {
+			right.normalize();
+		}
+		Vector3f forward = new Vector3f(right).cross(up).normalize();
+		return new float[] {right.x, right.y, right.z, up.x, up.y, up.z, forward.x, forward.y, forward.z};
+	}
+
+	private static float[] project(float[] point, float[] frame) {
+		return new float[] {
+			point[0] * frame[0] + point[1] * frame[1] + point[2] * frame[2],
+			point[0] * frame[3] + point[1] * frame[4] + point[2] * frame[5],
+			point[0] * frame[6] + point[1] * frame[7] + point[2] * frame[8]
+		};
+	}
+
+	/**
+	 * Projects one model-space point (for example the VRM first-person eye anchor at rest) into
+	 * the canonical avatar-local frame of the raw rest stance, or null when unavailable.
+	 */
+	float[] canonicalPoint(float[] gltfPoint) {
+		if (!isUsable() || gltfPoint == null || gltfPoint.length < 3
+			|| !Float.isFinite(gltfPoint[0]) || !Float.isFinite(gltfPoint[1]) || !Float.isFinite(gltfPoint[2])) {
+			return null;
+		}
+		restore();
+		try {
+			float[] frame = canonicalFrame(rawJointPositions());
+			return frame == null ? null : project(gltfPoint, frame);
+		} finally {
+			restore();
+		}
+	}
+
+	/**
+	 * Replaces the whole humanoid pose with an external tracking solve: quaternion deltas
+	 * ({@code [x, y, z, w]}) in each bone's parent-rest space are applied directly on the raw
+	 * rest pose, so there is no arm-down stance and no locomotion base to compensate for.
+	 * Translation deltas are model-space and are converted through each bone's parent transform.
+	 */
+	void applyTrackingOverride(java.util.Map<String, float[]> quaternionDeltas,
+			java.util.Map<String, float[]> modelTranslationDeltas) {
+		restore();
+		if (quaternionDeltas != null) {
+			for (var entry : quaternionDeltas.entrySet()) {
+				float[] value = entry.getValue();
+				if (value == null || value.length < 4 || !Float.isFinite(value[0]) || !Float.isFinite(value[1])
+					|| !Float.isFinite(value[2]) || !Float.isFinite(value[3])) {
+					continue;
+				}
+				if (value[0] == 0.0F && value[1] == 0.0F && value[2] == 0.0F && Math.abs(value[3]) >= 0.999999F) {
+					continue;
+				}
+				scratchDelta.set(value[0], value[1], value[2], value[3]);
+				if (scratchDelta.lengthSquared() < 1.0E-10F) {
+					continue;
+				}
+				scratchDelta.normalize();
+				setNormalizedRotation(bones.get(entry.getKey()), scratchDelta);
+			}
+		}
+		if (modelTranslationDeltas == null) {
+			return;
+		}
+		for (var entry : modelTranslationDeltas.entrySet()) {
+			Bone bone = bones.get(entry.getKey());
+			float[] delta = entry.getValue();
+			if (bone == null || delta == null || delta.length < 3 || !Float.isFinite(delta[0])
+				|| !Float.isFinite(delta[1]) || !Float.isFinite(delta[2])
+				|| (delta[0] == 0.0F && delta[1] == 0.0F && delta[2] == 0.0F)) {
+				continue;
+			}
+			applyModelTranslation(bone, delta);
+		}
+	}
+
+	/** Converts a model-space translation delta into the bone's parent-local translation slot. */
+	private void applyModelTranslation(Bone bone, float[] modelDelta) {
+		float x = modelDelta[0];
+		float y = modelDelta[1];
+		float z = modelDelta[2];
+		var parent = bone.node().getParent();
+		if (parent != null) {
+			Matrix4f inverse = new Matrix4f().set(parent.computeGlobalTransform(new float[16])).invert();
+			Vector3f direction = inverse.transformDirection(new Vector3f(x, y, z));
+			if (direction.isFinite()) {
+				x = direction.x;
+				y = direction.y;
+				z = direction.z;
+			}
+		}
+		bone.setTranslationDelta(new float[] {x, y, z});
 	}
 
 	private void applyCrouchTranslation(boolean crouching) {
