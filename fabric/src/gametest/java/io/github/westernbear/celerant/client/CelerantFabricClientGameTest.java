@@ -1125,6 +1125,9 @@ public final class CelerantFabricClientGameTest implements FabricClientGameTest 
 		sendCommand(context, "celerant vrm avatar false", "VRM avatar disabled");
 		context.waitFor(client -> !VrmRuntime.getInstance().isLocalAvatarActive(), 100);
 		context.runOnClient(client -> RadialMenuActions.resetIndexForTest());
+		// Toasts pushed by earlier flows sit where the lower-right radial slices are
+		// drawn and swallow their clicks; clear them before driving the menu.
+		clearNotifications(context);
 
 		openRadialMenu(context);
 		clickRadialSlice(context, 0);
