@@ -1,5 +1,12 @@
 pluginManagement {
 	repositories {
+		maven {
+			name = 'MavenCentralMirror'
+			url = uri('https://maven-central-eu.storage-download.googleapis.com/maven2/')
+			// CI hits 429 on repo.maven.apache.org through the plugin portal; the Google-hosted
+			// mirror serves the same artifacts.
+			content { includeGroup 'com.google.code.gson' }
+		}
 		gradlePluginPortal()
 		mavenCentral()
 		exclusiveContent {
