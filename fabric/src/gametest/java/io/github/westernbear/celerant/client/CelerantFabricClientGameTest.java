@@ -52,11 +52,12 @@ import net.minecraft.core.BlockPos;
 import org.polyfrost.oneconfig.api.notifications.v1.NotificationType;
 import org.polyfrost.oneconfig.api.notifications.v1.NotificationsManager;
 import org.lwjgl.sdl.SDLMouse;
+import org.lwjgl.sdl.SDLVideo;
 public final class CelerantFabricClientGameTest implements FabricClientGameTest {
 	private static final String PACK_NAME = "CelerantTest";
 	private static final String ONECONFIG_SCREEN =
 		"org.polyfrost.oneconfig.internal.ui.compose.impls.OneConfigUIScreen";
-	private static final String LOCAL_VISUAL_VRM = "_local_visual.vrm";
+	static final String LOCAL_VISUAL_VRM = "_local_visual.vrm";
 	private static final String DISABLE_TOON_SHADER_PROPERTY = "celerant.testing.disableToonShader";
 	private static final int RESTORED_TOLERANCE_RGB_DISTANCE = 18;
 	private static final long BURST_WINDOW_MILLIS = 5000;
@@ -94,6 +95,14 @@ public final class CelerantFabricClientGameTest implements FabricClientGameTest 
 	@Override
 	public void runTest(ClientGameTestContext context) {
 		Path gameDirectory = context.computeOnClient(client -> client.gameDirectory.toPath());
+		if (AvatarReel.requested()) {
+			AvatarReel.run(context, gameDirectory);
+			return;
+		}
+		if (AvatarMotionSheet.requested()) {
+			AvatarMotionSheet.run(context, gameDirectory);
+			return;
+		}
 		String matrixDirectory = System.getenv("CELERANT_SHADERPACK_DIR");
 		if (matrixDirectory != null && !matrixDirectory.isBlank()) {
 			runShaderPackMatrix(context, gameDirectory, Path.of(matrixDirectory).toAbsolutePath().normalize());
@@ -144,6 +153,7 @@ public final class CelerantFabricClientGameTest implements FabricClientGameTest 
 		resetUiOption(context, "expressionName", "");
 		resetUiOption(context, "expressionWeight", 1.0F);
 		resetUiOption(context, "toonEnabled", true);
+		resetUiOption(context, "toonProfile", ToonStyle.GENSHIN);
 		context.runOnClient(client -> {
 			var key = CelerantClientBootstrap.uiKey();
 			require(key.getDefaultKey().equals(InputConstants.Type.KEYBOARD.getOrCreate(InputConstants.KEY_V)),
@@ -308,6 +318,7 @@ public final class CelerantFabricClientGameTest implements FabricClientGameTest 
 			&& Iris.getPipelineManager().getPipeline().isPresent() && Iris.getStoredError().isEmpty(), 1200);
 
 		waitForOneConfigScreen(context);
+		testToonStyleProfile(context);
 		clickUiCategory(context, "Interface");
 		clearNotifications(context);
 		clickUiRowControl(context, "Runtime status", "OnClick :");
@@ -334,6 +345,71 @@ public final class CelerantFabricClientGameTest implements FabricClientGameTest 
 		waitForNotification(context, "Cannot enable avatar", NotificationType.ERROR);
 		context.getInput().pressKey(InputConstants.KEY_ESCAPE);
 		context.waitFor(client -> client.gui.screen() == null, 400);
+	}
+
+	/** Pictures of the rendering settings and of the page of one style, for the documentation. */
+	static void photographToonSettings(ClientGameTestContext context, String name) {
+		context.getInput().pressKey(CelerantClientBootstrap.uiKey());
+		waitForOneConfigScreen(context);
+		clearNotifications(context);
+		clickUiCategory(context, "Rendering");
+		context.waitTicks(20);
+		context.takeScreenshot(name + "-rendering");
+		clickUiBounds(context, context.computeOnClient(client -> findClickableTextBounds(client, "Genshin Impact")));
+		assertUiText(context, "White level");
+		context.waitTicks(20);
+		context.takeScreenshot(name + "-style");
+		context.getInput().pressKey(InputConstants.KEY_ESCAPE);
+		context.waitFor(client -> client.gui.screen() == null, 400);
+	}
+
+	/** Picks a style in the dropdown, then changes and resets one of its values on its own page. */
+	private static void testToonStyleProfile(ClientGameTestContext context) {
+		// A notification above the dropdown would take the click.
+		clearNotifications(context);
+		context.waitTicks(10);
+		clickUiRowControl(context, "Toon style", "OnClick :");
+		context.waitTicks(10);
+		context.takeScreenshot("celerant-oneconfig-toon-dropdown");
+		// The open list is a layer of its own without inspectable semantics: click its second row.
+		UiBounds list = context.computeOnClient(client -> findRowControlBounds(client, "Toon style", "OnClick :"));
+		context.getInput().setCursorPos(list.centerX(), list.centerY() + 2.25F * (list.bottom() - list.top()));
+		context.waitTicks(2);
+		context.getInput().pressMouse(SDLMouse.SDL_BUTTON_LEFT);
+		context.waitFor(client -> ToonShader.getStyle() == ToonStyle.ZENLESS_ZONE_ZERO
+			&& com.modularmods.mcgltf.ToonShader.getStyle() == com.modularmods.mcgltf.ToonStyle.ZENLESS_ZONE_ZERO, 200);
+
+		context.waitTicks(10);
+		clickUiBounds(context, context.computeOnClient(client -> findClickableTextBounds(client, "Zenless Zone Zero")));
+		assertUiText(context, "White level");
+		context.waitTicks(20);
+		context.takeScreenshot("celerant-oneconfig-toon-page");
+		var whiteLevel = CelerantConfig.INSTANCE.getTree().getChild("zenless-zone-zero").getProp("whiteLevel");
+		clickUiSlider(context, "White level", 0.5F);
+		context.waitFor(client -> Math.abs((Float) whiteLevel.get() - 0.7F) < 0.02F, 200);
+		require(Math.abs(rendererWhiteLevel() - 0.7F) < 0.02F, "a moved slider must reach the renderer at once");
+		context.runOnClient(client -> ((Runnable) CelerantConfig.INSTANCE.getTree().getChild("zenless-zone-zero")
+			.getProp("reset").getMetadata("runnable")).run());
+		require(Math.abs(rendererWhiteLevel() - 0.78F) < 0.001F, "Reset must restore the style's default");
+
+		resetUiOption(context, "toonProfile", ToonStyle.GENSHIN);
+		context.getInput().pressKey(InputConstants.KEY_ESCAPE);
+		context.waitFor(client -> client.gui.screen() == null, 400);
+		context.waitTicks(3);
+		context.getInput().pressKey(CelerantClientBootstrap.uiKey());
+		waitForOneConfigScreen(context);
+	}
+
+	/** The first value after the eight shadow colours of the Zenless look MCglTF draws with. */
+	private static float rendererWhiteLevel() {
+		try {
+			Class<?> renderer = Class.forName("com.modularmods.mcgltf.ToonShaderRenderer");
+			Field field = renderer.getDeclaredField("look");
+			field.setAccessible(true);
+			return ((float[]) reflectedField(field.get(null), "uniforms"))[32];
+		} catch (ReflectiveOperationException exception) {
+			throw new AssertionError("could not read the active toon look", exception);
+		}
 	}
 
 	private static void verifyOneConfigMetadata() {
@@ -551,10 +627,13 @@ public final class CelerantFabricClientGameTest implements FabricClientGameTest 
 	}
 
 	private static BufferedImage capturePresentedWindow(ClientGameTestContext context, String name) {
-		int[] bounds = context.computeOnClient(client -> new int[] {
-			client.getWindow().getX(), client.getWindow().getY(),
-			client.getWindow().getWidth(), client.getWindow().getHeight()
+		// The capture reads the desktop, where another window may cover the client.
+		int[] bounds = context.computeOnClient(client -> {
+			SDLVideo.SDL_SetWindowAlwaysOnTop(client.getWindow().handle(), true);
+			return new int[] {client.getWindow().getX(), client.getWindow().getY(),
+				client.getWindow().getWidth(), client.getWindow().getHeight()};
 		});
+		context.waitTicks(5);
 		require(bounds[2] > 0 && bounds[3] > 0, "Client window must have a visible size");
 		try {
 			Path output = context.computeOnClient(client -> client.gameDirectory.toPath())
@@ -581,6 +660,8 @@ public final class CelerantFabricClientGameTest implements FabricClientGameTest 
 		} catch (InterruptedException exception) {
 			Thread.currentThread().interrupt();
 			throw new AssertionError("presented OneConfig capture was interrupted", exception);
+		} finally {
+			context.runOnClient(client -> SDLVideo.SDL_SetWindowAlwaysOnTop(client.getWindow().handle(), false));
 		}
 	}
 
@@ -1019,7 +1100,7 @@ public final class CelerantFabricClientGameTest implements FabricClientGameTest 
 		}
 	}
 
-	private static void setCamera(ClientGameTestContext context, CameraType cameraType) {
+	static void setCamera(ClientGameTestContext context, CameraType cameraType) {
 		context.runOnClient(client -> client.options.setCameraType(cameraType));
 		context.waitFor(client -> client.options.getCameraType() == cameraType, 100);
 	}
@@ -1333,10 +1414,6 @@ public final class CelerantFabricClientGameTest implements FabricClientGameTest 
 			if (configuredStyle != null && !configuredStyle.isBlank()) {
 				ToonShader.setStyle(ToonStyle.fromSetting(configuredStyle));
 			}
-			if (!matrixFrameRecorderRegistered) {
-				LevelRenderEvents.END_MAIN.register(renderContext -> MATRIX_FRAME_TIMES.record(System.nanoTime()));
-				matrixFrameRecorderRegistered = true;
-			}
 		});
 
 		Path report = gameDirectory.resolve("celerant-shaderpack-matrix.tsv");
@@ -1379,6 +1456,8 @@ public final class CelerantFabricClientGameTest implements FabricClientGameTest 
 				context.getInput().lookAt(180.0F, 8.0F);
 				context.getInput().pressKey(options -> options.keyToggleGui);
 				guiToggled = true;
+				// Chunk and shader compilation still run in the first seconds and would skew the first sample.
+				context.waitTicks(100);
 				MatrixState baseline = captureMatrixState(context, null, false, false, true,
 					"celerant-shader-matrix-baseline-off", true);
 				writeMatrixReportStart(report, sources.size(), baseline);
@@ -1475,6 +1554,7 @@ public final class CelerantFabricClientGameTest implements FabricClientGameTest 
 		try {
 			writeRestoredToonEvidence(gameDirectory, index, restored.image());
 			captureDirectionalToon(context, world, connection, gameDirectory, index, prefix);
+			captureToonPortraits(context, world, connection, prefix);
 			captureAvatarPoses(context, world, connection, prefix);
 		} catch (Exception | AssertionError exception) {
 			error = addProblem(error, "visual evidence captures", exception);
@@ -1522,6 +1602,42 @@ public final class CelerantFabricClientGameTest implements FabricClientGameTest 
 		} finally {
 			world.getServer().runCommand("time set 6000");
 			connection.waitForClientboundPackets();
+			context.waitTicks(20);
+		}
+	}
+
+	/**
+	 * Head and shoulders at four sun angles, close enough to judge lines, ramps and highlights, and once
+	 * more with the saturation taken out through the style's profile.
+	 */
+	private static void captureToonPortraits(ClientGameTestContext context, TestSingleplayerContext world,
+		TestServerConnection connection, String prefix) {
+		int[] times = {1000, 3500, 6000, 11000};
+		double y = context.computeOnClient(client -> client.player.getY());
+		teleport(context, world, connection, 0.0, y, 1.7);
+		context.getInput().lookAt(180.0F, 7.5F);
+		try {
+			for (int time : times) {
+				world.getServer().runCommand("time set " + time);
+				connection.waitForClientboundPackets();
+				context.waitTicks(30);
+				context.takeScreenshot(prefix + "-portrait-" + time);
+			}
+			var values = new ArrayList<Float>();
+			ToonShader.getStyle().shading().parameters().forEach(parameter -> values.addAll(
+				parameter.key().equals("saturation") ? List.of(0.0F) : parameter.defaults()));
+			float[] grey = new float[values.size()];
+			for (int i = 0; i < grey.length; i++) {
+				grey[i] = values.get(i);
+			}
+			ToonShader.tune(ToonShader.getStyle(), grey);
+			context.waitTicks(2);
+			context.takeScreenshot(prefix + "-portrait-grey");
+		} finally {
+			ToonShader.tune(ToonShader.getStyle());
+			world.getServer().runCommand("time set 6000");
+			teleport(context, world, connection, 0.0, y, 4.0);
+			context.getInput().lookAt(180.0F, 8.0F);
 			context.waitTicks(20);
 		}
 	}
@@ -1773,7 +1889,13 @@ public final class CelerantFabricClientGameTest implements FabricClientGameTest 
 		return options;
 	}
 
-	private static FrameStats captureFrameStats(ClientGameTestContext context) {
+	static FrameStats captureFrameStats(ClientGameTestContext context) {
+		context.runOnClient(client -> {
+			if (!matrixFrameRecorderRegistered) {
+				LevelRenderEvents.END_MAIN.register(renderContext -> MATRIX_FRAME_TIMES.record(System.nanoTime()));
+				matrixFrameRecorderRegistered = true;
+			}
+		});
 		MATRIX_FRAME_TIMES.start();
 		try {
 			context.waitFor(client -> MATRIX_FRAME_TIMES.isComplete(), 1200);
@@ -2053,12 +2175,12 @@ public final class CelerantFabricClientGameTest implements FabricClientGameTest 
 		return value == null ? "" : value.replace('\t', ' ').replace('\r', ' ').replace('\n', ' ');
 	}
 
-	private static void enableShaderPack(ClientGameTestContext context, Path packRoot) {
+	static void enableShaderPack(ClientGameTestContext context, Path packRoot) {
 		try {
 			context.runOnClient(client -> {
 				require(Iris.isValidShaderpack(packRoot), "test ShaderPack must be discoverable by Iris");
 				System.clearProperty(DISABLE_TOON_SHADER_PROPERTY);
-				Iris.getIrisConfig().setShaderPackName(PACK_NAME);
+				Iris.getIrisConfig().setShaderPackName(packRoot.getFileName().toString());
 				Iris.getIrisConfig().setShadersEnabled(true);
 				Iris.getIrisConfig().setDebugEnabled(true);
 				Iris.getIrisConfig().save();
@@ -2067,7 +2189,7 @@ public final class CelerantFabricClientGameTest implements FabricClientGameTest 
 		} catch (IOException exception) {
 			throw new AssertionError("could not enable the test ShaderPack", exception);
 		}
-		context.waitFor(client -> PACK_NAME.equals(Iris.getCurrentPackName())
+		context.waitFor(client -> packRoot.getFileName().toString().equals(Iris.getCurrentPackName())
 			&& Iris.getStoredError().isEmpty(), 1200);
 	}
 
@@ -2108,7 +2230,7 @@ public final class CelerantFabricClientGameTest implements FabricClientGameTest 
 		}
 	}
 
-	private static void setToonShaderDisabled(ClientGameTestContext context, boolean disabled) {
+	static void setToonShaderDisabled(ClientGameTestContext context, boolean disabled) {
 		context.runOnClient(client -> {
 			if (disabled) {
 				System.setProperty(DISABLE_TOON_SHADER_PROPERTY, "true");
@@ -2118,7 +2240,7 @@ public final class CelerantFabricClientGameTest implements FabricClientGameTest 
 		});
 	}
 
-	private static void sendCommand(ClientGameTestContext context, String command, String expectedMessage) {
+	static void sendCommand(ClientGameTestContext context, String command, String expectedMessage) {
 		context.runOnClient(client -> client.gui.hud.getChat().clearMessages(false));
 		TestInput input = context.getInput();
 		input.pressKey(options -> options.keyCommand);
@@ -2449,22 +2571,17 @@ public final class CelerantFabricClientGameTest implements FabricClientGameTest 
 	}
 
 	private static boolean isBodyMagenta(int pixel) {
-		int blue = pixel & 0xFF;
-		int red = pixel >>> 16 & 0xFF;
-		return isMagenta(pixel) && red - blue >= 30;
+		return isAvatarMagenta(pixel) && (pixel >>> 8 & 0xFF) > 0;
 	}
 
-	/**
-	 * The head material is authored with equal red and blue and no green, so it is told
-	 * apart from the body by that balance instead of an exact hue. Toon shading tints the
-	 * whole model with the scene's warm daylight, which moves red and blue together and
-	 * leaves the two materials separated by the same margin {@link #isBodyMagenta} uses.
-	 */
+	/** The head material has no green at all and the body has some, which shading and tints cannot change. */
 	private static boolean isHeadMagenta(int pixel) {
-		int blue = pixel & 0xFF;
-		int green = pixel >>> 8 & 0xFF;
-		int red = pixel >>> 16 & 0xFF;
-		return isMagenta(pixel) && green < 20 && Math.abs(red - blue) < 30;
+		return isAvatarMagenta(pixel) && (pixel >>> 8 & 0xFF) == 0;
+	}
+
+	/** {@link #isMagenta} also accepts the red hearts of the HUD. */
+	private static boolean isAvatarMagenta(int pixel) {
+		return isMagenta(pixel) && (pixel & 0xFF) * 2 > (pixel >>> 16 & 0xFF);
 	}
 
 	private static void writeFixtures(Path packRoot, Path modelPath) {
@@ -2498,7 +2615,7 @@ public final class CelerantFabricClientGameTest implements FabricClientGameTest 
 		}
 	}
 
-	private static boolean prepareLocalVisualModel(Path gameDirectory) {
+	static boolean prepareLocalVisualModel(Path gameDirectory) {
 		String configured = System.getenv("CELERANT_VISUAL_VRM");
 		if (configured == null || configured.isBlank()) {
 			return false;
@@ -2657,13 +2774,13 @@ public final class CelerantFabricClientGameTest implements FabricClientGameTest 
 			     "targets":[{"POSITION":3}],"indices":5,"material":1}
 			  ]}],
 			  "materials":[{"doubleSided":true,"extensions":{"VRMC_materials_mtoon":{
-			    "specVersion":"1.0","shadeColorFactor":[0.52,0.02,0.24],"shadingToonyFactor":0.9,
-			    "outlineWidthMode":"screenCoordinates","outlineWidthFactor":0.4,"outlineColorFactor":[0.16,0.01,0.08]
+			    "specVersion":"1.0","shadeColorFactor":[0.234,0.006,0.047],"shadingToonyFactor":0.9,
+			    "outlineWidthMode":"screenCoordinates","outlineWidthFactor":0.4,"outlineColorFactor":[0.022,0.0008,0.0072]
 			  }},"pbrMetallicRoughness":{
-			    "baseColorFactor":[1.0,0.05,0.55,1.0],"metallicFactor":0.0,"roughnessFactor":1.0
+			    "baseColorFactor":[1.0,0.02,0.263,1.0],"metallicFactor":0.0,"roughnessFactor":1.0
 			  }},{"doubleSided":true,"extensions":{"VRMC_materials_mtoon":{
-			    "specVersion":"1.0","shadeColorFactor":[0.48,0.0,0.48],"shadingToonyFactor":0.9,
-			    "outlineWidthMode":"screenCoordinates","outlineWidthFactor":0.4,"outlineColorFactor":[0.12,0.0,0.12]
+			    "specVersion":"1.0","shadeColorFactor":[0.196,0.0,0.196],"shadingToonyFactor":0.9,
+			    "outlineWidthMode":"screenCoordinates","outlineWidthFactor":0.4,"outlineColorFactor":[0.0137,0.0,0.0137]
 			  }},"pbrMetallicRoughness":{
 			    "baseColorFactor":[1.0,0.0,1.0,1.0],"metallicFactor":0.0,"roughnessFactor":1.0
 			  }}],
@@ -2705,7 +2822,7 @@ public final class CelerantFabricClientGameTest implements FabricClientGameTest 
 		return glb.array();
 	}
 
-	private record FrameStats(int samples, double medianMs, double p95Ms, double p99Ms) {
+	record FrameStats(int samples, double medianMs, double p95Ms, double p99Ms) {
 		private static final FrameStats EMPTY = new FrameStats(0, Double.NaN, Double.NaN, Double.NaN);
 	}
 
@@ -2867,7 +2984,7 @@ public final class CelerantFabricClientGameTest implements FabricClientGameTest 
 		}
 	}
 
-	private static void require(boolean condition, String message) {
+	static void require(boolean condition, String message) {
 		if (!condition) {
 			throw new AssertionError(message);
 		}

@@ -28,29 +28,29 @@ class VrmSelfCheckTest {
 		} finally {
 			ToonShader.setEnabled(toonEnabled);
 		}
-		VrmRuntime.RawExpressions vrm0 = VrmRuntime.parseRawExpressions(JsonParser.parseString("""
+		VrmReader.RawExpressions vrm0 = VrmReader.parseRawExpressions(JsonParser.parseString("""
 			{"extensions":{"VRM":{"blendShapeMaster":{"blendShapeGroups":[
 			{"name":"Joy","presetName":"joy","isBinary":true,"binds":[{"mesh":2,"index":1,"weight":75}]}
 			]}}}}
 			""").getAsJsonObject());
-		VrmRuntime.RawExpressions vrm1 = VrmRuntime.parseRawExpressions(JsonParser.parseString("""
+		VrmReader.RawExpressions vrm1 = VrmReader.parseRawExpressions(JsonParser.parseString("""
 			{"extensions":{"VRMC_vrm":{"expressions":{"preset":{
 			"happy":{"morphTargetBinds":[{"node":3,"index":0,"weight":0.5}]}
 			}}}}}
 			""").getAsJsonObject());
-		Map<String, Integer> humanoid = VrmRuntime.parseHumanoid(JsonParser.parseString("""
+		Map<String, Integer> humanoid = VrmReader.parseHumanoid(JsonParser.parseString("""
 			{"extensions":{"VRMC_vrm":{"humanoid":{"humanBones":{
 			"hips":{"node":1},"head":{"node":2}
 			}}}}}
 			""").getAsJsonObject());
-		VrmRuntime.RawFirstPerson vrm0View = VrmRuntime.parseFirstPerson(JsonParser.parseString("""
+		VrmReader.RawFirstPerson vrm0View = VrmReader.parseFirstPerson(JsonParser.parseString("""
 			{"extensions":{"VRM":{"firstPerson":{"firstPersonBone":2,
 			"firstPersonBoneOffset":{"x":0.1,"y":0.2,"z":0.3},"meshAnnotations":[
 			{"mesh":4,"firstPersonFlag":"ThirdPersonOnly"}
 			]}}}}
 			""").getAsJsonObject());
-		VrmRuntime.RawFirstPerson vrm1View = VrmRuntime.parseFirstPerson(JsonParser.parseString("""
-			{"extensions":{"VRMC_vrm":{"lookAt":{"offsetFromHeadBone":{"x":0.0,"y":0.06,"z":0.0}},
+		VrmReader.RawFirstPerson vrm1View = VrmReader.parseFirstPerson(JsonParser.parseString("""
+			{"extensions":{"VRMC_vrm":{"lookAt":{"offsetFromHeadBone":[0.0,0.06,0.02]},
 			"firstPerson":{"meshAnnotations":[
 			{"node":3,"type":"firstPersonOnly"}
 			]}}}}
@@ -68,14 +68,15 @@ class VrmSelfCheckTest {
 		require(!vrm0View.nodeIndexed() && vrm0View.firstPersonBone() == 2
 			&& Math.abs(vrm0View.offset()[1] - 0.2F) < 1.0E-6F
 			&& Math.abs(vrm0View.offset()[2] + 0.3F) < 1.0E-6F
-			&& vrm0View.annotations().get(4) == VrmRuntime.ViewType.THIRD_PERSON_ONLY,
+			&& vrm0View.annotations().get(4) == VrmReader.ViewType.THIRD_PERSON_ONLY,
 			"VRM0 first-person mesh annotation");
-		require(vrm1View.nodeIndexed() && vrm1View.annotations().get(3) == VrmRuntime.ViewType.FIRST_PERSON_ONLY
-			&& vrm1View.offset() != null && Math.abs(vrm1View.offset()[1] - 0.06F) < 1.0E-6F,
+		require(vrm1View.nodeIndexed() && vrm1View.annotations().get(3) == VrmReader.ViewType.FIRST_PERSON_ONLY
+			&& vrm1View.offset() != null && Math.abs(vrm1View.offset()[1] - 0.06F) < 1.0E-6F
+			&& Math.abs(vrm1View.offset()[2] - 0.02F) < 1.0E-6F,
 			"VRM1 first-person node annotation");
 		DefaultNodeModel anchorBone = new DefaultNodeModel();
 		anchorBone.setTranslation(new float[] {1.0F, 2.0F, 3.0F});
-		VrmRuntime.FirstPersonAnchor dynamicAnchor = new VrmRuntime.FirstPersonAnchor(anchorBone, new float[] {1.0F, 0.0F, 0.0F});
+		VrmReader.FirstPersonAnchor dynamicAnchor = new VrmReader.FirstPersonAnchor(anchorBone, new float[] {1.0F, 0.0F, 0.0F});
 		require(Math.abs(dynamicAnchor.position()[0] - 2.0F) < 1.0E-6F,
 			"first-person anchor rest position");
 		anchorBone.setRotation(new float[] {0.0F, 0.0F, 0.70710677F, 0.70710677F});
@@ -173,6 +174,15 @@ class VrmSelfCheckTest {
 			|| Math.abs(arms.rotation("rightUpperArm")[2] - expectedRoll) > 1.0E-5F) {
 			throw new AssertionError("L3 neutral pose did not lower the arms");
 		}
+
+		// An emote must look the same on a pose with bent, twisted arms as on plain hanging ones.
+		float[] hanging = arms.rotation("rightUpperArm");
+		arms.addMotion(Map.of("rightUpperArm", new float[] {0.7F, -0.9F, 0.4F}, "rightLowerArm", new float[] {0, 1, 0}));
+		arms.hangArm(false, 1.0F);
+		if (Math.abs(new Quaternionf(hanging[0], hanging[1], hanging[2], hanging[3]).dot(quaternion(arms, "rightUpperArm")))
+			< 0.99999F || Math.abs(arms.rotation("rightLowerArm")[3]) < 0.99999F) {
+			throw new AssertionError("the arm does not hang");
+		}
 	}
 
 	@Test
@@ -234,6 +244,11 @@ class VrmSelfCheckTest {
 		scaledRig.applyTrackingOverride(java.util.Map.of(), java.util.Map.of("hips", new float[] {0.1F, 0.0F, 0.0F}));
 		float[] scaledHips = position(scaledNodes.get("hips"));
 		require(Math.abs(scaledHips[0] - 0.1F) < 1.0E-5F, "scaled-root hips translation");
+	}
+
+	private static Quaternionf quaternion(VrmRig rig, String bone) {
+		float[] value = rig.rotation(bone);
+		return new Quaternionf(value[0], value[1], value[2], value[3]);
 	}
 
 	private static float[] quat(Quaternionf value) {

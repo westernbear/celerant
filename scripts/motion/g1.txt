@@ -1,0 +1,17 @@
+# name | seconds | right,ahead m/s | prompt
+walk1 | 8 | 0,1.0 | A person walks forward slowly and relaxed with a natural arm swing.
+walk2 | 8 | 0,1.4 | A person walks forward at a normal pace with a natural arm swing.
+walk3 | 7 | 0,2.0 | A person walks forward briskly with a natural arm swing.
+run1 | 6 | 0,3.0 | A person jogs forward at a steady pace.
+run2 | 5 | 0,4.2 | A person runs forward at a steady pace.
+run3 | 5 | 0,5.4 | A person runs forward fast.
+run4 | 4 | 0,6.8 | A person sprints forward as fast as possible.
+back1 | 7 | 0,-1.0 | A person walks backward.
+back2 | 6 | 0,-2.2 | A person jogs backward quickly while facing forward.
+left1 | 6 | -1.1,0 | A person sidesteps to the left while facing forward.
+right1 | 6 | 1.1,0 | A person sidesteps to the right while facing forward.
+left2 | 5 | -2.8,0 | A person shuffles quickly to the left while facing forward.
+right2 | 5 | 2.8,0 | A person shuffles quickly to the right while facing forward.
+sneak1 | 8 | 0,0.9 | A person sneaks forward stealthily in a low crouch with bent knees.
+sneak2 | 7 | 0,1.4 | A person sneaks forward stealthily in a low crouch with bent knees.
+sneakb | 7 | 0,-0.9 | A person sneaks backward in a low crouch with bent knees.

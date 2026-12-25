@@ -64,17 +64,17 @@ public final class EmoteCatalog {
 		switch (emote.id()) {
 			case "wave" -> {
 				float osc = (float) Math.sin(t * Math.PI * 4.0F);
-				add(out, "rightUpperArm", -1.15F, 0.0F, 0.35F);
-				add(out, "rightLowerArm", 0.15F, 0.0F, 0.45F + 0.35F * osc);
-				add(out, "rightHand", 0.0F, 0.0F, 0.25F * osc);
+				add(out, "rightUpperArm", -1.23F, 0.48F, 1.09F);
+				add(out, "rightLowerArm", 0.0F, -1.55F + 0.35F * osc, 0.0F);
+				add(out, "rightHand", 0.0F, 0.2F * osc, 0.0F);
 				add(out, "spine", 0.03F, 0.08F * osc, 0.0F);
 			}
 			case "cheer" -> {
 				float bounce = (float) Math.sin(t * Math.PI * 6.0F);
-				add(out, "leftUpperArm", -0.9F, 0.0F, -0.55F);
-				add(out, "rightUpperArm", -0.9F, 0.0F, 0.55F);
-				add(out, "leftLowerArm", 0.0F, 0.0F, -0.35F);
-				add(out, "rightLowerArm", 0.0F, 0.0F, 0.35F);
+				add(out, "leftUpperArm", -1.71F, 0.88F, -1.31F);
+				add(out, "rightUpperArm", -1.71F, -0.88F, 1.31F);
+				add(out, "leftLowerArm", 0.0F, 0.48F + 0.15F * bounce, 0.0F);
+				add(out, "rightLowerArm", 0.0F, -0.48F - 0.15F * bounce, 0.0F);
 				add(out, "spine", -0.05F * bounce, 0.0F, 0.0F);
 				add(out, "head", 0.05F * bounce, 0.0F, 0.0F);
 			}
@@ -103,18 +103,18 @@ public final class EmoteCatalog {
 			}
 			case "clap" -> {
 				float clap = (float) Math.sin(t * Math.PI * 8.0F);
-				add(out, "leftUpperArm", -0.55F, 0.25F, -0.45F);
-				add(out, "rightUpperArm", -0.55F, -0.25F, 0.45F);
-				add(out, "leftLowerArm", 0.0F, 0.55F + 0.25F * clap, 0.0F);
-				add(out, "rightLowerArm", 0.0F, -0.55F - 0.25F * clap, 0.0F);
+				add(out, "leftUpperArm", 0.17F, 0.76F, -0.7F);
+				add(out, "rightUpperArm", 0.17F, -0.76F, 0.7F);
+				add(out, "leftLowerArm", 0.0F, 1.4F + 0.25F * clap, 0.0F);
+				add(out, "rightLowerArm", 0.0F, -1.4F - 0.25F * clap, 0.0F);
 				add(out, "head", 0.06F, 0.0F, 0.0F);
 			}
 			case "stretch" -> {
 				float reach = (float) Math.sin(Math.PI * Math.min(1.0F, t / emote.durationSeconds()));
-				add(out, "leftUpperArm", -1.3F * reach, 0.0F, -0.55F * reach);
-				add(out, "rightUpperArm", -1.3F * reach, 0.0F, 0.55F * reach);
-				add(out, "leftLowerArm", -0.25F * reach, 0.0F, -0.2F * reach);
-				add(out, "rightLowerArm", -0.25F * reach, 0.0F, 0.2F * reach);
+				add(out, "leftUpperArm", -2.01F * reach, 1.1F * reach, -1.12F * reach);
+				add(out, "rightUpperArm", -2.01F * reach, -1.1F * reach, 1.12F * reach);
+				add(out, "leftLowerArm", 0.0F, 0.78F * reach, 0.0F);
+				add(out, "rightLowerArm", 0.0F, -0.78F * reach, 0.0F);
 				add(out, "spine", -0.18F * reach, 0.0F, 0.0F);
 				add(out, "head", -0.15F * reach, 0.0F, 0.0F);
 			}
@@ -144,8 +144,6 @@ public final class EmoteCatalog {
 				add(out, "rightUpperArm", 0.0F, 0.0F, 0.05F);
 			}
 			case "spin" -> {
-				float progress = Math.min(1.0F, t / emote.durationSeconds());
-				add(out, "hips", 0.0F, (float) (Math.PI * 2.0 * progress), 0.0F);
 				add(out, "leftUpperArm", -0.15F, 0.0F, -0.35F);
 				add(out, "rightUpperArm", -0.15F, 0.0F, 0.35F);
 			}
@@ -162,7 +160,17 @@ public final class EmoteCatalog {
 			xyz[1] *= envelope;
 			xyz[2] *= envelope;
 		}
+		if (emote.id().equals("spin")) {
+			// A full turn ends where it starts; fading it out would unwind it.
+			float progress = t / emote.durationSeconds();
+			out.put("hips", new float[] {0.0F, (float) (Math.PI * 2.0) * progress * progress * (3.0F - 2.0F * progress), 0.0F});
+		}
 		return Collections.unmodifiableMap(out);
+	}
+
+	/** How far an emote is faded in, 0 outside of it. */
+	static float weight(String id, float timeSeconds) {
+		return envelope(timeSeconds, duration(id));
 	}
 
 	private static float envelope(float time, float duration) {

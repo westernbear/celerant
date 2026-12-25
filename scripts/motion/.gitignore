@@ -1,0 +1,8 @@
+venv/
+src/
+hf/
+enc/
+g1/
+g2/
+a1/
+__pycache__/

@@ -6,8 +6,9 @@
 		"AvatarRendererAccessor",
 		"AvatarRendererMixin",
 		"ItemInHandRendererMixin",
+		"LivingEntityRendererAccessor",
 		"LivingEntityRendererMixin",
-		"SharedSkinningMixin",
+		"MinecraftAccessor",
 		"ChatListenerMixin",
 		"IrisFinalPassMixin",
 		"ToonShaderProjectionMixin"

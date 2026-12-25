@@ -11,7 +11,7 @@ version = "${version}"
 displayName = "${mod_name}"
 authors = "${mod_author}"
 description = '''${description}'''
-logoFile = "assets/celerant/icon.png"
+iconFile = "assets/celerant/icon.png"
 
 [[dependencies.${mod_id}]]
 modId = "neoforge"

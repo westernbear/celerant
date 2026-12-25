@@ -22,6 +22,8 @@ import net.minecraft.client.Minecraft;
  */
 public final class RemoteAvatarManager {
 	private static final int CHUNK = 24 * 1024;
+	/** Chunks come from other players, so one avatar may not buffer more than the loader accepts. */
+	private static final long MAX_BYTES = 256L * 1024 * 1024;
 	private static final Map<String, Incoming> incoming = new ConcurrentHashMap<>();
 	private static final Map<UUID, RemoteSlot> remotes = new ConcurrentHashMap<>();
 	private static EncryptedAvatarCache cache;
@@ -115,6 +117,7 @@ public final class RemoteAvatarManager {
 				deleteQuietly(previous.tempVrm());
 			}
 			inc.assembled = true;
+			inc.chunks.clear();
 			Celerant.LOGGER.info("Assembled remote avatar {} for {}", inc.meta.avatarId(), inc.meta.ownerId());
 		} catch (Exception e) {
 			Celerant.LOGGER.error("Failed to assemble remote avatar {}", inc.meta.avatarId(), e);
@@ -160,6 +163,7 @@ public final class RemoteAvatarManager {
 		CelerantNetworking.AvatarMetaPayload meta;
 		byte[] sessionKey;
 		final Map<Integer, byte[]> chunks = new ConcurrentHashMap<>();
+		long received;
 		boolean complete;
 		boolean assembled;
 		int lastIndex = -1;
@@ -169,6 +173,16 @@ public final class RemoteAvatarManager {
 		}
 
 		void accept(int index, byte[] bytes, boolean last) {
+			if (assembled || index < 0) {
+				return;
+			}
+			if (received + bytes.length > MAX_BYTES) {
+				// Too large to ever finish: drop what came and ignore the rest.
+				chunks.clear();
+				assembled = true;
+				return;
+			}
+			received += bytes.length;
 			chunks.put(index, bytes);
 			if (last) {
 				lastIndex = index;

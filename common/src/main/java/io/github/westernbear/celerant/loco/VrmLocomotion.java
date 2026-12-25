@@ -6,11 +6,14 @@ import java.util.Map;
 
 public final class VrmLocomotion {
 	private static volatile boolean locomotionEnabled = true;
+	private static volatile boolean interactionsEnabled = true;
 	private static volatile boolean breathingEnabled = true;
 	private static volatile boolean swayingEnabled = true;
 	private static volatile String idlePreset = IdlePresetCatalog.DEFAULT;
 	private static String emoteId;
 	private static float emoteStart = Float.NaN;
+	private static float leftArmEmote;
+	private static float rightArmEmote;
 
 	private VrmLocomotion() {
 	}
@@ -25,6 +28,15 @@ public final class VrmLocomotion {
 
 	public static void setSwayingEnabled(boolean enabled) {
 		swayingEnabled = enabled;
+	}
+
+	/** Whether the avatar reacts to ground, objects and creatures instead of playing the plain walk cycle. */
+	public static void setInteractionsEnabled(boolean enabled) {
+		interactionsEnabled = enabled;
+	}
+
+	public static boolean interactionsEnabled() {
+		return interactionsEnabled;
 	}
 
 	public static boolean locomotionEnabled() {
@@ -68,28 +80,47 @@ public final class VrmLocomotion {
 
 	public static synchronized Map<String, float[]> evaluate(LocoParams params) {
 		Map<String, float[]> base = LocoLayerMixer.mix(params, locomotionEnabled, breathingEnabled, swayingEnabled);
+		return layered(base, params.timeSeconds(),
+			params.grounded() ? LocoClipCatalog.weights(params, breathingEnabled, swayingEnabled).idle() : 0.0F);
+	}
+
+	/** Breathing, swaying, the idle preset and the emote alone, to be added to a pose that already stands. */
+	public static synchronized Map<String, float[]> overlay(float time, float idleWeight) {
+		LocoParams standing = new LocoParams(0, 0, 0, 0, true, false, false, false, 1.0F, time);
+		return layered(LocoClipCatalog.boneEulerDeltas(standing, new LocoClipCatalog.Weights(0, 0, 0, 0,
+			breathingEnabled ? idleWeight : 0.0F, swayingEnabled ? 0.35F * idleWeight : 0.0F, 0)), time, idleWeight);
+	}
+
+	/** How much the emote of the last {@link #overlay} owns an arm; its angles start from a hanging one. */
+	public static synchronized float armEmote(boolean left) {
+		return left ? leftArmEmote : rightArmEmote;
+	}
+
+	private static Map<String, float[]> layered(Map<String, float[]> base, float time, float idleWeight) {
 		Map<String, float[]> merged = null;
-		if (!IdlePresetCatalog.DEFAULT.equals(idlePreset) && params.grounded()) {
-			float idleWeight = LocoClipCatalog.weights(params, breathingEnabled, swayingEnabled).idle();
-			if (idleWeight > 0.01F) {
-				Map<String, float[]> idle = IdlePresetCatalog.sample(idlePreset, params.timeSeconds(), idleWeight);
-				if (!idle.isEmpty()) {
-					merged = new LinkedHashMap<>(base);
-					addAll(merged, idle);
-				}
+		leftArmEmote = 0.0F;
+		rightArmEmote = 0.0F;
+		if (!IdlePresetCatalog.DEFAULT.equals(idlePreset) && idleWeight > 0.01F) {
+			Map<String, float[]> idle = IdlePresetCatalog.sample(idlePreset, time, idleWeight);
+			if (!idle.isEmpty()) {
+				merged = new LinkedHashMap<>(base);
+				addAll(merged, idle);
 			}
 		}
 		if (emoteId != null) {
 			if (Float.isNaN(emoteStart)) {
-				emoteStart = params.timeSeconds();
+				emoteStart = time;
 			}
-			float elapsed = params.timeSeconds() - emoteStart;
+			float elapsed = time - emoteStart;
 			if (elapsed < 0.0F || elapsed >= EmoteCatalog.duration(emoteId)) {
 				emoteId = null;
 				emoteStart = Float.NaN;
 			} else {
 				Map<String, float[]> overlay = EmoteCatalog.sample(emoteId, elapsed);
 				if (!overlay.isEmpty()) {
+					float weight = EmoteCatalog.weight(emoteId, elapsed);
+					leftArmEmote = overlay.containsKey("leftUpperArm") ? weight : 0.0F;
+					rightArmEmote = overlay.containsKey("rightUpperArm") ? weight : 0.0F;
 					if (merged == null) {
 						merged = new LinkedHashMap<>(base);
 					}

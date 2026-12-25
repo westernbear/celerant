@@ -3,18 +3,15 @@ package io.github.westernbear.celerant.client.toon;
 import java.util.Locale;
 
 /**
- * Optional finishing styles applied to a newly derived ToonShader profile.
- *
- * <p>The Genshin-compatible shader and generated material data remain the baseline;
- * these styles only tune existing shader parameters and never rewrite textures,
- * material identity, ShaderPack data, or unknown profile fields.</p>
+ * The game styles an avatar can be shaded in. {@link ToonShader#setStyle} switches between them at
+ * any time, and {@link ToonShader#tune} replaces a style's values with the user's own.
  */
 public enum ToonStyle {
-	/** Keep the original UnityGenshinToonShader-compatible profile unchanged. */
+	/** Ramp shadows from the light map, a face SDF, a thin depth rim and coloured outlines. */
 	GENSHIN("genshin"),
-	/** Slightly tighter readable bands, stronger hair/metal response, clearer rim. */
+	/** Lit, shallow and shadow steps per material, matcap in the base colour and a soft rim glow. */
 	ZENLESS_ZONE_ZERO("zenless-zone-zero"),
-	/** Softer toon bands, preserved albedo, subtle matcap, stronger bounded rim. */
+	/** Smooth graded shadows with a warm terminator, camera-following highlights and faint outlines. */
 	ENDFIELD("endfield");
 
 	private final String id;
@@ -25,6 +22,11 @@ public enum ToonStyle {
 
 	public String id() {
 		return id;
+	}
+
+	/** The MCglTF lighting model behind this style, which also lists its tunable values. */
+	public com.modularmods.mcgltf.ToonStyle shading() {
+		return com.modularmods.mcgltf.ToonStyle.valueOf(name());
 	}
 
 	public static ToonStyle fromSetting(String value) {

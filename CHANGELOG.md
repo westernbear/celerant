@@ -1,5 +1,55 @@
 # Changelog
 
+## 1.7.0
+
+Requires [MCglTF 26.3-2.6.0](https://github.com/westernbear/MCglTF/releases/tag/v26.3-2.6.0). Older MCglTF releases do not work with it.
+
+### Toon styles
+
+- **Toon style** is now a dropdown, and every style has its own settings page: shadow, material colors, face, highlight, rim, and outline can be tuned with sliders and colors, apply at once, and reset per style.
+- The Genshin Impact, Zenless Zone Zero, and Arknights: Endfield styles are three shading models instead of one model with different numbers.
+- Styles no longer rewrite `*.vrm.toon.json`. Profiles styled by 1.6.0 or earlier are restored from the baseline they recorded.
+- Face shading borrows its normals from a sphere around the head, so noses and eye sockets no longer throw stray shadows.
+- Fix the ramp lookup mixing the darkest and brightest ends, which washed out full shadows and drew a thin line along shadow edges.
+- Fix outlines of body parts that a model hides under its clothes showing through.
+- Fix toon light following only the east-west part of the sun's path.
+
+### Motions
+
+- New motions for walking, running, sneaking, stopping, turning, jumping, landing, climbing, swimming, crawling, gliding, flying, riding, sleeping, fighting, mining, and using items, replacing the bent vanilla poses. Walks, runs, jumps, landings, and strokes come from takes generated with NVIDIA Kimodo.
+- Feet stand on slopes, stairs, and slabs without sliding, and hands reach for the block being used, placed, or mined.
+- The avatar looks at nearby creatures, warms its hands at a campfire, greets villagers, shivers in powder snow, and staggers away from hits.
+- Held items and elytra are drawn on the avatar.
+- Emotes start from hanging arms: waving and cheering raise the arms instead of reaching across the chest or in front of the face.
+- **Interaction motions** under **Motion** switches back to the old poses.
+
+### ShaderPacks
+
+- Toon avatars follow the light around them at night, at sunset, in caves, near torches, and in shade. **Scene light** on each style page sets how much.
+- Toon avatars cast a shadow on the ground under every ShaderPack.
+- Water and glass in front of a toon avatar cover it instead of cutting it off.
+- Fix the avatar missing from the inventory preview, and a small copy of it drawn at the crosshair in first person, while a ShaderPack is active.
+- Fix shadow colors of other materials appearing at dusk, at night, and in rain.
+- Fix white glare on parts of an avatar under some packs while the toon shader is off.
+- Fix metal parts such as buckles and jewelry that get their color from a matcap showing plain black.
+- Fix shoes and other normal-mapped parts of VRoid Studio avatars being left out of the toon shader.
+- Fix avatars from older versions of VRoid Studio showing only a head, and hair with collapsed tips losing its toon shading.
+- Fix tinted hair and clothes looking washed out under the toon shader. Avatars from VRoid Studio keep the colors they were given. Existing `*.vrm.toon.json` profiles keep their old outline colors; delete one and load the model again to get a new one.
+
+### Performance
+
+- Skinning, expressions, and outlines run on the GPU with and without a ShaderPack. The CPU path remains for primitives a ShaderPack lights itself.
+- All primitives of a model share their skinning buffers, and shared state is bound once per pass.
+- Median frame time in a test scene with one detailed avatar (RTX 4070 SUPER, 1280x720): 14.5 ms to 0.6 ms without a ShaderPack, 3.4 ms to 2.6 ms with BSL and the toon shader, 13.4 ms to 7.5 ms with BSL and the toon shader off.
+- Models are prepared on the loader thread. Loading a large avatar no longer freezes the game for a second or more.
+
+### Fixes
+
+- VRM 0.x spring bones: treat every listed bone as its own chain, and convert collider offsets to the right axis. VRM 1.0: do not simulate the tail joint.
+- Remote avatar transfers reject oversized or out-of-range chunks.
+- Legs no longer shake during small speed changes after a long play session.
+- NeoForge no longer shows a warning screen about the `logoFile` property at startup.
+
 ## 1.6.0
 
 - Extend the public `celerant-api` with external tracking hooks for VR/IK addon solvers:

@@ -57,6 +57,7 @@ class EmoteTests {
 			Map<String, float[]> ended = VrmLocomotion.evaluate(afterEnd);
 			assertFalse(ended.containsKey("rightLowerArm"), "emote must expire after its duration");
 			assertEquals(null, VrmLocomotion.activeEmote());
+			assertEquals(0.0F, VrmLocomotion.armEmote(false));
 		} finally {
 			VrmLocomotion.setBreathingEnabled(true);
 			VrmLocomotion.setSwayingEnabled(true);

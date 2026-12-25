@@ -1,56 +1,46 @@
 package io.github.westernbear.celerant.client;
 
-import java.io.ByteArrayInputStream;
-import java.io.IOException;
-import java.nio.ByteBuffer;
-import java.nio.ByteOrder;
-import java.nio.channels.SeekableByteChannel;
-import java.nio.charset.StandardCharsets;
-import java.nio.file.Files;
-import java.nio.file.InvalidPathException;
-import java.nio.file.LinkOption;
 import java.nio.file.Path;
-import java.nio.file.StandardOpenOption;
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.Collections;
-import java.util.HashSet;
 import java.util.IdentityHashMap;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Locale;
 import java.util.Map;
-import java.util.Set;
 import java.util.concurrent.CompletableFuture;
+import java.util.concurrent.CompletionException;
+import java.util.concurrent.ExecutionException;
 import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
 import java.util.function.BiConsumer;
 import java.util.function.Supplier;
 
-import com.google.gson.JsonArray;
-import com.google.gson.JsonElement;
-import com.google.gson.JsonObject;
-import com.google.gson.JsonParser;
-import com.modularmods.mcgltf.Constants;
 import com.modularmods.mcgltf.RenderedGltfModel;
 import com.modularmods.mcgltf.RenderedGltfScene;
-import com.modularmods.mcgltf.ToonAssetGenerator;
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.math.Axis;
 
-import de.javagl.jgltf.model.GltfModel;
 import de.javagl.jgltf.model.MeshModel;
-import de.javagl.jgltf.model.MeshPrimitiveModel;
 import de.javagl.jgltf.model.NodeModel;
-import de.javagl.jgltf.model.io.GltfModelReader;
 import io.github.westernbear.celerant.Celerant;
 import io.github.westernbear.celerant.api.AvatarLifecycleListener;
 import io.github.westernbear.celerant.api.CelerantApiImpl;
+import io.github.westernbear.celerant.client.VrmReader.FirstPersonAnchor;
+import io.github.westernbear.celerant.client.VrmReader.MorphBinding;
+import io.github.westernbear.celerant.client.VrmReader.OverrideMode;
+import io.github.westernbear.celerant.client.VrmReader.ParsedModel;
+import io.github.westernbear.celerant.client.VrmReader.VrmExpression;
 import io.github.westernbear.celerant.client.mixin.AvatarRendererAccessor;
 import io.github.westernbear.celerant.client.motion.MotionStudio;
 import io.github.westernbear.celerant.client.net.CelerantNetworking;
+import io.github.westernbear.celerant.client.physics.BoneClothSimulator;
 import io.github.westernbear.celerant.client.toon.ToonShader;
-import io.github.westernbear.celerant.client.toon.ToonStyleProfile;
+import io.github.westernbear.celerant.loco.LocoParamExtractor;
+import io.github.westernbear.celerant.loco.LocoParams;
+import io.github.westernbear.celerant.loco.MotionPose;
+import io.github.westernbear.celerant.loco.VrmLocomotion;
 import io.github.westernbear.celerant.platform.LevelRenderBridge;
 import io.github.westernbear.celerant.platform.Services;
 import net.minecraft.client.Minecraft;
@@ -69,17 +59,6 @@ import net.minecraft.world.phys.Vec3;
 
 public final class VrmRuntime {
 
-	private static final int MAX_BYTES = 256 * 1024 * 1024;
-	private static final int GLB_MAGIC = 0x46546C67;
-	private static final int GLB_JSON = 0x4E4F534A;
-	private static final Set<String> SUPPORTED_REQUIRED_EXTENSIONS = Set.of(
-		"VRM",
-		"VRMC_vrm",
-		"VRMC_springBone",
-		"VRMC_materials_mtoon",
-		"KHR_materials_unlit",
-		"KHR_mesh_quantization"
-	);
 	private static final ExecutorService LOADER = Executors.newSingleThreadExecutor(task -> {
 		Thread thread = new Thread(task, "Celerant VRM loader");
 		thread.setDaemon(true);
@@ -89,8 +68,11 @@ public final class VrmRuntime {
 
 	private RenderedGltfModel model;
 	private VrmRig rig;
-	private io.github.westernbear.celerant.client.physics.BoneClothSimulator springBones =
-		io.github.westernbear.celerant.client.physics.BoneClothSimulator.empty();
+	private AvatarMotion avatarMotion = new AvatarMotion();
+	private AvatarGear avatarGear = new AvatarGear();
+	/** Pose of this frame when the interaction motions drive the avatar, otherwise null. */
+	private MotionPose motionPose;
+	private BoneClothSimulator springBones = BoneClothSimulator.empty();
 	private RenderedGltfModel.RenderView firstPersonView = RenderedGltfModel.FULL_VIEW;
 	private RenderedGltfModel.RenderView thirdPersonView = RenderedGltfModel.FULL_VIEW;
 	private FirstPersonAnchor firstPersonAnchor;
@@ -147,12 +129,12 @@ public final class VrmRuntime {
 	public boolean load(String fileName, Vec3 fallbackPosition) {
 		Minecraft client = Minecraft.getInstance();
 		Path gameDirectory = client.gameDirectory.toPath();
-		return startLoad(client, () -> readModel(gameDirectory, fileName), fallbackPosition, null);
+		return startLoad(client, () -> VrmReader.read(gameDirectory, fileName), fallbackPosition, null);
 	}
 
 	boolean load(Path path, Vec3 fallbackPosition, BiConsumer<Boolean, String> onFinished) {
 		Minecraft client = Minecraft.getInstance();
-		return startLoad(client, () -> readModel(path), fallbackPosition, onFinished);
+		return startLoad(client, () -> VrmReader.read(path), fallbackPosition, onFinished);
 	}
 
 	private boolean startLoad(Minecraft client, Supplier<ParsedModel> reader, Vec3 fallbackPosition,
@@ -163,9 +145,18 @@ public final class VrmRuntime {
 
 		long ticket = ++generation;
 		loading = true;
-		CompletableFuture.supplyAsync(reader, LOADER).whenComplete((parsed, error) -> client.execute(() ->
-			finishLoad(ticket, parsed, error, fallbackPosition, onFinished)));
+		// Building the render model decodes every texture, which would freeze the game for seconds on the render thread.
+		List<Runnable> newCleanup = new ArrayList<>();
+		CompletableFuture.supplyAsync(() -> {
+			ParsedModel parsed = reader.get();
+			return new LoadedModel(parsed, new RenderedGltfModel(newCleanup, parsed.gltfModel(),
+				VrmReader.sidecarFor(parsed.path())), VrmRig.create(parsed.gltfModel(), parsed.humanoid()));
+		}, LOADER).whenComplete((loaded, error) -> client.execute(() ->
+			finishLoad(ticket, loaded, newCleanup, error, fallbackPosition, onFinished)));
 		return true;
+	}
+
+	private record LoadedModel(ParsedModel parsed, RenderedGltfModel model, VrmRig rig) {
 	}
 
 	boolean unload() {
@@ -235,7 +226,7 @@ public final class VrmRuntime {
 		return (float) ((Minecraft.getInstance().getFrameTimeNs() % 86_400_000_000_000L) / 1_000_000_000.0);
 	}
 
-	public java.nio.file.Path loadedPath() {
+	public Path loadedPath() {
 		return loadedPath;
 	}
 
@@ -342,7 +333,7 @@ public final class VrmRuntime {
 		if (name == null || !Float.isFinite(weight) || weight < 0.0F || weight > 1.0F) {
 			return false;
 		}
-		VrmExpression expression = expressions.get(normalizeName(name));
+		VrmExpression expression = expressions.get(VrmReader.normalizeName(name));
 		if (model == null || expression == null) {
 			return false;
 		}
@@ -370,7 +361,7 @@ public final class VrmRuntime {
 			if (entry.getKey() == null || entry.getValue() == null) {
 				continue;
 			}
-			VrmExpression expression = expressions.get(normalizeName(entry.getKey()));
+			VrmExpression expression = expressions.get(VrmReader.normalizeName(entry.getKey()));
 			float value = entry.getValue();
 			if (expression == null || !Float.isFinite(value) || value <= 0.0F) {
 				continue;
@@ -443,13 +434,13 @@ public final class VrmRuntime {
 			if (mode == OverrideMode.BLOCK) {
 				return 0.0F;
 			}
-			factor *= 1.0F - clamp01(candidate.weight());
+			factor *= 1.0F - VrmReader.clamp01(candidate.weight());
 		}
-		return clamp01(factor);
+		return VrmReader.clamp01(factor);
 	}
 
 	private static ExpressionGroup groupOf(String expressionName) {
-		String name = normalizeName(expressionName);
+		String name = VrmReader.normalizeName(expressionName);
 		return switch (name) {
 			case "aa", "ih", "ou", "ee", "oh", "a", "i", "u", "e", "o" -> ExpressionGroup.MOUTH;
 			case "blink", "blinkleft", "blinkright", "blink_l", "blink_r" -> ExpressionGroup.BLINK;
@@ -461,7 +452,7 @@ public final class VrmRuntime {
 	private void applyExpressionBindings(VrmExpression expression, float appliedWeight) {
 		for (MorphBinding binding : expression.bindings()) {
 			float[] weights = binding.node().getWeights();
-			weights[binding.target()] = clamp01(weights[binding.target()] + binding.weight() * appliedWeight);
+			weights[binding.target()] = VrmReader.clamp01(weights[binding.target()] + binding.weight() * appliedWeight);
 		}
 	}
 
@@ -711,7 +702,7 @@ public final class VrmRuntime {
 	private void renderFirstPerson(LevelRenderBridge context) {
 		Minecraft client = Minecraft.getInstance();
 		if (client.player == null || client.level == null || client.getCameraEntity() != client.player
-			|| !client.options.getCameraType().isFirstPerson()) {
+			|| !client.options.getCameraType().isFirstPerson() || client.player.isScoping()) {
 			return;
 		}
 
@@ -765,7 +756,7 @@ public final class VrmRuntime {
 				poseAnchorFrameNs = frameNs;
 			}
 			anchor = poseAnchor;
-			if (!finite(anchor)) {
+			if (!VrmReader.finite(anchor)) {
 				rig.restore();
 				posePrepared = false;
 				return;
@@ -782,6 +773,10 @@ public final class VrmRuntime {
 			}
 			model.renderedGltfScenes.get(sceneIndex).submit(poseStack, collector, state.lightCoords, vrmOverlay(), view);
 			Props.renderAttached(poseStack, collector, state.lightCoords, rig);
+			// An addon that poses the avatar itself draws its own hands.
+			if (trackingPose == null && poseOverride == null) {
+				avatarGear.submit(state, playerModel, poseStack, collector, rig, motionPose);
+			}
 		} finally {
 			poseStack.popPose();
 			// The pose stays applied for the rest of the frame (MCglTF snapshots node transforms
@@ -796,26 +791,34 @@ public final class VrmRuntime {
 			&& !player.onClimbable() && !state.isInWater && state.swimAmount <= 0.0F
 			&& !state.isPassenger && !state.isFallFlying && !state.isAutoSpinAttack && state.deathTime <= 0.0F;
 		float verticalSpeed = player == null ? 0.0F : (float) player.getDeltaMovement().y;
-		io.github.westernbear.celerant.loco.LocoParams locoParams = localLocoParams(player, state, airborne);
-		java.util.Map<String, float[]> locoDeltas =
-			io.github.westernbear.celerant.loco.VrmLocomotion.evaluate(locoParams);
-		java.util.Map<String, float[]> manualPose = poseOverride;
-		java.util.Map<String, float[]> tracking = trackingPose;
+		LocoParams locoParams = localLocoParams(player, state, airborne);
+		Map<String, float[]> manualPose = poseOverride;
+		Map<String, float[]> tracking = trackingPose;
+		motionPose = null;
 		if (tracking != null) {
 			rig.applyTrackingOverride(tracking, trackingPoseTranslations);
 		} else if (manualPose != null) {
 			rig.applyPoseOverride(manualPose, poseOverrideTranslations);
-			if (io.github.westernbear.celerant.loco.VrmLocomotion.locomotionEnabled()) {
-				rig.applyLocoDeltas(io.github.westernbear.celerant.loco.VrmLocomotion.evaluate(
-					io.github.westernbear.celerant.loco.LocoParams.IDLE));
+			if (VrmLocomotion.locomotionEnabled()) {
+				rig.addMotion(VrmLocomotion.evaluate(LocoParams.IDLE));
 			}
-		} else if (io.github.westernbear.celerant.loco.VrmLocomotion.locomotionEnabled()) {
-			rig.applyLocoOnly(locoDeltas, state.isCrouching);
+		} else if (VrmLocomotion.locomotionEnabled() && VrmLocomotion.interactionsEnabled() && player != null
+			&& externalPoseRotations.isEmpty() && !motion.isPlaying()) {
+			// Received and recorded motion is made for the plain stand, so it keeps the plain walk cycle below.
+			motionPose = avatarMotion.sample(player, state, rig.solver(), scale,
+				Minecraft.getInstance().options.getCameraType().isFirstPerson());
+			rig.applyMotion(motionPose);
+			Map<String, float[]> overlay = VrmLocomotion.overlay(locoParams.timeSeconds(), avatarMotion.stillness());
+			rig.hangArm(true, VrmLocomotion.armEmote(true));
+			rig.hangArm(false, VrmLocomotion.armEmote(false));
+			rig.addMotion(overlay);
+		} else if (VrmLocomotion.locomotionEnabled()) {
+			rig.applyLocoOnly(VrmLocomotion.evaluate(locoParams), state.isCrouching);
 			// Keep head/look from vanilla retarget on top of L3 body motion.
-			applyHeadFromPlayer(playerModel);
+			rig.applyHead(playerModel.head);
 		} else {
 			rig.apply(playerModel, state, verticalSpeed, airborne);
-			rig.applyLocoDeltas(locoDeltas);
+			rig.addMotion(VrmLocomotion.evaluate(locoParams));
 		}
 		float motionTime = motionTimeSeconds();
 		if (tracking == null) {
@@ -833,40 +836,41 @@ public final class VrmRuntime {
 		if (motion.isRecording()) {
 			motion.capture(motionTime, rig.snapshotNormalizedRotations());
 		}
-		io.github.westernbear.celerant.client.net.CelerantNetworking.broadcastLoco(locoParams);
+		CelerantNetworking.broadcastLoco(locoParams);
 		float dt = Minecraft.getInstance().getDeltaTracker().getGameTimeDeltaTicks() / 20.0F;
 		// Skip head-attached spring chains in first person (joints already culled from submit).
 		springBones.step(dt, view.hiddenJoints());
 	}
 
-	private static io.github.westernbear.celerant.loco.LocoParams localLocoParams(
+	private static LocoParams localLocoParams(
 		AbstractClientPlayer player, AvatarRenderState state, boolean airborne) {
 		if (player == null) {
-			return io.github.westernbear.celerant.loco.LocoParams.IDLE;
+			return LocoParams.IDLE;
 		}
 		var delta = player.getDeltaMovement();
-		float time = player.tickCount / 20.0F;
-		return io.github.westernbear.celerant.loco.LocoParamExtractor.from(
+		// ageInTicks includes the partial tick, so the pose moves every frame instead of 20 times a second.
+		float time = state.ageInTicks / 20.0F;
+		return LocoParamExtractor.from(
 			(float) delta.x, (float) delta.y, (float) delta.z,
 			!airborne && player.onGround(), state.isCrouching, player.isSprinting(), time);
 	}
 
-	private void applyHeadFromPlayer(PlayerModel playerModel) {
-		if (rig == null || playerModel == null) {
-			return;
-		}
-		rig.rotateEuler("head", playerModel.head.xRot, playerModel.head.yRot, playerModel.head.zRot);
-		rig.rotateEuler("neck",
-			playerModel.head.xRot * 0.35F, playerModel.head.yRot * 0.35F, playerModel.head.zRot * 0.35F);
-	}
-
-	private void finishLoad(long ticket, ParsedModel parsed, Throwable error, Vec3 fallbackPosition,
-		BiConsumer<Boolean, String> onFinished) {
+	private void finishLoad(long ticket, LoadedModel loaded, List<Runnable> newCleanup, Throwable error,
+		Vec3 fallbackPosition, BiConsumer<Boolean, String> onFinished) {
 		if (ticket != generation) {
+			runCleanup(newCleanup);
 			return;
 		}
 		loading = false;
+		if (error == null) {
+			try {
+				loaded.model().upload();
+			} catch (RuntimeException exception) {
+				error = exception;
+			}
+		}
 		if (error != null) {
+			runCleanup(newCleanup);
 			Throwable cause = unwrap(error);
 			Celerant.LOGGER.error("Could not load VRM", cause);
 			String result = "VRM load failed: " + safeMessage(cause);
@@ -877,41 +881,21 @@ public final class VrmRuntime {
 			return;
 		}
 
-		List<Runnable> newCleanup = new ArrayList<>();
-		RenderedGltfModel newModel;
-		VrmRig newRig;
-		io.github.westernbear.celerant.client.physics.BoneClothSimulator newSprings;
-		try {
-			Path sidecar = sidecarFor(parsed.path());
-			try (var sharing = Boolean.getBoolean("celerant.disableSharedSkinning") ? null : SharedSkinning.open()) {
-				newModel = new RenderedGltfModel(newCleanup, parsed.gltfModel(), sidecar);
-			}
-			newRig = VrmRig.create(parsed.gltfModel(), parsed.humanoid());
-			newSprings = parsed.springBones();
-		} catch (RuntimeException exception) {
-			runCleanup(newCleanup);
-			Celerant.LOGGER.error("Could not prepare VRM render data", exception);
-			String result = "VRM render preparation failed: " + safeMessage(exception);
-			message(result);
-			if (onFinished != null) {
-				onFinished.accept(false, result);
-			}
-			return;
-		}
-
+		ParsedModel parsed = loaded.parsed();
 		Path previousPath = loadedPath;
 		boolean previousAvatarEnabled = avatarEnabled;
 		releaseModel();
-		model = newModel;
-		rig = newRig;
-		springBones = newSprings;
+		model = loaded.model();
+		rig = loaded.rig();
+		avatarGear = new AvatarGear();
+		springBones = parsed.springBones();
 		springBones.setEnabled(springBoneEnabled);
 		springBones.setWind(windX, windY, windZ);
 		firstPersonView = parsed.renderViews().firstPerson();
 		thirdPersonView = parsed.renderViews().thirdPerson();
 		firstPersonAnchor = parsed.renderViews().firstPersonAnchor();
-		eyeAnchorCanonical = firstPersonAnchor == null || newRig == null ? null
-			: newRig.canonicalPoint(firstPersonAnchor.position());
+		eyeAnchorCanonical = firstPersonAnchor == null || rig == null ? null
+			: rig.canonicalPoint(firstPersonAnchor.position());
 		cleanup = newCleanup;
 		expressions = parsed.expressions();
 		baseWeights = captureBaseWeights(expressions);
@@ -943,12 +927,15 @@ public final class VrmRuntime {
 		lastPoseFrameNs = Long.MIN_VALUE;
 		poseAnchorFrameNs = Long.MIN_VALUE;
 		rig = null;
-		springBones = io.github.westernbear.celerant.client.physics.BoneClothSimulator.empty();
+		springBones = BoneClothSimulator.empty();
 		firstPersonView = RenderedGltfModel.FULL_VIEW;
 		thirdPersonView = RenderedGltfModel.FULL_VIEW;
 		firstPersonAnchor = null;
 		eyeAnchorCanonical = null;
 		cleanup = List.of();
+		// It holds on to the world it last moved in.
+		avatarMotion = new AvatarMotion();
+		motionPose = null;
 		expressions = Map.of();
 		baseWeights = new IdentityHashMap<>();
 		loadedPath = null;
@@ -969,529 +956,6 @@ public final class VrmRuntime {
 		baseWeights.forEach((node, weights) -> node.setWeights(weights.clone()));
 	}
 
-	private static ParsedModel readModel(Path gameDirectory, String fileName) {
-		try {
-			return readResolvedModel(resolveModelPath(gameDirectory, fileName));
-		} catch (IOException | RuntimeException exception) {
-			throw new IllegalStateException(exception.getMessage(), exception);
-		}
-	}
-
-	private static ParsedModel readModel(Path path) {
-		try {
-			return readResolvedModel(resolveSelectedModelPath(path));
-		} catch (IOException | RuntimeException exception) {
-			throw new IllegalStateException(exception.getMessage(), exception);
-		}
-	}
-
-	/**
-	 * Derives the sidecar the first time a model is loaded. Derivation only reads
-	 * the model and writes new files, so a failure leaves a model without generated
-	 * toon data (the neutral fallback) rather than blocking the load.
-	 */
-	static Path sidecarFor(Path path) {
-		return path.resolveSibling(path.getFileName() + ".toon.json");
-	}
-
-	private static void ensureToonProfile(Path path) {
-		Path profile = sidecarFor(path);
-		try {
-			if (!Files.isRegularFile(profile)) {
-				String name = path.getFileName().toString();
-				String stem = name.substring(0, name.length() - ".vrm".length()).toLowerCase(Locale.ROOT);
-				Celerant.LOGGER.info("Deriving Toon assets for {} automatically", name);
-				ToonAssetGenerator.generate(path, path.getParent(), stem + "-toon", profile);
-			}
-			// Applies the configured style, or migrates a profile generated before
-			// styles were recorded.
-			ToonStyleProfile.apply(profile, ToonShader.getStyle());
-		} catch (IOException | RuntimeException exception) {
-			Celerant.LOGGER.warn("Could not prepare Toon assets for {}", path.getFileName(), exception);
-		}
-	}
-
-	private static ParsedModel readResolvedModel(Path path) throws IOException {
-		byte[] data = readBounded(path);
-		JsonObject json = readGlbJson(data);
-		validateSelfContained(json);
-		RawExpressions rawExpressions = parseRawExpressions(json);
-		Map<String, Integer> humanoid = parseHumanoid(json);
-		RawFirstPerson rawFirstPerson = parseFirstPerson(json);
-		GltfModel gltfModel = new GltfModelReader().readWithoutReferences(new ByteArrayInputStream(data));
-		if (gltfModel.getSceneModels().isEmpty()) {
-			throw new IOException("VRM has no renderable scene");
-		}
-		int sceneIndex = integer(json, "scene", 0);
-		if (sceneIndex < 0 || sceneIndex >= gltfModel.getSceneModels().size()) {
-			throw new IOException("VRM default scene index is out of range");
-		}
-		for (Map.Entry<String, Integer> bone : humanoid.entrySet()) {
-			if (bone.getValue() >= gltfModel.getNodeModels().size()) {
-				throw new IOException("VRM humanoid bone " + bone.getKey() + " has an invalid node index");
-			}
-		}
-		Map<String, VrmExpression> expressions = resolveExpressions(gltfModel, rawExpressions);
-		RenderViews renderViews = resolveRenderViews(gltfModel, humanoid, rawFirstPerson);
-		io.github.westernbear.celerant.client.physics.BoneClothSimulator springBones =
-			io.github.westernbear.celerant.client.physics.VrmSpringBoneParser.parse(json, gltfModel, humanoid);
-		ensureToonProfile(path);
-		return new ParsedModel(path, data.length, gltfModel, expressions, humanoid, renderViews, sceneIndex,
-			rawExpressions.version(), "0.x".equals(rawExpressions.version()), springBones);
-	}
-
-	private static Path resolveSelectedModelPath(Path path) throws IOException {
-		if (path == null || !path.toString().toLowerCase(Locale.ROOT).endsWith(".vrm")) {
-			throw new IOException("only .vrm files are allowed");
-		}
-		Path realPath = path.toAbsolutePath().normalize().toRealPath();
-		if (!realPath.toString().toLowerCase(Locale.ROOT).endsWith(".vrm")
-			|| !Files.isRegularFile(realPath, LinkOption.NOFOLLOW_LINKS)) {
-			throw new IOException("model is not a regular .vrm file");
-		}
-		return realPath;
-	}
-
-	private static Path resolveModelPath(Path gameDirectory, String fileName) throws IOException {
-		if (fileName == null || fileName.isBlank()) {
-			throw new IOException("model file is empty");
-		}
-
-		Path relative;
-		try {
-			relative = Path.of(fileName.trim());
-		} catch (InvalidPathException exception) {
-			throw new IOException("invalid model path", exception);
-		}
-		if (relative.isAbsolute() || !relative.toString().toLowerCase(Locale.ROOT).endsWith(".vrm")) {
-			throw new IOException("only relative .vrm paths are allowed");
-		}
-
-		Path realGameRoot = gameDirectory.toAbsolutePath().normalize().toRealPath();
-		Path celerantDirectory = realGameRoot.resolve("celerant");
-		if (Files.isSymbolicLink(celerantDirectory)) {
-			throw new IOException("celerant directory may not be a symbolic link");
-		}
-		Files.createDirectories(celerantDirectory);
-		Path modelRoot = celerantDirectory.resolve("models");
-		if (Files.isSymbolicLink(modelRoot)) {
-			throw new IOException("model directory may not be a symbolic link");
-		}
-		Files.createDirectories(modelRoot);
-		Path realModelRoot = modelRoot.toRealPath();
-		if (!realModelRoot.startsWith(realGameRoot)) {
-			throw new IOException("model directory escapes the game directory");
-		}
-
-		Path candidate = realModelRoot.resolve(relative).normalize();
-		if (!candidate.startsWith(realModelRoot)) {
-			throw new IOException("model path escapes celerant/models");
-		}
-		Path realPath = candidate.toRealPath();
-		if (!realPath.startsWith(realModelRoot) || !Files.isRegularFile(realPath, LinkOption.NOFOLLOW_LINKS)) {
-			throw new IOException("model is not a regular file inside celerant/models");
-		}
-		return realPath;
-	}
-
-	private static byte[] readBounded(Path path) throws IOException {
-		try (SeekableByteChannel channel = Files.newByteChannel(path, StandardOpenOption.READ)) {
-			long size = channel.size();
-			if (size <= 0 || size > MAX_BYTES) {
-				throw new IOException("model must be between 1 byte and 256 MiB");
-			}
-
-			byte[] data = new byte[(int) size];
-			ByteBuffer destination = ByteBuffer.wrap(data);
-			while (destination.hasRemaining()) {
-				if (channel.read(destination) < 0) {
-					throw new IOException("model changed while loading");
-				}
-			}
-			if (channel.read(ByteBuffer.allocate(1)) >= 0) {
-				throw new IOException("model grew beyond the checked size");
-			}
-			return data;
-		}
-	}
-
-	private static JsonObject readGlbJson(byte[] data) throws IOException {
-		if (data.length < 20) {
-			throw new IOException("not a GLB/VRM file");
-		}
-		ByteBuffer header = ByteBuffer.wrap(data).order(ByteOrder.LITTLE_ENDIAN);
-		if (header.getInt(0) != GLB_MAGIC || header.getInt(4) != 2
-			|| Integer.toUnsignedLong(header.getInt(8)) != data.length) {
-			throw new IOException("invalid GLB 2.0 header");
-		}
-
-		int jsonLength = header.getInt(12);
-		if (jsonLength < 2 || header.getInt(16) != GLB_JSON || jsonLength > data.length - 20) {
-			throw new IOException("invalid GLB JSON chunk");
-		}
-		int jsonEnd = 20 + jsonLength;
-		while (jsonEnd > 20 && (data[jsonEnd - 1] == 0 || Character.isWhitespace(data[jsonEnd - 1]))) {
-			jsonEnd--;
-		}
-		JsonElement root = JsonParser.parseString(new String(data, 20, jsonEnd - 20, StandardCharsets.UTF_8));
-		if (!root.isJsonObject()) {
-			throw new IOException("GLB JSON root is not an object");
-		}
-		return root.getAsJsonObject();
-	}
-
-	private static void validateSelfContained(JsonObject root) throws IOException {
-		JsonObject extensions = object(root, "extensions");
-		if (object(extensions, "VRM") == null && object(extensions, "VRMC_vrm") == null) {
-			throw new IOException("file does not contain a VRM 0.x or VRM 1.0 extension");
-		}
-		JsonArray required = array(root, "extensionsRequired");
-		if (required != null) {
-			for (JsonElement element : required) {
-				if (!element.isJsonPrimitive() || !element.getAsJsonPrimitive().isString()) {
-					throw new IOException("invalid required glTF extension name");
-				}
-				String extension = element.getAsString();
-				if (!SUPPORTED_REQUIRED_EXTENSIONS.contains(extension)) {
-					throw new IOException("unsupported required glTF extension: " + extension);
-				}
-			}
-		}
-		validateResources(array(root, "buffers"), "buffer");
-		validateResources(array(root, "images"), "image");
-	}
-
-	private static void validateResources(JsonArray resources, String kind) throws IOException {
-		if (resources == null) {
-			return;
-		}
-		for (JsonElement element : resources) {
-			if (!element.isJsonObject()) {
-				throw new IOException("invalid " + kind + " entry");
-			}
-			JsonObject resource = element.getAsJsonObject();
-			String uri = string(resource, "uri");
-			JsonObject extras = object(resource, "extras");
-			if ((uri != null && !uri.startsWith("data:"))
-				|| (extras != null && extras.has(Constants.RESOURCE_LOCATION))) {
-				throw new IOException("external " + kind + " resources are not allowed");
-			}
-		}
-	}
-
-	static Map<String, Integer> parseHumanoid(JsonObject root) throws IOException {
-		JsonObject extensions = object(root, "extensions");
-		JsonObject vrm1 = object(extensions, "VRMC_vrm");
-		LinkedHashMap<String, Integer> bones = new LinkedHashMap<>();
-		if (vrm1 != null) {
-			JsonObject humanBones = object(object(vrm1, "humanoid"), "humanBones");
-			if (humanBones != null) {
-				for (Map.Entry<String, JsonElement> entry : humanBones.entrySet()) {
-					JsonObject bone = entry.getValue().isJsonObject() ? entry.getValue().getAsJsonObject() : null;
-					addHumanoidBone(bones, entry.getKey(), integer(bone, "node", -1));
-				}
-			}
-		} else {
-			JsonArray humanBones = array(object(object(extensions, "VRM"), "humanoid"), "humanBones");
-			if (humanBones != null) {
-				for (JsonElement element : humanBones) {
-					JsonObject bone = element.isJsonObject() ? element.getAsJsonObject() : null;
-					addHumanoidBone(bones, string(bone, "bone"), integer(bone, "node", -1));
-				}
-			}
-		}
-
-		HashSet<Integer> nodes = new HashSet<>();
-		for (Map.Entry<String, Integer> bone : bones.entrySet()) {
-			if (!nodes.add(bone.getValue())) {
-				throw new IOException("VRM humanoid maps more than one bone to node " + bone.getValue());
-			}
-		}
-		return Map.copyOf(bones);
-	}
-
-	private static void addHumanoidBone(Map<String, Integer> output, String name, int node) throws IOException {
-		if (name == null || name.isBlank() || node < 0) {
-			return;
-		}
-		if (output.putIfAbsent(name, node) != null) {
-			throw new IOException("VRM humanoid contains duplicate bone " + name);
-		}
-	}
-
-	static RawFirstPerson parseFirstPerson(JsonObject root) throws IOException {
-		JsonObject extensions = object(root, "extensions");
-		JsonObject vrm1 = object(extensions, "VRMC_vrm");
-		boolean nodeIndexed = vrm1 != null;
-		JsonObject firstPerson = object(nodeIndexed ? vrm1 : object(extensions, "VRM"), "firstPerson");
-		int firstPersonBone = nodeIndexed ? -1 : integer(firstPerson, "firstPersonBone", -1);
-		float[] offset = null;
-		// VRM0: firstPersonBoneOffset. VRM1: lookAt.offsetFromHeadBone (HMD/eye hint).
-		JsonObject rawOffset = nodeIndexed
-			? object(object(vrm1, "lookAt"), "offsetFromHeadBone")
-			: object(firstPerson, "firstPersonBoneOffset");
-		if (rawOffset != null) {
-			float[] parsed = {
-				decimal(rawOffset, "x", 0.0F), decimal(rawOffset, "y", 0.0F), -decimal(rawOffset, "z", 0.0F)
-			};
-			if (!finite(parsed)) {
-				throw new IOException("VRM first-person bone offset is not finite");
-			}
-			offset = parsed;
-		}
-		JsonArray annotations = array(firstPerson, "meshAnnotations");
-		LinkedHashMap<Integer, ViewType> result = new LinkedHashMap<>();
-		if (annotations == null) {
-			return new RawFirstPerson(nodeIndexed, firstPersonBone, offset, result);
-		}
-
-		String indexName = nodeIndexed ? "node" : "mesh";
-		String typeName = nodeIndexed ? "type" : "firstPersonFlag";
-		for (JsonElement element : annotations) {
-			JsonObject annotation = element.isJsonObject() ? element.getAsJsonObject() : null;
-			int index = integer(annotation, indexName, -1);
-			String rawType = string(annotation, typeName);
-			if (index < 0 || rawType == null) {
-				throw new IOException("invalid VRM first-person mesh annotation");
-			}
-			ViewType type = switch (rawType.toLowerCase(Locale.ROOT)) {
-				case "auto" -> ViewType.AUTO;
-				case "both" -> ViewType.BOTH;
-				case "firstpersononly" -> ViewType.FIRST_PERSON_ONLY;
-				case "thirdpersononly" -> ViewType.THIRD_PERSON_ONLY;
-				default -> throw new IOException("unsupported VRM first-person annotation type: " + rawType);
-			};
-			if (result.putIfAbsent(index, type) != null) {
-				throw new IOException("duplicate VRM first-person annotation index " + index);
-			}
-		}
-		return new RawFirstPerson(nodeIndexed, firstPersonBone, offset, result);
-	}
-
-	private static RenderViews resolveRenderViews(GltfModel model, Map<String, Integer> humanoid,
-		RawFirstPerson raw) throws IOException {
-		Set<NodeModel> hiddenJoints = identitySet();
-		Integer headIndex = raw.firstPersonBone() >= 0 ? raw.firstPersonBone() : humanoid.get("head");
-		FirstPersonAnchor firstPersonAnchor = null;
-		if (headIndex != null) {
-			if (headIndex >= model.getNodeModels().size()) {
-				throw new IOException("VRM first-person bone index is out of range");
-			}
-			NodeModel head = model.getNodeModels().get(headIndex);
-			collectDescendants(head, hiddenJoints);
-			// Always anchor FP to the head (default offset 0). Without this, FP falls back to
-			// foot-relative placement and draws the full body into the near plane (huge fill-rate hit).
-			float[] offset = raw.offset() != null ? raw.offset() : new float[] {0.0F, 0.0F, 0.0F};
-			firstPersonAnchor = new FirstPersonAnchor(head, offset);
-			if (!finite(firstPersonAnchor.position())) {
-				throw new IOException("VRM first-person camera anchor is not finite");
-			}
-		}
-		Integer neckIndex = humanoid.get("neck");
-		if (neckIndex != null) {
-			// ponytail: the Minecraft eye camera exposes neck-weighted head seam triangles on common VRM0 exports.
-			hiddenJoints.add(model.getNodeModels().get(neckIndex));
-		}
-
-		Set<NodeModel> firstOnlyNodes = identitySet();
-		Set<NodeModel> thirdOnlyNodes = identitySet();
-		Set<NodeModel> autoNodes = identitySet();
-		Set<MeshModel> firstOnlyMeshes = identitySet();
-		Set<MeshModel> thirdOnlyMeshes = identitySet();
-		Set<MeshModel> autoMeshes = identitySet();
-		if (raw.nodeIndexed()) {
-			List<NodeModel> nodes = model.getNodeModels();
-			IdentityHashMap<NodeModel, ViewType> types = new IdentityHashMap<>();
-			for (NodeModel node : nodes) {
-				if (!node.getMeshModels().isEmpty()) {
-					types.put(node, ViewType.AUTO);
-				}
-			}
-			for (Map.Entry<Integer, ViewType> annotation : raw.annotations().entrySet()) {
-				if (annotation.getKey() >= nodes.size()) {
-					throw new IOException("VRM first-person node index is out of range");
-				}
-				types.put(nodes.get(annotation.getKey()), annotation.getValue());
-			}
-			types.forEach((node, type) -> addViewType(type, node, firstOnlyNodes, thirdOnlyNodes, autoNodes));
-		} else {
-			List<MeshModel> meshes = model.getMeshModels();
-			IdentityHashMap<MeshModel, ViewType> types = new IdentityHashMap<>();
-			for (MeshModel mesh : meshes) {
-				types.put(mesh, ViewType.AUTO);
-			}
-			for (Map.Entry<Integer, ViewType> annotation : raw.annotations().entrySet()) {
-				if (annotation.getKey() >= meshes.size()) {
-					throw new IOException("VRM first-person mesh index is out of range");
-				}
-				types.put(meshes.get(annotation.getKey()), annotation.getValue());
-			}
-			types.forEach((mesh, type) -> addViewType(type, mesh, firstOnlyMeshes, thirdOnlyMeshes, autoMeshes));
-		}
-
-		return new RenderViews(
-			new RenderedGltfModel.RenderView(hiddenJoints, thirdOnlyNodes, thirdOnlyMeshes, autoNodes, autoMeshes),
-			new RenderedGltfModel.RenderView(Set.of(), firstOnlyNodes, firstOnlyMeshes, Set.of(), Set.of()),
-			firstPersonAnchor);
-	}
-
-	private static <T> void addViewType(ViewType type, T value, Set<T> firstOnly, Set<T> thirdOnly,
-		Set<T> automatic) {
-		switch (type) {
-			case FIRST_PERSON_ONLY -> firstOnly.add(value);
-			case THIRD_PERSON_ONLY -> thirdOnly.add(value);
-			case AUTO -> automatic.add(value);
-			case BOTH -> {
-			}
-		}
-	}
-
-	private static void collectDescendants(NodeModel node, Set<NodeModel> output) {
-		if (!output.add(node)) {
-			return;
-		}
-		for (NodeModel child : node.getChildren()) {
-			collectDescendants(child, output);
-		}
-	}
-
-	private static <T> Set<T> identitySet() {
-		return Collections.newSetFromMap(new IdentityHashMap<>());
-	}
-
-	static RawExpressions parseRawExpressions(JsonObject root) {
-		JsonObject extensions = object(root, "extensions");
-		JsonObject vrm1 = object(extensions, "VRMC_vrm");
-		if (vrm1 != null) {
-			LinkedHashMap<String, RawExpression> expressions = new LinkedHashMap<>();
-			JsonObject groups = object(vrm1, "expressions");
-			parseVrm1Expressions(object(groups, "preset"), expressions);
-			parseVrm1Expressions(object(groups, "custom"), expressions);
-			return new RawExpressions("1.0", expressions);
-		}
-
-		LinkedHashMap<String, RawExpression> expressions = new LinkedHashMap<>();
-		JsonObject vrm0 = object(extensions, "VRM");
-		JsonObject master = object(vrm0, "blendShapeMaster");
-		JsonArray groups = array(master, "blendShapeGroups");
-		if (groups != null) {
-			for (JsonElement element : groups) {
-				if (!element.isJsonObject()) {
-					continue;
-				}
-				JsonObject group = element.getAsJsonObject();
-				String preset = string(group, "presetName");
-				String name = preset == null || preset.isBlank() || "unknown".equalsIgnoreCase(preset)
-					? string(group, "name") : preset;
-				boolean binary = bool(group, "isBinary", false);
-				List<RawBinding> bindings = new ArrayList<>();
-				JsonArray binds = array(group, "binds");
-				if (binds != null) {
-					for (JsonElement bindElement : binds) {
-						JsonObject bind = bindElement.isJsonObject() ? bindElement.getAsJsonObject() : null;
-						int mesh = integer(bind, "mesh", -1);
-						int target = integer(bind, "index", -1);
-						float weight = decimal(bind, "weight", 0.0F) / 100.0F;
-						if (mesh >= 0 && target >= 0) {
-							bindings.add(new RawBinding(-1, mesh, target, clamp01(weight)));
-						}
-					}
-				}
-				addRawExpression(expressions, name, bindings, binary);
-			}
-		}
-		return new RawExpressions("0.x", expressions);
-	}
-
-	private static void parseVrm1Expressions(JsonObject source, LinkedHashMap<String, RawExpression> output) {
-		if (source == null) {
-			return;
-		}
-		for (Map.Entry<String, JsonElement> entry : source.entrySet()) {
-			if (!entry.getValue().isJsonObject()) {
-				continue;
-			}
-			JsonObject expression = entry.getValue().getAsJsonObject();
-			List<RawBinding> bindings = new ArrayList<>();
-			JsonArray binds = array(expression, "morphTargetBinds");
-			if (binds != null) {
-				for (JsonElement bindElement : binds) {
-					JsonObject bind = bindElement.isJsonObject() ? bindElement.getAsJsonObject() : null;
-					int node = integer(bind, "node", -1);
-					int target = integer(bind, "index", -1);
-					float weight = decimal(bind, "weight", 0.0F);
-					if (node >= 0 && target >= 0) {
-						bindings.add(new RawBinding(node, -1, target, clamp01(weight)));
-					}
-				}
-			}
-			addRawExpression(output, entry.getKey(), bindings, bool(expression, "isBinary", false),
-				overrideMode(expression, "overrideMouth"),
-				overrideMode(expression, "overrideBlink"),
-				overrideMode(expression, "overrideLookAt"));
-		}
-	}
-
-	private static OverrideMode overrideMode(JsonObject expression, String key) {
-		String value = string(expression, key);
-		if (value == null) {
-			return OverrideMode.NONE;
-		}
-		return switch (value.trim().toLowerCase(Locale.ROOT)) {
-			case "block" -> OverrideMode.BLOCK;
-			case "blend" -> OverrideMode.BLEND;
-			default -> OverrideMode.NONE;
-		};
-	}
-
-	private static void addRawExpression(LinkedHashMap<String, RawExpression> output, String name,
-		List<RawBinding> bindings, boolean binary) {
-		addRawExpression(output, name, bindings, binary, OverrideMode.NONE, OverrideMode.NONE, OverrideMode.NONE);
-	}
-
-	private static void addRawExpression(LinkedHashMap<String, RawExpression> output, String name,
-		List<RawBinding> bindings, boolean binary, OverrideMode overrideMouth, OverrideMode overrideBlink,
-		OverrideMode overrideLookAt) {
-		if (name != null && !name.isBlank() && !bindings.isEmpty()) {
-			output.putIfAbsent(normalizeName(name), new RawExpression(name, List.copyOf(bindings), binary,
-				overrideMouth, overrideBlink, overrideLookAt));
-		}
-	}
-
-	private static Map<String, VrmExpression> resolveExpressions(GltfModel model, RawExpressions raw) {
-		LinkedHashMap<String, VrmExpression> resolved = new LinkedHashMap<>();
-		List<NodeModel> nodes = model.getNodeModels();
-		List<MeshModel> meshes = model.getMeshModels();
-		for (Map.Entry<String, RawExpression> entry : raw.expressions().entrySet()) {
-			List<MorphBinding> bindings = new ArrayList<>();
-			for (RawBinding rawBinding : entry.getValue().bindings()) {
-				if (rawBinding.node() >= 0 && rawBinding.node() < nodes.size()) {
-					addResolvedBinding(bindings, nodes.get(rawBinding.node()), rawBinding);
-				} else if (rawBinding.mesh() >= 0 && rawBinding.mesh() < meshes.size()) {
-					MeshModel mesh = meshes.get(rawBinding.mesh());
-					for (NodeModel node : nodes) {
-						if (node.getMeshModels().contains(mesh)) {
-							addResolvedBinding(bindings, node, rawBinding);
-						}
-					}
-				}
-			}
-			if (!bindings.isEmpty()) {
-				RawExpression rawExpression = entry.getValue();
-				resolved.put(entry.getKey(), new VrmExpression(
-					rawExpression.name(), List.copyOf(bindings), rawExpression.binary(),
-					rawExpression.overrideMouth(), rawExpression.overrideBlink(), rawExpression.overrideLookAt()));
-			}
-		}
-		return resolved;
-	}
-
-	private static void addResolvedBinding(List<MorphBinding> output, NodeModel node, RawBinding binding) {
-		if (binding.target() < targetCount(node)) {
-			output.add(new MorphBinding(node, binding.target(), binding.weight()));
-		}
-	}
-
 	private static IdentityHashMap<NodeModel, float[]> captureBaseWeights(Map<String, VrmExpression> expressions) {
 		IdentityHashMap<NodeModel, Integer> requiredSizes = new IdentityHashMap<>();
 		for (VrmExpression expression : expressions.values()) {
@@ -1502,7 +966,7 @@ public final class VrmRuntime {
 
 		IdentityHashMap<NodeModel, float[]> result = new IdentityHashMap<>();
 		requiredSizes.forEach((node, requiredSize) -> {
-			int size = Math.max(requiredSize, targetCount(node));
+			int size = Math.max(requiredSize, VrmReader.targetCount(node));
 			float[] weights = node.getWeights();
 			if (weights == null) {
 				weights = node.getMeshModels().stream().map(MeshModel::getWeights).filter(value -> value != null)
@@ -1513,19 +977,6 @@ public final class VrmRuntime {
 			result.put(node, base);
 		});
 		return result;
-	}
-
-	private static int targetCount(NodeModel node) {
-		int count = 0;
-		for (MeshModel mesh : node.getMeshModels()) {
-			if (mesh.getWeights() != null) {
-				count = Math.max(count, mesh.getWeights().length);
-			}
-			for (MeshPrimitiveModel primitive : mesh.getMeshPrimitiveModels()) {
-				count = Math.max(count, primitive.getTargets().size());
-			}
-		}
-		return count;
 	}
 
 	private static void runCleanup(List<Runnable> cleanup) {
@@ -1548,8 +999,8 @@ public final class VrmRuntime {
 	private static Throwable unwrap(Throwable error) {
 		Throwable current = error;
 		while (current.getCause() != null
-			&& (current instanceof java.util.concurrent.CompletionException
-				|| current instanceof java.util.concurrent.ExecutionException)) {
+			&& (current instanceof CompletionException
+				|| current instanceof ExecutionException)) {
 			current = current.getCause();
 		}
 		return current;
@@ -1560,86 +1011,8 @@ public final class VrmRuntime {
 			? error.getClass().getSimpleName() : error.getMessage();
 	}
 
-	private static String normalizeName(String name) {
-		return name.toLowerCase(Locale.ROOT);
-	}
-
-	private static float clamp01(float value) {
-		return Math.max(0.0F, Math.min(1.0F, value));
-	}
-
 	static float expressionWeight(boolean binary, float value) {
-		return binary ? (value >= 0.5F ? 1.0F : 0.0F) : clamp01(value);
-	}
-
-	private static JsonObject object(JsonObject parent, String name) {
-		if (parent == null) {
-			return null;
-		}
-		JsonElement element = parent.get(name);
-		return element != null && element.isJsonObject() ? element.getAsJsonObject() : null;
-	}
-
-	private static JsonArray array(JsonObject parent, String name) {
-		if (parent == null) {
-			return null;
-		}
-		JsonElement element = parent.get(name);
-		return element != null && element.isJsonArray() ? element.getAsJsonArray() : null;
-	}
-
-	private static String string(JsonObject parent, String name) {
-		if (parent == null) {
-			return null;
-		}
-		JsonElement element = parent.get(name);
-		return element != null && element.isJsonPrimitive() && element.getAsJsonPrimitive().isString()
-			? element.getAsString() : null;
-	}
-
-	private static int integer(JsonObject parent, String name, int fallback) {
-		if (parent == null) {
-			return fallback;
-		}
-		JsonElement element = parent.get(name);
-		try {
-			return element != null && element.isJsonPrimitive() && element.getAsJsonPrimitive().isNumber()
-				? element.getAsInt() : fallback;
-		} catch (NumberFormatException exception) {
-			return fallback;
-		}
-	}
-
-	private static float decimal(JsonObject parent, String name, float fallback) {
-		if (parent == null) {
-			return fallback;
-		}
-		JsonElement element = parent.get(name);
-		try {
-			float value = element != null && element.isJsonPrimitive() && element.getAsJsonPrimitive().isNumber()
-				? element.getAsFloat() : fallback;
-			return Float.isFinite(value) ? value : fallback;
-		} catch (NumberFormatException exception) {
-			return fallback;
-		}
-	}
-
-	private static boolean bool(JsonObject parent, String name, boolean fallback) {
-		if (parent == null) {
-			return fallback;
-		}
-		JsonElement element = parent.get(name);
-		return element != null && element.isJsonPrimitive() && element.getAsJsonPrimitive().isBoolean()
-			? element.getAsBoolean() : fallback;
-	}
-
-	private static boolean finite(float[] values) {
-		for (float value : values) {
-			if (!Float.isFinite(value)) {
-				return false;
-			}
-		}
-		return true;
+		return binary ? (value >= 0.5F ? 1.0F : 0.0F) : VrmReader.clamp01(value);
 	}
 
 	static int vrmOverlay() {
@@ -1647,65 +1020,7 @@ public final class VrmRuntime {
 			? RenderedGltfModel.MTOON_OVERLAY_REQUEST : OverlayTexture.NO_OVERLAY;
 	}
 
-
-	private record ParsedModel(Path path, long fileSize, GltfModel gltfModel,
-		Map<String, VrmExpression> expressions, Map<String, Integer> humanoid, RenderViews renderViews, int sceneIndex,
-		String vrmVersion, boolean vrm0,
-		io.github.westernbear.celerant.client.physics.BoneClothSimulator springBones) {
-	}
-
-	private record RenderViews(RenderedGltfModel.RenderView firstPerson,
-		RenderedGltfModel.RenderView thirdPerson, FirstPersonAnchor firstPersonAnchor) {
-	}
-
-	static final class FirstPersonAnchor {
-		private final NodeModel bone;
-		private final float[] offset;
-		private final float[] transform = new float[16];
-		private final float[] position = new float[3];
-
-		FirstPersonAnchor(NodeModel bone, float[] offset) {
-			this.bone = bone;
-			this.offset = offset.clone();
-		}
-
-		float[] position() {
-			float[] matrix = bone.computeGlobalTransform(transform);
-			float x = offset[0];
-			float y = offset[1];
-			float z = offset[2];
-			position[0] = matrix[0] * x + matrix[4] * y + matrix[8] * z + matrix[12];
-			position[1] = matrix[1] * x + matrix[5] * y + matrix[9] * z + matrix[13];
-			position[2] = matrix[2] * x + matrix[6] * y + matrix[10] * z + matrix[14];
-			return position;
-		}
-	}
-
-	record RawFirstPerson(boolean nodeIndexed, int firstPersonBone, float[] offset,
-		LinkedHashMap<Integer, ViewType> annotations) {
-	}
-
-	enum ViewType {
-		AUTO,
-		BOTH,
-		FIRST_PERSON_ONLY,
-		THIRD_PERSON_ONLY
-	}
-
-	private record VrmExpression(String name, List<MorphBinding> bindings, boolean binary,
-		OverrideMode overrideMouth, OverrideMode overrideBlink, OverrideMode overrideLookAt) {
-	}
-
 	private record ActiveExpression(VrmExpression expression, float weight) {
-	}
-
-	private record MorphBinding(NodeModel node, int target, float weight) {
-	}
-
-	enum OverrideMode {
-		NONE,
-		BLOCK,
-		BLEND
 	}
 
 	enum ExpressionGroup {
@@ -1713,15 +1028,5 @@ public final class VrmRuntime {
 		BLINK,
 		LOOK_AT,
 		CUSTOM
-	}
-
-	record RawExpressions(String version, LinkedHashMap<String, RawExpression> expressions) {
-	}
-
-	record RawExpression(String name, List<RawBinding> bindings, boolean binary,
-		OverrideMode overrideMouth, OverrideMode overrideBlink, OverrideMode overrideLookAt) {
-	}
-
-	record RawBinding(int node, int mesh, int target, float weight) {
 	}
 }

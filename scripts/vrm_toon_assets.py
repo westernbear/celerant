@@ -87,11 +87,26 @@ def triangles(indices: np.ndarray, mode: int) -> list[tuple[int, int, int]]:
 	raise ValueError(f"Unsupported primitive mode {mode}")
 
 
+def base_color(document: dict, material_index: int) -> list[float]:
+	"""The base colour as sRGB. VRM 0.x stores it beside the glTF factor, which its old
+	exporters did not convert to linear."""
+	material = document["materials"][material_index]
+	factor = material.get("pbrMetallicRoughness", {}).get("baseColorFactor", [1.0, 1.0, 1.0, 1.0])
+	properties = document.get("extensions", {}).get("VRM", {}).get("materialProperties", [])
+	mtoon = properties[material_index] if material_index < len(properties) else {}
+	if mtoon.get("shader") == "VRM/MToon":
+		if color := mtoon.get("vectorProperties", {}).get("_Color"):
+			return color
+	elif "VRMC_materials_mtoon" not in material.get("extensions", {}):
+		return factor
+	return [channel ** (1.0 / 2.2) for channel in factor[:3]] + factor[3:]
+
+
 def embedded_base_image(document: dict, binary: bytes, material_index: int) -> Image.Image:
 	material = document["materials"][material_index]
 	pbr = material.get("pbrMetallicRoughness", {})
 	if "baseColorTexture" not in pbr:
-		factor = pbr.get("baseColorFactor", [1.0, 1.0, 1.0, 1.0])
+		factor = base_color(document, material_index)
 		return Image.new("RGBA", (1, 1), tuple(round(channel * 255) for channel in factor))
 	texture_index = pbr["baseColorTexture"]["index"]
 	image_index = document["textures"][texture_index]["source"]
@@ -256,17 +271,27 @@ LIGHT_PARAMETERS = {
 }
 
 
-def outline_tint(document: dict, binary: bytes, material_index: int) -> list[float]:
-	"""Genshin outlines are darkened, slightly saturated versions of the material's
-	own colour rather than a single flat black."""
+def outline_tint(document: dict, binary: bytes, material_index: int, category: str) -> list[float]:
+	"""The material's own colour taken one step past its shadow. White hair gets a
+	lavender grey line and skin a red brown one, as in the reference, where a uniformly
+	darkened colour would turn both into the same near black."""
 	image = np.asarray(embedded_base_image(document, binary, material_index), dtype=np.float32)
 	rgb = image[..., :3] / 255.0
 	weight = image[..., 3:4] / 255.0
 	total = float(weight.sum())
 	mean = (rgb * weight).reshape(-1, 3).sum(axis=0) / max(total, 1.0e-6)
+	# Black surfaces show their matcap instead, so they keep the texture's hue.
+	color = np.asarray(base_color(document, material_index)[:3], dtype=np.float32)
+	if "baseColorTexture" in document["materials"][material_index].get("pbrMetallicRoughness", {}) and color.sum() > 0:
+		mean = mean * color
 	grey = float(mean @ np.array([0.2126, 0.7152, 0.0722], dtype=np.float32))
 	saturated = np.clip(grey + (mean - grey) * 1.35, 0.0, 1.0)
-	return [round(float(c), 4) for c in np.clip(saturated * 0.34 + 0.03, 0.0, 1.0)] + [1.0]
+	shade = np.asarray({
+		"skin": RAMP_BANDS[1], "face": RAMP_BANDS[1], "eye": RAMP_BANDS[1],
+		"hair": HAIR_RAMP_BANDS[2], "metal": RAMP_BANDS[3],
+	}.get(category, RAMP_BANDS[0])[0], dtype=np.float32)
+	tint = np.clip(saturated.astype(np.float32) * shade * shade * np.float32(0.78), 0.0, 1.0)
+	return [round(float(c), 4) for c in tint] + [1.0]
 
 
 # Expression presets the VRM specification defines on the face. Whichever mesh these
@@ -615,16 +640,15 @@ def write_face_assets(document: dict, binary: bytes, material_index: int,
 		# Recede at the chin and widen at the forehead beyond what the silhouette
 		# alone gives, so the boundary stays off the nose centre.
 		width_profile = width_profile * np.linspace(0.82, 1.18, height_bins)
-	local_half_width = np.maximum(width_profile[band], max(half_width * 0.20, 1.0e-4))
+	# Between bin centres the width is interpolated; stepping it would notch the boundary.
+	local_half_width = np.maximum(np.interp(y * height_bins - 0.5, np.arange(height_bins), width_profile),
+		max(half_width * 0.20, 1.0e-4))
 	sphere_sin = np.clip(rightward / np.maximum(np.hypot(rightward, local_half_width), 1.0e-6),
 		-1.0, 1.0)
-	normal_horizontal = np.maximum(np.hypot(normals[..., 0], normals[..., 2]), 1.0e-6)
-	normal_sin = np.clip(normals[..., 0] * right_sign / normal_horizontal, -1.0, 1.0)
-	# A little of the true normal keeps brow and cheek structure; too much brings the
-	# nose triangle back.
-	blended_sin = np.clip(0.78 * sphere_sin + 0.22 * normal_sin, -1.0, 1.0)
-	direct = np.clip(0.5 + 0.5 * blended_sin, 0.0, 1.0)
-	opposite = np.clip(0.5 - 0.5 * blended_sin, 0.0, 1.0)
+	# The normals come from a sphere around the head, never from the face itself: any
+	# share of the real normal brings the nose and eye socket blotches back.
+	direct = np.clip(0.5 + 0.5 * sphere_sin, 0.0, 1.0)
+	opposite = np.clip(0.5 - 0.5 * sphere_sin, 0.0, 1.0)
 	direct_sdf = np.where(face, direct, 0.0)
 	opposite_sdf = np.where(face, opposite, 0.0)
 	rgb = source[..., :3].astype(np.float32) / 255.0
@@ -662,21 +686,22 @@ def write_face_assets(document: dict, binary: bytes, material_index: int,
 # Ramp bands are indexed the way the reference shader indexes them from the
 # LightMap alpha: 0 soft common cloth, 1 skin, 2 hair, 3 metal, 4 remaining matte.
 # Each entry is (deep shadow, subsurface mid tone, transition start, mid point).
-# Deep colours are measured from the official Genshin shadow ramp sheets: they
+# Deep colours are measured from the official Genshin shadow ramp sheets, and skin and
+# hair from the shadow to light ratio of the official reference render: they
 # stay almost flat across most of the range and only rise to the lit colour in
 # the last stretch, which is what makes the artificial subsurface band at the
 # terminator instead of a long muddy gradient.
 RAMP_BANDS = (
 	((0.725, 0.733, 0.859), (0.90, 0.89, 0.90), 0.84, 0.97),
-	((0.965, 0.845, 0.825), (1.00, 0.945, 0.905), 0.84, 0.97),
-	((0.725, 0.733, 0.894), (0.93, 0.91, 0.90), 0.84, 0.97),
+	((0.988, 0.820, 0.750), (1.00, 0.910, 0.850), 0.84, 0.97),
+	((0.830, 0.820, 0.916), (0.94, 0.92, 0.94), 0.84, 0.97),
 	((0.682, 0.686, 0.792), (0.90, 0.93, 1.00), 0.84, 0.97),
 	((0.784, 0.796, 0.882), (0.96, 0.96, 0.97), 0.84, 0.97),
 )
 HAIR_RAMP_BANDS = (
 	((0.737, 0.745, 0.859), (0.94, 0.91, 0.87), 0.84, 0.97),
 	((0.682, 0.690, 0.824), (0.96, 0.88, 0.78), 0.84, 0.97),
-	((0.718, 0.776, 0.894), (0.95, 0.90, 0.83), 0.84, 0.97),
+	((0.830, 0.820, 0.916), (0.94, 0.92, 0.94), 0.84, 0.97),
 	((0.647, 0.694, 0.824), (0.85, 0.93, 1.00), 0.84, 0.97),
 	((0.733, 0.745, 0.871), (0.92, 0.92, 0.95), 0.84, 0.97),
 )
@@ -809,9 +834,9 @@ def generate(model: Path, root: Path, prefix: str, sidecar: Path) -> None:
 			"outlineMode": "screen",
 			# Screen-space outlines resolve to roughly `2 * outlineWidth` pixels, so
 			# anything below about 0.5 breaks up into a dotted line.
-			"outlineWidth": 0.85 if category in {"hair", "cloth"} else 0.68,
+			"outlineWidth": 0.60 if category in {"hair", "cloth"} else 0.52,
 			"outlineZOffset": 1.0,
-			"outlineColor": outline_tint(document, binary, index),
+			"outlineColor": outline_tint(document, binary, index, category),
 			# The reference leaves the terminator at half Lambert and widens it with
 			# smoothness alone; the ramp gradient is only visible across this band.
 			# Skin gets a wider band so the terminator melts over joints instead of

@@ -4,29 +4,57 @@ Play as your own VRM avatar in Minecraft Java. Celerant imports self-contained `
 
 [Download](https://github.com/westernbear/celerant/releases/latest) · [Installation](#installation) · [Try a sample avatar](docs/README.md#try-a-sample-avatar) · [Get help](#support)
 
-![Sendagaya Shino in Minecraft with BSL 10.1.9 and Celerant toon shading](docs/images/example-shino-bsl.png)
+![A default Minecraft player runs through a cherry grove and turns into a VRM avatar](docs/images/hero.webp)
 
-**Sendagaya Shino** (VRoid Project sample, CC0 1.0) with its derived toon sidecar, captured in Minecraft 26.3 / Iris 1.12.3 / MCglTF 26.3-2.5.4 with BSL 10.1.9 active at noon, using the same front-on framing and [UnityGenshinToonShader](https://github.com/kaze-mio/UnityGenshinToonShader) reference captures. [All captures and capture details](docs/images/README.md)
+### Shaded like the games you know
 
-### ShaderPack gallery
+Three styles after **Genshin Impact**, **Zenless Zone Zero**, and **Arknights: Endfield**, on top of the ShaderPack you already use. The shadow crosses the face with the sun.
 
-| BSL 10.1.9 | Complementary Reimagined r5.10.1 | Complementary Unbound r5.10.1 |
-| --- | --- | --- |
-| <img src="docs/images/example-shino-bsl.png" width="320" alt="Sendagaya Shino in Minecraft with BSL 10.1.9 and Celerant toon shading"> | <img src="docs/images/example-shino-reimagined.png" width="320" alt="Sendagaya Shino in Minecraft with Complementary Reimagined r5.10.1 and Celerant toon shading"> | <img src="docs/images/example-shino-unbound.png" width="320" alt="Sendagaya Shino in Minecraft with Complementary Unbound r5.10.1 and Celerant toon shading"> |
+![The same avatar with BSL alone and in the three toon styles while the sun crosses the sky](docs/images/styles.webp)
 
-![Sendagaya Shino with Celerant toon shading off, BSL 10.1.9](docs/images/example-shino-toon-off.png)
+Every style has its own page of sliders and colors. Drag one and the avatar changes at once.
 
-Toon shading **OFF** (same camera and pose, BSL 10.1.9) for comparison.
+![Outline width, shadow tint, and saturation of the avatar change while their sliders move](docs/images/tuning.webp)
 
-### Time of day and motion
+### Moves like a person
 
-![Sendagaya Shino at morning, noon, sunset, and night in Minecraft](docs/images/example-shino-times-of-day.png)
+Feet land on every stair. Hands climb, swim, draw the bow, and hold the reins.
 
-Morning, noon, sunset, and night with BSL 10.1.9 active.
+![Nine clips of the avatar: stairs, running, leaping, climbing, swimming, gliding, sword combos, a bow, and riding](docs/images/motions.webp)
 
-<img src="docs/images/example-shino-motion.gif" width="480" alt="Sendagaya Shino walking and jumping in Minecraft"> <img src="docs/images/example-shino-daynight.gif" width="480" alt="Sendagaya Shino through a Minecraft day and night cycle">
+The same stairs and the same run, before and after 1.7:
 
-Walking and jumping in third person, and a full day/night cycle, both with BSL 10.1.9 active.
+![The old vanilla poses next to the new motions on stairs and while sprinting](docs/images/motion-before-after.webp)
+
+Wave, clap, bow, or dance from the radial menu.
+
+![Ten emotes: wave, cheer, clap, dance, stretch, bow, laugh, think, spin, and sleep](docs/images/emotes.webp)
+
+### Belongs in the scene
+
+It takes the color of the sunset, the dark of the night, and the glow of a fire, and warms its hands there.
+
+![A full Minecraft day passes around the avatar](docs/images/day.webp)
+
+![The avatar warms its hands at a campfire at night](docs/images/campfire.webp)
+
+### Works with your ShaderPack
+
+No pack is patched and none needs its own setting. 24 of 27 popular Modrinth packs passed a check in December 2026.
+
+![The avatar in twelve ShaderPacks](docs/images/shaderpacks.webp)
+
+### Any VRM will do
+
+Export from VRoid Studio, pick the file, play. Toon materials are made for you on the first load.
+
+![Six different VRM avatars wave in Minecraft](docs/images/avatars.webp)
+
+### Light on your frame time
+
+![Median frame time before and after 1.7: 14.5 to 0.6 ms without a ShaderPack, 13.4 to 7.5 ms with BSL and the toon shader off, 3.4 to 2.6 ms with it on](docs/images/performance.png)
+
+*All pictures are taken in the game. Models: Sendagaya Shino and other VRoid Project samples, [CC0 1.0](https://creativecommons.org/publicdomain/zero/1.0/). ShaderPack: BSL 10.1.9 unless labeled. [Capture details](docs/images/README.md)*
 
 ## What you can do
 
@@ -52,17 +80,30 @@ The `/celerant vrm` commands also work on Fabric. Commands load relative paths u
 
 The loader rejects directory escapes, symlink escapes, files larger than 256 MiB, and glTF assets that need external references. Humanoid-node glTF matrices are supported when they decompose losslessly to TRS; shear or singular transforms that cannot be animated safely are rejected.
 
-Avatar mode uses the same VRM in first and third person. VRM first-person annotations hide head meshes, and Minecraft `PlayerModel` look, idle, walk/run, attack/item, crouch, ride, swim, and elytra poses are applied to the humanoid rig every frame. Ordinary jumps synthesize separate rising and falling joint poses from vertical velocity. A minimum of `hips`, `spine`, `head`, both upper/lower arms and hands, and both upper/lower legs and feet (15 joints) with a correct parent hierarchy is required.
+Avatar mode uses the same VRM in first and third person. VRM first-person annotations hide head meshes, and the avatar moves with its own motions, described below. A minimum of `hips`, `spine`, `head`, both upper/lower arms and hands, and both upper/lower legs and feet (15 joints) with a correct parent hierarchy is required.
+
+### Motions
+
+The avatar walks, runs, sneaks, stops, turns, jumps, lands, rolls, climbs, swims, crawls, glides, flies, rides, and sleeps with motions made for a human body, and places both feet on slopes, stairs, and slabs. Its hands reach for the block being used, placed, or mined, and hold bows, crossbows, shields, tridents, spyglasses, food, and tools the way each is used. It looks at nearby creatures, warms its hands at a campfire, greets villagers, shivers in powder snow, and staggers away from the side it was hit on. **Interaction motions** under **Motion** turns these motions off and restores the poses of the vanilla player model. Held items and elytra are drawn on the avatar either way.
+
+The walks, runs, jumps, landings, and strokes were generated offline with [NVIDIA Kimodo](https://github.com/nv-tlabs/kimodo) and are bundled as an 83 KB file; the game never runs a neural network. See [`scripts/motion`](scripts/motion/README.md).
 
 Retargeting follows [pixiv/three-vrm’s normalized humanoid design](https://github.com/pixiv/three-vrm/blob/cbd9a77a0d17f0099fdac5dcc2b4c7ee30342869/packages/three-vrm-core/src/humanoid/VRMHumanoidRig.ts), reimplemented independently in Java/JOML. Animation deltas are converted into each bone’s parent rest space and composed onto the original rest pose; hips translation also goes through the inverse of the parent world transform so bone roll and rotated/scaled parents are preserved.
 
 A non-zero VRM0 `firstPersonBoneOffset` is converted from VRM0 Z into glTF coordinates for the first-person camera anchor; zero or missing values fall back safely to the Minecraft eye position.
 
-VRM spring bones (`VRMC_springBone` / VRM0 `secondaryAnimation`) are simulated client-side with the UniVRM / three-vrm Verlet reference (rest-axis stiffness, gravity, drag, length constraint, sphere/capsule colliders); toggle under OneConfig Motion → Spring bone. Vanilla armor, held-item, cape, and elytra render layers are hidden in avatar mode to avoid duplicate meshes, while those poses still drive the VRM rig.
+VRM spring bones (`VRMC_springBone` / VRM0 `secondaryAnimation`) are simulated client-side with the UniVRM / three-vrm Verlet reference (rest-axis stiffness, gravity, drag, length constraint, sphere/capsule colliders); toggle under OneConfig Motion → Spring bone. Vanilla armor and capes are hidden in avatar mode to avoid duplicate meshes.
 
 ## ToonShader and ShaderPack boundaries
 
 Celerant does not modify, store, or redistribute ShaderPack ZIPs, original GLSL, Iris-transformed programs, or G-buffer attachments. After Iris `finalizeLevelRendering`, MCglTF’s separate `ToonShader` renderer draws selected VRM primitives into its own HDR color/depth targets, compares against ShaderPack scene depth, and composites onto the main color target with premultiplied alpha. There is no branching on pack name, archive hash, or per-pack thresholds, and unknown ShaderPack storage formats are never guessed with a codec.
+
+Because it only needs the scene depth and the finished picture, the toon pass does not depend on the pack. In December 2026, 24 of 27 popular Modrinth packs were checked with it on Iris 1.12.3, from noon to night, in caves, and under water. Iris itself could not run the other three: Body Camera Shader 1.6.2, BVS 1.9.3, and Bloop 1.8.0-Alpha-3.
+
+- The avatar takes its brightness and color from the light around it: night, sunset, caves, torches, and shade. **Scene light** on each style page sets how much; at 0 the avatar keeps its daylight colors everywhere.
+- It casts the pack's own shadow on the ground, and water, stained glass, and blocks in front of it cover it.
+- Inventory screens and other previews show the avatar with the standard MToon pass.
+- Effects a pack applies to the whole picture before the avatar is drawn do not reach it: lens distortion, depth of field, motion blur, and reflections in water.
 
 Ordinary MCglTF users keep the standard glTF/MToon path. Only models Celerant explicitly requests with `RenderedGltfModel.MTOON_OVERLAY_REQUEST` enter the ToonShader queue, so MCglTF as a whole is not turned into a toon-only renderer. When ShaderPacks are off, MCglTF’s existing managed MToon pass is used.
 
@@ -80,7 +121,13 @@ python3 -m venv .venv && .venv/bin/pip install pillow numpy
 .venv/bin/python scripts/check_vrm_corpus.py /path/to/vrms --build /tmp/out
 ```
 
-When a validated VRM has no sidecar, MCglTF derives the profile and its textures off the render thread and writes them beside the `.vrm`. If a profile already exists, Celerant reuses its textures and applies the configured **Toon style** on load. Styles tune numeric shader fields from the baseline recorded in the profile. The options are `genshin` (default), `zenless-zone-zero` / `zzz`, and `endfield`. **Generate Toon assets** under **Rendering** can retry derivation and reports when no face material was identified.
+When a validated VRM has no sidecar, MCglTF derives the profile and its textures off the render thread and writes them beside the `.vrm`. If a profile already exists, Celerant reuses it unchanged. **Generate Toon assets** under **Rendering** can retry derivation and reports when no face material was identified.
+
+### Toon styles
+
+**Toon style** under **Rendering** picks one of three shading models: Genshin Impact (default), Zenless Zone Zero, and Arknights: Endfield. Each has its own page under **Toon style profiles**, with sliders and colors for shadow, material colors, face, highlight, rim, and outline. Changes apply at once, are saved per style, and never touch the sidecar; **Reset** on a page restores that style's defaults. Styles affect models with a toon profile while a ShaderPack is active.
+
+The styles follow publicly documented behavior of each game's character rendering. No game code or assets are included.
 
 The offline script estimates the face shape from horizontal slices of the mesh. Automatic generation uses the face SDF algorithm in the installed MCglTF version. Both generators produce v2 profiles.
 
@@ -94,10 +141,10 @@ Local builds use MCglTF multiloader JARs.
 
 ```bash
 ./gradlew buildAll \
-  -PlocalMcgltfApi=/path/mcgltf-api-26.3-26.3-2.5.4.jar \
-  -PlocalMcgltfCommon=/path/mcgltf-common-26.3-26.3-2.5.4.jar \
-  -PlocalMcgltfFabric=/path/MCglTF-Fabric-26.3-2.5.4.jar \
-  -PlocalMcgltfNeoForge=/path/MCglTF-NeoForge-26.3-2.5.4.jar
+  -PlocalMcgltfApi=/path/mcgltf-api-26.3-26.3-2.6.0.jar \
+  -PlocalMcgltfCommon=/path/mcgltf-common-26.3-26.3-2.6.0.jar \
+  -PlocalMcgltfFabric=/path/MCglTF-Fabric-26.3-2.6.0.jar \
+  -PlocalMcgltfNeoForge=/path/MCglTF-NeoForge-26.3-2.6.0.jar
 ```
 
 CI downloads the same artifacts from the MCglTF GitHub Release or builds `mcgltf-common` if the artifact is unavailable.
@@ -153,7 +200,18 @@ CELERANT_TOON_STYLE=endfield \
 ./scripts/toon-run-pack.sh /absolute/path/ShaderPack.zip
 ```
 
-As of 2026-12-16 on Minecraft 26.3 / Iris 1.12.3 / MCglTF 26.3-2.5.4, current Modrinth BSL 10.1.9, Complementary Reimagined r5.10.1, and Complementary Unbound r5.10.1 were each re-validated in a separate fresh JVM with the CC0 Sendagaya Shino example and its derived toon sidecar. All three packs kept the source ZIP SHA-256 intact, `patched_entity_programs=0/30`, the pack active in ON/OFF/restored states, restored pixel stability `1.000`, and a true toon signal; ON/OFF/restored and opposed-light frames passed the visual check. A 300-sample BSL run with MCglTF 26.3-2.5.1 on the same machine recorded ON 5.47 ms median (p95 6.89 / p99 7.56), OFF 5.12 ms (p95 6.34 / p99 7.31), and shaders-off baseline 4.86 ms at 1280×720. Shipped README and example images use only CC0 VRoid Project sample models, captured as described in [`docs/images/`](docs/images/README.md) (the Sendagaya Shino sidecar example remains under [`docs/examples/sendagaya-shino/`](docs/examples/sendagaya-shino/)); copyrighted models stay in local-only validation runs.
+### Recording the README media
+
+`AvatarReel` in the Fabric client GameTest records the clips above, one picture per game tick, in a generated world. `CELERANT_REEL` lists the scenes, for example `hero,styles,motions`.
+
+```bash
+CELERANT_REEL=hero,styles \
+CELERANT_VISUAL_VRM=/absolute/path/model.vrm \
+CELERANT_SURVEY_PACK=/absolute/path/ShaderPack.zip \
+./gradlew :fabric:runClientGameTest --no-daemon --max-workers=1
+```
+
+As of 2026-12-25 on Minecraft 26.3 / Iris 1.12.3 / MCglTF 26.3-2.6.0, BSL 10.1.9, Complementary Reimagined r5.10.1, and Complementary Unbound r5.10.1 were each run in a separate fresh JVM. All three kept the source ZIP SHA-256 intact, `patched_entity_programs=0`, the pack active in ON/OFF/restored states, and a restored pixel stability of `1.000`. Median frame times with one detailed avatar at 1280x720 on an RTX 4070 SUPER, toon ON / OFF / no pack: BSL 2.6 / 7.5 / 0.6 ms, Reimagined 2.6 / 7.9 / 0.5 ms, Unbound 2.4 / 8.2 / 0.5 ms. Two visual gates of `AGENTS.md` are still open: one-pixel notches in outlines at sleeve cuffs, and rim, hair, and metal highlights that are weaker than in the reference. Shipped README and example images use only CC0 VRoid Project sample models, captured as described in [`docs/images/`](docs/images/README.md) (the Sendagaya Shino sidecar example remains under [`docs/examples/sendagaya-shino/`](docs/examples/sendagaya-shino/)); copyrighted models stay in local-only validation runs.
 
 Local MCglTF builds override Maven during capture and GameTest:
 

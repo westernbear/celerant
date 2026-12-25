@@ -7,6 +7,8 @@ import java.util.Map;
 import de.javagl.jgltf.model.GltfModel;
 import de.javagl.jgltf.model.NodeModel;
 import de.javagl.jgltf.model.impl.DefaultNodeModel;
+import io.github.westernbear.celerant.loco.HumanoidSolver;
+import io.github.westernbear.celerant.loco.MotionPose;
 import net.minecraft.client.model.geom.ModelPart;
 import net.minecraft.client.model.player.PlayerModel;
 import net.minecraft.client.renderer.entity.state.AvatarRenderState;
@@ -35,6 +37,8 @@ final class VrmRig {
 	private final Bone hipsBone;
 	private final Bone leftEyeBone;
 	private final Bone rightEyeBone;
+	/** Null while the skeleton is not a complete humanoid. */
+	private final HumanoidSolver solver;
 	// Render-thread scratch: VrmRig is only driven from submitPosed on the render thread.
 	private final Quaternionf scratchDelta = new Quaternionf();
 	private final Quaternionf scratchCurrent = new Quaternionf();
@@ -55,6 +59,110 @@ final class VrmRig {
 		hipsBone = bones.get("hips");
 		leftEyeBone = bones.get("leftEye");
 		rightEyeBone = bones.get("rightEye");
+		solver = problem == null && bones.keySet().containsAll(REQUIRED_BONES) ? new HumanoidSolver(jointPositions())
+			: null;
+	}
+
+	private Map<String, float[]> jointPositions() {
+		Map<String, float[]> joints = new LinkedHashMap<>();
+		bones.forEach((name, bone) -> {
+			float[] transform = bone.node().computeGlobalTransform(new float[16]);
+			joints.put(name, new float[] {transform[12], transform[13], transform[14]});
+		});
+		return joints;
+	}
+
+	HumanoidSolver solver() {
+		return solver;
+	}
+
+	/**
+	 * Reads Euler angles of the vanilla player model, the convention all built-in motion is written in. The avatar
+	 * looks the other way along x and y there, and a VRM 1.0 avatar is turned half around on top of that.
+	 */
+	private Quaternionf vanilla(float x, float y, float z) {
+		return solver != null && solver.flipped() ? scratchDelta.rotationXYZ(x, -y, -z)
+			: scratchDelta.rotationXYZ(-x, -y, z);
+	}
+
+	/** Replaces the whole pose. */
+	void applyMotion(MotionPose pose) {
+		restore();
+		solver.solve(pose, (name, rotation) -> setNormalizedRotation(bones.get(name), rotation));
+		applyModelTranslation(hipsBone, solver.hipsOffset());
+	}
+
+	/** Turns an arm of a solved pose into the straight, hanging one that {@link #addMotion} expects. */
+	void hangArm(boolean left, float weight) {
+		if (weight <= 0.0F) {
+			return;
+		}
+		String side = left ? "left" : "right";
+		for (String joint : new String[] {"UpperArm", "LowerArm", "Hand"}) {
+			Bone bone = bones.get(side + joint);
+			if (bone != null) {
+				float[] current = bone.normalizedRotation();
+				setNormalizedRotation(bone, new Quaternionf(current[0], current[1], current[2], current[3])
+					.slerp(new Quaternionf().rotationZ(joint.equals("UpperArm") ? left ? leftArmDown : rightArmDown : 0.0F),
+						weight));
+			}
+		}
+	}
+
+	/** Adds built-in motion to the current pose; arm angles are meant for hanging arms. */
+	void addMotion(Map<String, float[]> eulerDeltas) {
+		for (var entry : eulerDeltas.entrySet()) {
+			float[] xyz = entry.getValue();
+			vanilla(xyz[0], xyz[1], xyz[2]);
+			float down = switch (entry.getKey()) {
+				case "leftUpperArm" -> leftArmDown;
+				case "rightUpperArm" -> rightArmDown;
+				default -> 0.0F;
+			};
+			if (down != 0.0F) {
+				scratchDelta.rotateZ(down).premul(new Quaternionf().rotationZ(-down));
+			}
+			Bone bone = bones.get(entry.getKey());
+			if (bone != null && bone == hipsBone) {
+				// The body turns as a whole, around the upright axis and not the one the pose tilted.
+				float[] current = bone.normalizedRotation();
+				setNormalizedRotation(bone, scratchDelta.mul(new Quaternionf(current[0], current[1], current[2], current[3])));
+			} else {
+				rotateCurrentBone(bone, scratchDelta);
+			}
+		}
+	}
+
+	/** How far a bone is turned from its rest pose, in model space. */
+	Quaternionf turn(String boneName) {
+		Bone bone = bones.get(boneName);
+		Quaternionf rest = new Quaternionf(bone.parentWorldRotation()[0], bone.parentWorldRotation()[1],
+			bone.parentWorldRotation()[2], bone.parentWorldRotation()[3])
+			.mul(new Quaternionf(bone.rotation()[0], bone.rotation()[1], bone.rotation()[2], bone.rotation()[3]));
+		return new Matrix4f().set(bone.node().computeGlobalTransform(new float[16]))
+			.getUnnormalizedRotation(new Quaternionf()).normalize().mul(rest.conjugate()).normalize();
+	}
+
+	/** Where a held item stands, in model space without scale. */
+	Matrix4f grip(boolean left, float tilt) {
+		String hand = left ? "leftHand" : "rightHand";
+		Quaternionf rotation = new Quaternionf();
+		Vector3f offset = new Vector3f();
+		solver.grip(left, tilt, rotation, offset);
+		Quaternionf turn = turn(hand);
+		float[] transform = boneWorldTransform(hand);
+		return new Matrix4f().translation(turn.transform(offset).add(transform[12], transform[13], transform[14]))
+			.rotate(turn.mul(rotation));
+	}
+
+	/** Where the vanilla body part would hang, between the shoulders, in model space without scale. */
+	Matrix4f back() {
+		float[] left = boneWorldTransform("leftUpperArm");
+		float[] right = boneWorldTransform("rightUpperArm");
+		String chest = bones.containsKey("upperChest") ? "upperChest" : bones.containsKey("chest") ? "chest" : "spine";
+		Matrix4f transform = new Matrix4f().translation((left[12] + right[12]) * 0.5F, (left[13] + right[13]) * 0.5F,
+			(left[14] + right[14]) * 0.5F).rotate(turn(chest));
+		return solver.flipped() ? transform.rotateY((float) Math.PI) : transform;
 	}
 
 	private static Bone[] chain(Map<String, Bone> bones, String... names) {
@@ -137,7 +245,8 @@ final class VrmRig {
 		if (amount == 0.0F) {
 			return;
 		}
-		scratchDelta.rotationXYZ(pitchRadians * amount, yawRadians * amount, 0.0F);
+		float pitch = solver != null && solver.flipped() ? -pitchRadians : pitchRadians;
+		scratchDelta.rotationXYZ(pitch * amount, yawRadians * amount, 0.0F);
 		rotateCurrentBone(leftEyeBone, scratchDelta);
 		rotateCurrentBone(rightEyeBone, scratchDelta);
 	}
@@ -189,11 +298,8 @@ final class VrmRig {
 
 	void applyLocoOnly(java.util.Map<String, float[]> eulerDeltas, boolean crouching) {
 		restore();
-		applyLocoDeltas(eulerDeltas);
-		scratchDelta.rotationZ(leftArmDown);
-		rotateCurrentBone(bones.get("leftUpperArm"), scratchDelta);
-		scratchDelta.rotationZ(rightArmDown);
-		rotateCurrentBone(bones.get("rightUpperArm"), scratchDelta);
+		applyArmDown();
+		addMotion(eulerDeltas);
 		applyCrouchTranslation(crouching);
 	}
 
@@ -426,31 +532,27 @@ final class VrmRig {
 		}
 	}
 
-	void rotateEuler(String boneName, float x, float y, float z) {
-		if (x == 0.0F && y == 0.0F && z == 0.0F) {
-			return;
-		}
-		scratchDelta.rotationXYZ(x, y, z);
-		rotateCurrentBone(bones.get(boneName), scratchDelta);
+	/** Turns one bone further by Euler angles of the vanilla player model. */
+	private void rotateVanilla(String boneName, float x, float y, float z) {
+		rotateCurrentBone(bones.get(boneName), vanilla(x, y, z));
+	}
+
+	void applyHead(ModelPart head) {
+		rotateVanilla("head", head.xRot, head.yRot, head.zRot);
+		rotateVanilla("neck", head.xRot * 0.35F, head.yRot * 0.35F, head.zRot * 0.35F);
 	}
 
 	private void applyAirPose(float verticalSpeed) {
 		float rise = clamp01(verticalSpeed / 0.42F);
 		float fall = clamp01(-verticalSpeed / 0.50F);
-		scratchDelta.rotationX(0.18F * rise - 0.12F * fall);
-		rotateCurrentBone(bones.get("spine"), scratchDelta);
-		scratchDelta.rotationXYZ(-0.65F * rise - 0.10F * fall, 0.0F, -0.15F * rise - 0.95F * fall);
-		rotateCurrentBone(bones.get("leftUpperArm"), scratchDelta);
-		scratchDelta.rotationXYZ(-0.65F * rise - 0.10F * fall, 0.0F, 0.15F * rise + 0.95F * fall);
-		rotateCurrentBone(bones.get("rightUpperArm"), scratchDelta);
-		scratchDelta.rotationX(-1.00F * rise + 0.22F * fall);
-		rotateCurrentBone(bones.get("leftUpperLeg"), scratchDelta);
-		scratchDelta.rotationX(0.25F * rise + 0.22F * fall);
-		rotateCurrentBone(bones.get("rightUpperLeg"), scratchDelta);
-		scratchDelta.rotationX(1.10F * rise - 0.42F * fall);
-		rotateCurrentBone(bones.get("leftLowerLeg"), scratchDelta);
-		scratchDelta.rotationX(-0.35F * rise - 0.42F * fall);
-		rotateCurrentBone(bones.get("rightLowerLeg"), scratchDelta);
+		addMotion(Map.of(
+			"spine", new float[] {0.18F * rise - 0.12F * fall, 0.0F, 0.0F},
+			"leftUpperArm", new float[] {-0.65F * rise - 0.10F * fall, 0.0F, -0.15F * rise - 0.95F * fall},
+			"rightUpperArm", new float[] {-0.65F * rise - 0.10F * fall, 0.0F, 0.15F * rise + 0.95F * fall},
+			"leftUpperLeg", new float[] {-1.00F * rise + 0.22F * fall, 0.0F, 0.0F},
+			"rightUpperLeg", new float[] {0.25F * rise + 0.22F * fall, 0.0F, 0.0F},
+			"leftLowerLeg", new float[] {1.10F * rise + 0.42F * fall, 0.0F, 0.0F},
+			"rightLowerLeg", new float[] {0.35F * rise + 0.42F * fall, 0.0F, 0.0F}));
 	}
 
 	void restore() {
@@ -486,8 +588,7 @@ final class VrmRig {
 	}
 
 	private void applyPartBone(Bone bone, ModelPart source, float weight) {
-		scratchDelta.rotationXYZ(source.xRot * weight, source.yRot * weight, source.zRot * weight);
-		setNormalizedRotation(bone, scratchDelta);
+		setNormalizedRotation(bone, vanilla(source.xRot * weight, source.yRot * weight, source.zRot * weight));
 	}
 
 	private void applyArm(String name, ModelPart source, float armDown) {
@@ -495,8 +596,7 @@ final class VrmRig {
 		if (bone == null) {
 			return;
 		}
-		scratchDelta.rotationXYZ(source.xRot, source.yRot, source.zRot).rotateZ(armDown);
-		setNormalizedRotation(bone, scratchDelta);
+		setNormalizedRotation(bone, vanilla(source.xRot, source.yRot, source.zRot).rotateZ(armDown));
 	}
 
 	private static float armDownRoll(Bone shoulder, Bone elbow) {

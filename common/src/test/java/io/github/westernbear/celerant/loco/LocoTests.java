@@ -62,6 +62,16 @@ class LocoLayerMixerTest {
 	}
 
 	@Test
+	void smallSpeedChangesNeverJerkTheLegsAfterLongPlay() {
+		float hours = 5.0F * 3600.0F;
+		float slow = LocoLayerMixer.mix(LocoParamExtractor.from(0.110F, 0, 0, true, false, false, hours),
+			true, false, false).get("leftUpperLeg")[0];
+		float fast = LocoLayerMixer.mix(LocoParamExtractor.from(0.111F, 0, 0, true, false, false, hours),
+			true, false, false).get("leftUpperLeg")[0];
+		assertEquals(slow, fast, 0.01F);
+	}
+
+	@Test
 	void swayProducesHipsDelta() {
 		LocoParams idle = LocoParamExtractor.from(0, 0, 0, true, false, false, 1.0F);
 		assertFalse(LocoLayerMixer.mix(idle, true, false, false).containsKey("hips"));

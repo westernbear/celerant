@@ -20,6 +20,9 @@ public final class LocoClipCatalog {
 	) {
 	}
 
+	private static final float WALK_RATE = 8.5F;
+	private static final float RUN_RATE = 10.5F;
+
 	private LocoClipCatalog() {
 	}
 
@@ -53,8 +56,11 @@ public final class LocoClipCatalog {
 		Map<String, float[]> out = new LinkedHashMap<>();
 		float t = params.timeSeconds();
 		float walkAmp = 0.55F * w.walk() + 0.85F * w.run();
-		float phase = t * (6.5F + 4.0F * w.run() + 2.0F * w.walk());
-		float swing = walkAmp == 0.0F ? 0.0F : (float) Math.sin(phase);
+		// Each gait keeps its own fixed rate and only its share changes. Scaling the rate by the weights
+		// would multiply every small speed change by the whole play time and shake the legs.
+		float swing = walkAmp == 0.0F ? 0.0F
+			: (w.walk() * (float) Math.sin(t * WALK_RATE) + w.run() * (float) Math.sin(t * RUN_RATE))
+				/ (w.walk() + w.run());
 		float swingOpp = -swing;
 		float crouchAmp = 0.25F * w.crouch();
 

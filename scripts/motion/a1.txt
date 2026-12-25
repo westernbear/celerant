@@ -1,0 +1,77 @@
+# name | seconds | right,ahead m/s | prompt
+sprint_a | 4 | - | A person sprints forward at full speed.
+sprint_b | 4 | - | A person runs forward very fast in a straight line, pumping their arms.
+sprint_c | 3 | 0,5.8 | A person sprints forward.
+sprint_d | 3 | 0,6.4 | A person sprints forward at full speed, leaning forward.
+runlean | 4 | 0,5.0 | A person runs forward quickly, leaning forward slightly.
+idle_a | 8 | - | A person stands still in a relaxed pose, breathing calmly.
+idle_b | 8 | - | A person stands relaxed with their weight on one leg and looks around calmly.
+idle_c | 8 | - | A young woman stands still, relaxed and confident.
+sneakidle | 6 | - | A person crouches low and stays still, watching ahead stealthily.
+stoprun | 5 | - | A person runs forward and then comes to an abrupt stop and stands still.
+stopwalk | 5 | - | A person walks forward and then stops and stands still.
+startrun | 4 | - | A person stands still and then starts running forward.
+turnleft | 4 | - | A person stands still and then turns 90 degrees to the left on the spot.
+turnright | 4 | - | A person stands still and then turns 90 degrees to the right on the spot.
+stairsup | 6 | - | A person walks up the stairs.
+stairsdown | 6 | - | A person walks down the stairs.
+stairsuprun | 5 | - | A person runs up the stairs.
+jump | 4 | - | A person jumps straight up into the air and lands.
+runjump | 4 | - | A person runs forward and leaps high into the air.
+jumpdown | 4 | - | A person jumps down from a high ledge and lands.
+fallair | 4 | - | A person falls through the air, flailing their arms and legs.
+hardland | 5 | - | A person jumps down from a height, lands in a deep crouch with one hand on the ground, and stands up.
+roll | 4 | - | A person runs forward, does a forward roll on the ground and gets back up.
+swimbreast | 6 | - | A person swims breaststroke.
+swimcrawl | 6 | - | A person swims freestyle front crawl.
+tread | 6 | - | A person treads water, staying upright and moving their arms and legs.
+crawl | 8 | - | A person crawls forward on their hands and knees.
+prone | 8 | - | A person crawls forward on their stomach like a soldier.
+ladder | 8 | - | A person climbs up a ladder.
+ladderdown | 8 | - | A person climbs down a ladder.
+sitchair | 6 | - | A person sits still on a chair with their hands on their knees.
+sitground | 6 | - | A person sits on the ground with their legs stretched out forward.
+ride | 6 | - | A person rides a horse, holding the reins.
+row | 6 | - | A person sits in a rowing boat and rows with two oars.
+sleep | 6 | - | A person lies on their back and sleeps.
+sleepside | 6 | - | A person lies on their side and sleeps.
+mine | 6 | - | A person mines rock in front of them with a pickaxe, swinging it repeatedly with their right hand.
+minetwo | 6 | - | A person swings a pickaxe with both hands at a rock wall in front of them again and again.
+chop | 6 | - | A person chops a tree with an axe, swinging sideways repeatedly.
+dig | 6 | - | A person digs a hole in the ground with a shovel.
+slash_a | 3 | - | A person slashes a sword diagonally from right to left with one hand.
+slash_b | 3 | - | A person slashes a sword horizontally from left to right with one hand.
+slash_c | 3 | - | A person swings a sword down from above with one hand.
+combo | 5 | - | A person performs a combo of fast sword slashes with one hand.
+thrust | 3 | - | A person thrusts a spear forward with both hands.
+punch | 3 | - | A person throws a quick punch with their right hand.
+place | 4 | - | A person reaches forward with their right hand and places something in front of them.
+pickup | 4 | - | A person bends down and picks something up from the ground with their right hand.
+button | 4 | - | A person reaches out and presses a button on the wall with their right hand.
+door | 4 | - | A person opens a door with their right hand.
+eat | 5 | - | A person eats food held in their right hand, taking bites.
+drink | 5 | - | A person drinks from a bottle held in their right hand.
+bow | 5 | - | A person draws a bow, aims and shoots an arrow.
+crossbow | 5 | - | A person aims a crossbow forward and shoots.
+throwspear | 4 | - | A person raises a spear over their shoulder and throws it forward with their right hand.
+throwball | 3 | - | A person throws a ball forward with their right hand.
+shield | 4 | - | A person blocks an attack with a shield on their left arm.
+spyglass | 4 | - | A person looks through a telescope held with their right hand.
+horn | 4 | - | A person blows into a horn held with their right hand.
+brush | 5 | - | A person brushes dust off the ground with a small brush in their right hand.
+fish | 5 | - | A person casts a fishing rod forward and waits.
+wave | 4 | - | A person waves hello with their right hand.
+warmhands | 6 | - | A person stands and warms their hands in front of a fire.
+shiver | 6 | - | A person shivers from the cold, hugging themselves and rubbing their arms.
+hitfront | 3 | - | A person gets hit in the chest and staggers backward.
+hitback | 3 | - | A person gets hit in the back and stumbles forward.
+hitleft | 3 | - | A person gets hit from the left side and flinches.
+hitright | 3 | - | A person gets hit from the right side and flinches.
+death | 5 | - | A person collapses to the ground and dies.
+push | 5 | - | A person pushes a heavy wall with both hands, leaning forward.
+wade | 6 | - | A person wades slowly through waist deep water with raised arms.
+ledge | 5 | - | A person loses their balance at the edge of a cliff and waves their arms.
+balance | 6 | - | A person balances while walking on a narrow beam with their arms out.
+glide | 5 | - | A person hangs from a glider with both arms raised above their head.
+hover | 5 | - | A person floats in the air weightlessly.
+victory | 4 | - | A person celebrates by jumping and raising their fist.

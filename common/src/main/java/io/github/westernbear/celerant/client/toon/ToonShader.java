@@ -1,13 +1,18 @@
 package io.github.westernbear.celerant.client.toon;
 
 import java.lang.reflect.Field;
+import java.util.EnumMap;
+import java.util.Map;
 import java.util.concurrent.atomic.AtomicBoolean;
+
+import com.mojang.renderpearl.api.textures.GpuTextureView;
 
 public final class ToonShader {
 	private static final System.Logger LOGGER = System.getLogger(ToonShader.class.getName());
 	private static final AtomicBoolean WARNED = new AtomicBoolean();
 
 	private static volatile boolean enabled = true;
+	private static final Map<ToonStyle, float[]> TUNING = new EnumMap<>(ToonStyle.class);
 	private static volatile ToonStyle style = ToonStyle.GENSHIN;
 	private static volatile boolean immediateResolved;
 	private static volatile Field bypassField;
@@ -29,11 +34,28 @@ public final class ToonShader {
 		return style;
 	}
 
-	public static void setStyle(ToonStyle style) {
+	public static synchronized void setStyle(ToonStyle style) {
 		ToonShader.style = style == null ? ToonStyle.GENSHIN : style;
+		applyStyle();
 	}
 
-	public static void renderFinalPass() {
+	/**
+	 * Replaces a style's values, in the order of its {@link ToonStyle#shading() parameters}. None
+	 * restores the defaults.
+	 */
+	public static synchronized void tune(ToonStyle style, float... values) {
+		TUNING.put(style, values.clone());
+		if (ToonShader.style == style) {
+			applyStyle();
+		}
+	}
+
+	private static void applyStyle() {
+		com.modularmods.mcgltf.ToonShader.setStyle(style.shading(), TUNING.getOrDefault(style, new float[0]));
+	}
+
+	/** @param opaqueDepth the depth of the scene before its translucent surfaces */
+	public static void renderFinalPass(GpuTextureView opaqueDepth) {
 		if (!isEnabled()) {
 			return;
 		}
@@ -42,7 +64,7 @@ public final class ToonShader {
 		try {
 			setImmediateBoolean("bypass", true);
 			setImmediateBoolean("isRenderingLevel", false);
-			com.modularmods.mcgltf.ToonShader.renderFrame();
+			com.modularmods.mcgltf.ToonShader.renderFrame(opaqueDepth);
 		} catch (RuntimeException | LinkageError exception) {
 			if (WARNED.compareAndSet(false, true)) {
 				LOGGER.log(System.Logger.Level.ERROR, "ToonShader final pass failed; the ShaderPack output is unchanged",

@@ -1,6 +1,7 @@
 package io.github.westernbear.celerant.client.physics;
 
 import java.util.ArrayList;
+import java.util.Collections;
 import java.util.IdentityHashMap;
 import java.util.List;
 import java.util.Map;
@@ -136,8 +137,12 @@ public final class VrmSpringBoneParser {
 					center = nodes.get(centerIndex);
 				}
 			}
+			// VRM 1.0 uses the last joint only as the tail of the one before it, so it never rotates.
+			Set<NodeModel> fixed = identitySet();
+			fixed.addAll(humanoidNodes);
+			fixed.add(jointNodes.getLast());
 			graphs.add(BoneClothGraph.build(jointNodes, stiffness, drag, gravityPower, gravityDir, hitRadius,
-				springColliders, center, humanoidNodes));
+				springColliders, center, fixed));
 		}
 		return new BoneClothSimulator(graphs);
 	}
@@ -187,8 +192,9 @@ public final class VrmSpringBoneParser {
 						}
 						JsonObject collider = colliderElement.getAsJsonObject();
 						float[] offset = vec3Object(object(collider, "offset"), 0.0F, 0.0F, 0.0F);
+						// VRM 0.x keeps collider offsets in Unity space, where z is mirrored.
 						group.add(new BoneClothGraph.BoundCollider(node,
-							SpringBoneCollider.sphere(offset[0], offset[1], offset[2],
+							SpringBoneCollider.sphere(offset[0], offset[1], -offset[2],
 								number(collider, "radius", 0.0F))));
 					}
 				}
@@ -197,6 +203,7 @@ public final class VrmSpringBoneParser {
 		}
 
 		List<BoneClothGraph> graphs = new ArrayList<>();
+		Set<NodeModel> assigned = identitySet();
 		JsonArray boneGroups = array(secondary, "boneGroups");
 		if (boneGroups == null) {
 			return BoneClothSimulator.empty();
@@ -210,33 +217,19 @@ public final class VrmSpringBoneParser {
 			if (bones == null || bones.size() < 1) {
 				continue;
 			}
-			List<NodeModel> jointNodes = new ArrayList<>();
-			boolean skip = false;
+			// Each entry is the root of its own swaying branch, not a link of one chain.
+			List<List<NodeModel>> chains = new ArrayList<>();
 			for (JsonElement boneElement : bones) {
 				int index = boneElement.getAsInt();
-				if (index < 0 || index >= nodes.size()) {
-					skip = true;
-					break;
+				if (index >= 0 && index < nodes.size()) {
+					collectChains(nodes.get(index), assigned, chains);
 				}
-				jointNodes.add(nodes.get(index));
 			}
-			if (skip || jointNodes.isEmpty()) {
-				continue;
-			}
-			float stiff = number(group, "stiffiness", number(group, "stiffness", 1.0F));
-			float drag = number(group, "dragForce", 0.4F);
-			float gp = number(group, "gravityPower", 0.0F);
-			float[] gd = vec3Object(object(group, "gravityDir"), 0.0F, -1.0F, 0.0F);
-			float hr = number(group, "hitRadius", 0.02F);
-			int n = jointNodes.size();
-			float[] stiffness = fill(n, stiff);
-			float[] dragArr = fill(n, drag);
-			float[] gravityPower = fill(n, gp);
-			float[][] gravityDir = new float[n][];
-			for (int i = 0; i < n; i++) {
-				gravityDir[i] = gd.clone();
-			}
-			float[] hitRadius = fill(n, hr);
+			float[] stiffness = {number(group, "stiffiness", number(group, "stiffness", 1.0F))};
+			float[] drag = {number(group, "dragForce", 0.4F)};
+			float[] gravityPower = {number(group, "gravityPower", 0.0F)};
+			float[][] gravityDir = {vec3Object(object(group, "gravityDir"), 0.0F, -1.0F, 0.0F)};
+			float[] hitRadius = {number(group, "hitRadius", 0.02F)};
 			List<BoneClothGraph.BoundCollider> springColliders = new ArrayList<>();
 			JsonArray groupIndices = array(group, "colliderGroups");
 			if (groupIndices != null) {
@@ -252,27 +245,49 @@ public final class VrmSpringBoneParser {
 			if (centerIndex >= 0 && centerIndex < nodes.size()) {
 				center = nodes.get(centerIndex);
 			}
-			graphs.add(BoneClothGraph.build(jointNodes, stiffness, dragArr, gravityPower, gravityDir, hitRadius,
-				springColliders, center, humanoidNodes));
+			for (List<NodeModel> chain : chains) {
+				graphs.add(BoneClothGraph.build(chain, stiffness, drag, gravityPower, gravityDir, hitRadius,
+					springColliders, center, humanoidNodes));
+			}
 		}
 		return new BoneClothSimulator(graphs);
 	}
 
+	/**
+	 * Splits the subtree under {@code root} into parent-first chains that follow the first child, the
+	 * way VRM 0.x defines its swing. {@code assigned} keeps a bone in the first chain that claims it.
+	 */
+	static void collectChains(NodeModel root, Set<NodeModel> assigned, List<List<NodeModel>> output) {
+		List<NodeModel> chain = new ArrayList<>();
+		for (NodeModel node = root; node != null && assigned.add(node);
+			node = node.getChildren().isEmpty() ? null : node.getChildren().getFirst()) {
+			chain.add(node);
+		}
+		if (chain.isEmpty()) {
+			return;
+		}
+		output.add(chain);
+		for (NodeModel node : chain) {
+			List<NodeModel> children = node.getChildren();
+			for (int i = 1; i < children.size(); i++) {
+				collectChains(children.get(i), assigned, output);
+			}
+		}
+	}
+
 	private static Set<NodeModel> humanoidNodes(GltfModel model, Map<String, Integer> humanoid) {
-		IdentityHashMap<NodeModel, Boolean> set = new IdentityHashMap<>();
+		Set<NodeModel> set = identitySet();
 		List<NodeModel> nodes = model.getNodeModels();
 		for (Integer index : humanoid.values()) {
 			if (index != null && index >= 0 && index < nodes.size()) {
-				set.put(nodes.get(index), Boolean.TRUE);
+				set.add(nodes.get(index));
 			}
 		}
-		return set.keySet();
+		return set;
 	}
 
-	private static float[] fill(int n, float value) {
-		float[] out = new float[n];
-		java.util.Arrays.fill(out, value);
-		return out;
+	private static Set<NodeModel> identitySet() {
+		return Collections.newSetFromMap(new IdentityHashMap<>());
 	}
 
 	private static JsonObject object(JsonObject parent, String key) {

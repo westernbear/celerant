@@ -1,55 +1,55 @@
-# Graph Report - celerant  (2026-12-22)
+# Graph Report - celerant  (2026-12-25)
 
 ## Corpus Check
-- 220 files · ~143,777 words
+- 241 files · ~1,768,127 words
 - Verdict: corpus is large enough that graph structure adds value.
-- Unclassified: 28 file(s) not represented in the graph (top: .tsv 9, (none) 4, .patch 3)
 
 ## Summary
-- 2928 nodes · 6583 edges · 205 communities (126 shown, 79 thin omitted)
-- Extraction: 92% EXTRACTED · 8% INFERRED · 0% AMBIGUOUS · INFERRED: 513 edges (avg confidence: 0.85)
+- 3299 nodes · 7600 edges · 228 communities (197 shown, 31 thin omitted)
+- Extraction: 91% EXTRACTED · 9% INFERRED · 0% AMBIGUOUS · INFERRED: 666 edges (avg confidence: 0.79)
 - Token cost: 0 input · 0 output
 
 ## Graph Freshness
-- Built from commit: `a26ba766`
+- Built from commit: `012ec4d9`
 - Run `git rev-parse HEAD` and compare to check if the graph is stale.
 - Run `graphify update .` after code changes (no API cost).
 
 ## Community Hubs (Navigation)
-- com.mojang.blaze3d.vertex.PoseStack
+- LevelRenderBridge
 - Toon Assets Python Tooling
 - VRM Rig and Mixins
-- CelerantConfig.java
+- ClientGameTestContext
+- VrmRuntime.java
 - VrmRuntime
 - Worldgen Validation Scripts
-- de.javagl.jgltf.model.NodeModel
+- BoneClothGraph
 - Paper Plugin API Patterns
 - js-yaml Minified Copy A
 - js-yaml Minified Copy B
 - Worldgen JSON Validation
 - Minecraft Commands Reference
-- .roundTripBytes
+- CelerantFabricClientGameTest.java
+- .from
 - CI Build Workflow
-- RemoteAvatarManager.java
+- ioexception
 - Minified JS Bundle A
 - Minified JS Bundle B
 - Props
 - Radial Menu Actions
 - 5. Adoption plan
-- OscCodec
-- BlueprintEngine
+- MotionInput
+- BlueprintStore
 - Remote Cache Management
 - ToonStyle
-- net.minecraft.network.protocol.common.custom.CustomPacketPayload
-- steps
+- CelerantNetworking.java
+- bake.py
 - Hardened Avatar Upload
 - CelerantApiImpl
 - Implementation run 2026-12-15 11:20 — P0/P1/P4
-- VrmRuntime
 - Celerant Config Screen
 - Publishing Gradle Patterns
 - Bone Cloth Simulator
-- org.spongepowered.asm.mixin.Mixin
+- at
 - Test Layout Validation
 - docs/README.md player guide
 - BlueprintEngine
@@ -61,16 +61,16 @@
 - Resource Pack Assets
 - Server Admin Checklists
 - .register
-- .resolveRenderViews
+- Use
 - Minified JS Bundle G
 - Minified JS Bundle H
 - Toon Sidecar Derivation Docs
-- VrmLocomotion
+- LocoParams
 - EssentialsX Ops Checklists
 - Worldgen JSON Formats
-- with
-- EmoteCatalog
-- VrmRuntime.java
+- HumanoidSolver
+- VrmLocomotion
+- MotionDirectorTest.java
 - MotionStudio
 - GitHub SEO Planning
 - Issue Template Forms
@@ -82,7 +82,7 @@
 - Resource Pack Validation
 - WorldEdit Safety Checklists
 - fetch-mcgltf.sh
-- jobs
+- HandActions
 - NeoForgePlatformHelper
 - Multiloader Registration Patterns
 - Architectury Layout Reference
@@ -91,39 +91,40 @@
 - Community and Contributing Docs
 - NeoForge Modding Patterns
 - AGENTS Visual Gates
-- org.junit.jupiter.api.Test
-- .start
+- path
+- CelerantFabricClient
 - Sendagaya Example Tooling
 - CI Secret Environment
 - NeoForge Item Patterns
 - Forge Data Generation
-- .handle
-- neoforge
+- .rigSelfCheck
+- material_geometry
 - Paper Plugin Main Class
 - Changelog Migration Notes
 - FabricPlatformHelper
 - TwitchChatBridge
 - Sendagaya Cloth ILM Map
 - Untangle Decision Concepts
-- LangParityTest.java
+- gradlew
+- LangParityTest
 - Sendagaya Face SDF Map
 - Genshin ILM Channel Packing
 - Sendagaya Eye ILM Regions
 - Sendagaya Eye Material ILM
 - Sendagaya Hair Crown ILM
-- VrmClientCommands.java
+- map
 - VmcState
-- path
-- docs/modrinth.md Modrinth page copy
+- PresentedWindowCapture.java
+- check_vrm_corpus.py
 - curseforge.md
-- net.minecraft.client.KeyMapping
+- .readProp
 - Paper Plugin Descriptor
 - Sendagaya Material 2 ILM
 - Sendagaya Material 4 ILM
 - Toon Ramp Band Rows
 - Sendagaya Hair Ramp Texture
 - Loco Facade Concepts
-- IdlePresetCatalog
+- AvatarGear.java
 - CI Environment Variables
 - Release Version Outputs
 - SharedSkinningMixin.java
@@ -131,7 +132,7 @@
 - Asset Brief Scaffolding
 - Build Check Scripts
 - Version Sanity Scripts
-- org.spongepowered.asm.mixin.injection.Inject
+- ChatListenerMixin.java
 - Sendagaya Face Shadow Encoding
 - Sendagaya Material 11 ILM
 - Sendagaya Material 12 ILM
@@ -148,14 +149,14 @@
 - Sendagaya Material 0 ILM
 - Sendagaya Material 16 ILM
 - Sendagaya Material 3 ILM
-- VrmLocomotion
+- State
 - TwitchEventSubBridge
 - GitHub Social Banner
 - Paper Plugin Avatar Relay
 - CelerantFabricClientGameTest
 - RCON Backup Scripts
 - Sendagaya Material 5 ILM
-- .execute
+- SoundCues.java
 - Spring Bone XPBD Mapping
 - API CI Job
 - Publish CI Job
@@ -168,62 +169,89 @@
 - XPBD BoneCloth Design Plan
 - Toon Run Pack Script
 - Workflow Snippet Validation
+- Research PASS Gate
 - Warudo Layering Concepts
 - Release Script
 - Toon Preflight Script
 - NeoForge Toon Run Script
+- EssentialsX Routing Boundaries
+- Resource Pack Routing
+- WorldEdit Routing Boundaries
 - ToonShaderProjectionMixin.java
-- net.minecraft.client.Minecraft
+- .testToonStyleProfile
 - run-client-gametest.sh
-- .tick
-- .setExpression
-- NeoForgePlatformHelper.java
+- CelerantNeoForgeGameTestRunner
+- VrmReader.java
+- list
+- AvatarRendererMixin.java
 - BlueprintEditorScreen
-- MotionClip
+- .submitPosed
 - CelerantNeoForge.java
-- .runShaderPackMatrixRow
+- .getInstance
 - VrmAvatarHandle
 - VirtualCameraBridge
-- com.google.gson.JsonObject
+- clips.py
 - Override
 - CelerantNetworking
+- VrmClientCommands.java
 - BlueprintGraph
 - SpringBoneCollider
 - Mocap hardware/software bridge design
-- .step
-- ICelerantPlatformHelper
-- OscMessage
-- .captureFrameStats
-- MjpegFrame
-- MatrixRow
+- BoneClothSimulatorTest.java
+- CameraGameTestMixin.java
+- Rule
+- .execute
+- ColliderWorlds
+- .runShaderPackMatrixRow
 - .graph
-- .measureToonSignal
-- api/README.md Celerant API
-- .stopEmote
+- Ht
+- Ht
+- VrmRig.java
+- Phase
+- AvatarRendererAccessor.java
+- AvatarEnvelope.java
+- EncryptedAvatarCache
+- IrisFinalPassMixin.java
+- IrisFinalPassMixin.java
+- docs/images/README.md example images
+- LivingEntityRendererAccessor.java
+- TinyFdGameTestMixin.java
+- MinecraftAccessor.java
+- setup.sh
+- .onInitialized
+- README.md
+- CelerantNeoForge
+- .idlePresetsProduceFiniteIdleDeltas
+- .restoreBaseline
+- .renderAttached
+- .registerPayload
+- .summarize
+- coerce
+- unique
 
 ## God Nodes (most connected - your core abstractions)
-1. `VrmRuntime` - 128 edges
-2. `CelerantFabricClientGameTest` - 112 edges
-3. `VrmRig` - 38 edges
-4. `BoneClothGraph` - 34 edges
-5. `Bone` - 30 edges
-6. `CelerantNetworking` - 30 edges
-7. `CelerantConfig` - 28 edges
-8. `NeoForgePlatformHelper` - 25 edges
-9. `Props` - 24 edges
-10. `Celerant` - 23 edges
+1. `CelerantFabricClientGameTest` - 107 edges
+2. `VrmRuntime` - 88 edges
+3. `VrmRig` - 65 edges
+4. `HumanoidSolver` - 65 edges
+5. `MotionPose` - 63 edges
+6. `MotionInput` - 55 edges
+7. `BoneClothGraph` - 34 edges
+8. `Bone` - 32 edges
+9. `VrmReader` - 31 edges
+10. `CelerantConfig` - 29 edges
 
 ## Surprising Connections (you probably didn't know these)
-- `Status summary` --references--> `VrmAvatarHandle`  [INFERRED]
-  docs/warudo-parity.md → api/src/main/java/io/github/westernbear/celerant/api/VrmAvatarHandle.java
-- `Goal` --references--> `VmcState`  [INFERRED]
-  docs/mocap-bridge-design.md → common/src/main/java/io/github/westernbear/celerant/client/vmc/VmcState.java
-- `Normalized frame contract` --references--> `VmcState`  [INFERRED]
-  docs/mocap-bridge-design.md → common/src/main/java/io/github/westernbear/celerant/client/vmc/VmcState.java
 - `Modrinth page toon shading boundary` --semantically_similar_to--> `ToonShader compositing boundary`  [INFERRED] [semantically similar]
   docs/modrinth.md → README.md
-- `Paper JAR relay installation` --conceptually_related_to--> `Paper avatar ciphertext and locomotion relay`  [INFERRED]
-  docs/modrinth.md → celerant-paper/README.md
+- `CC0 VRoid sample avatars Vivi Victoria Rubin Vita Shibu` --semantically_similar_to--> `CC0 sample avatar gallery Lyra Vivi Victoria Rubin Vita Shibu`  [INFERRED] [semantically similar]
+  docs/modrinth.md → README.md
+- `Modrinth publishing with publishModrinth` --conceptually_related_to--> `docs/modrinth.md Modrinth page copy`  [INFERRED]
+  CONTRIBUTING.md → docs/modrinth.md
+- `Removed sample avatars Sakurada Fumiriya and Darkness Shibu` --semantically_similar_to--> `ToonShader capture protocol`  [INFERRED] [semantically similar]
+  docs/images/README.md → AGENTS.md
+- `Rendering change evidence requirements` --semantically_similar_to--> `ToonShader capture protocol`  [INFERRED] [semantically similar]
+  CONTRIBUTING.md → AGENTS.md
 
 ## Import Cycles
 - None detected.
@@ -267,123 +295,151 @@
 - **ToonShader visual evaluation flow** — agents_capture_protocol, agents_face_sdf_gate, agents_material_aware_ramps_gate, agents_smooth_normals_gate, agents_outlines_gate, agents_rim_and_specular_gate, agents_colour_and_compositing_gate, readme_shaderpack_matrix_testing [INFERRED 0.85]
 - **Face UV Layout of Material 7 Light Map** — docs_examples_sendagaya_shino_sendagaya_toon_light_7_face_uv_island, docs_examples_sendagaya_shino_sendagaya_toon_light_7_eye_regions, docs_examples_sendagaya_shino_sendagaya_toon_light_7_mouth_slit [INFERRED 0.95]
 
-## Communities (205 total, 79 thin omitted)
+## Communities (228 total, 31 thin omitted)
+
+### Community 0 - "LevelRenderBridge"
+Cohesion: 0.24
+Nodes (6): CameraRenderState, CameraRenderState, PoseStack, SubmitNodeCollector, LevelRenderBridge, SubmitCustomGeometryEvent
 
 ### Community 1 - "Toon Assets Python Tooling"
-Cohesion: 0.08
-Nodes (39): report_face(), report_light_maps(), report_ramp(), sample(), build(), check(), main(), accessor() (+31 more)
+Cohesion: 0.20
+Nodes (15): Image, base_color(), embedded_base_image(), generate(), load_glb(), main(), outline_tint(), Path (+7 more)
 
 ### Community 2 - "VRM Rig and Mixins"
-Cohesion: 0.07
-Nodes (3): Bone, VrmRig, VrmSelfCheckTest
+Cohesion: 0.16
+Nodes (4): Bone, Matrix4f, NodeModel, Quaternionf
+
+### Community 3 - "ClientGameTestContext"
+Cohesion: 0.22
+Nodes (4): Category, CelerantClientBootstrap, KeyMapping, ClientGameTestContext
+
+### Community 4 - "VrmRuntime.java"
+Cohesion: 0.10
+Nodes (22): aabb, atomicboolean, axis, biconsumer, completablefuture, executors, executorservice, info (+14 more)
 
 ### Community 5 - "VrmRuntime"
-Cohesion: 0.09
-Nodes (4): MorphBinding, ParsedModel, VrmExpression, VrmRuntime
+Cohesion: 0.05
+Nodes (6): BoneClothSimulator, ScenePresets, IdentityHashMap, NodeModel, Vec3, VrmRuntime
 
 ### Community 6 - "Worldgen Validation Scripts"
 Cohesion: 0.07
-Nodes (55): args, collectBlockstateModels(), collectNestedFeatureRefs(), collectRecursiveProperty(), collectSounds(), collectTagEntries(), evaluateFilter(), flags (+47 more)
+Nodes (57): args, collectBlockstateModels(), collectNestedFeatureRefs(), collectRecursiveProperty(), collectSounds(), collectTagEntries(), evaluateFilter(), flags (+49 more)
 
-### Community 7 - "de.javagl.jgltf.model.NodeModel"
-Cohesion: 0.13
-Nodes (4): BoneClothGraph, BoundCollider, ColliderWorlds, Entry
+### Community 7 - "BoneClothGraph"
+Cohesion: 0.17
+Nodes (7): BoneClothGraph, BoundCollider, Matrix4f, NodeModel, Quaternionf, Vector3f, objects
 
 ### Community 8 - "Paper Plugin API Patterns"
 Cohesion: 0.06
-Nodes (39): Brigadier Command Registration via LifecycleEvents.COMMANDS, Dual plugin.yml + paper-plugin.yml Descriptor Compatibility, Paper-Only Plugins and Commands Reference, Adventure Component, MiniMessage, Title and ActionBar Patterns, BukkitScheduler Sync/Async Patterns (never block main thread), BukkitRunnable Task-Local Cancellation, Folia Schedulers by Ownership (player/region/global/async), Paper-Specific Runtime APIs (async chunks, item meta, profiles, soft-dependencies) (+31 more)
+Nodes (40): Brigadier Command Registration via LifecycleEvents.COMMANDS, Dual plugin.yml + paper-plugin.yml Descriptor Compatibility, Paper-Only Plugins and Commands Reference, Adventure Component, MiniMessage, Title and ActionBar Patterns, BukkitScheduler Sync/Async Patterns (never block main thread), BukkitRunnable Task-Local Cancellation, Folia Schedulers by Ownership (player/region/global/async), Paper-Specific Runtime APIs (async chunks, item meta, profiles, soft-dependencies) (+32 more)
 
 ### Community 9 - "js-yaml Minified Copy A"
-Cohesion: 0.07
-Nodes (23): constructor(), de(), dt(), $e(), fe(), Fr(), ge(), he() (+15 more)
+Cohesion: 0.09
+Nodes (26): Ae(), be(), bi(), constructor(), de(), dt(), $e(), fe() (+18 more)
 
 ### Community 10 - "js-yaml Minified Copy B"
-Cohesion: 0.07
-Nodes (23): constructor(), de(), dt(), $e(), fe(), Fr(), ge(), he() (+15 more)
+Cohesion: 0.09
+Nodes (26): Ae(), be(), bi(), constructor(), de(), dt(), $e(), fe() (+18 more)
 
 ### Community 11 - "Worldgen JSON Validation"
-Cohesion: 0.08
-Nodes (31): check_json(), check_json_once(), CONFIGURED_FEATURES, DIMENSION_TYPES, fail(), INVALID_JSON_FILES, jq(), json_query_raw() (+23 more)
+Cohesion: 0.07
+Nodes (28): check_json(), check_json_once(), CONFIGURED_FEATURES, DIMENSION_TYPES, fail(), INVALID_JSON_FILES, jq(), json_query_raw() (+20 more)
 
 ### Community 12 - "Minecraft Commands Reference"
 Cohesion: 0.06
-Nodes (35): Bossbar and Team Commands, Minecraft Command Reference (version-scoped families), execute Command Chain (context modifiers, conditions, store), 26.3 execute if/unless slots and items Conditions, Item and Inventory Commands (give/clear/item replace/modify, components), NBT Path Syntax for Entity, Block and Storage Data, Schedule, Attribute, Effect, Particle and Sound Commands, Scoreboards: Objectives, Displays, Player Scores and Operations (+27 more)
+Nodes (37): Bossbar and Team Commands, Minecraft Command Reference (version-scoped families), execute Command Chain (context modifiers, conditions, store), 26.3 execute if/unless slots and items Conditions, Item and Inventory Commands (give/clear/item replace/modify, components), NBT Path Syntax for Entity, Block and Storage Data, Schedule, Attribute, Effect, Particle and Sound Commands, Scoreboards: Objectives, Displays, Player Scores and Operations (+29 more)
 
-### Community 15 - "CI Build Workflow"
+### Community 13 - "CelerantFabricClientGameTest.java"
 Cohesion: 0.07
-Nodes (42): runs-on, steps, timeout-minutes, GH_TOKEN, needs, runs-on, steps, timeout-minutes (+34 more)
+Nodes (25): chatcomponent, chatscreen, collectors, BurstStats, FrameStats, FrameTimeRecorder, ByteBuffer, MatrixRow (+17 more)
+
+### Community 14 - ".from"
+Cohesion: 0.19
+Nodes (5): AbstractClientPlayer, LocoLayerMixer, LocoParamExtractor, Test, LocoLayerMixerTest
+
+### Community 16 - "ioexception"
+Cohesion: 0.09
+Nodes (23): bufferedreader, bufferedwriter, Celerant, Identifier, Logger, CelerantChannels, Identifier, completionstage (+15 more)
 
 ### Community 17 - "Minified JS Bundle A"
 Cohesion: 0.15
-Nodes (32): an(), bn(), cn(), dn(), En(), F(), fn(), G() (+24 more)
+Nodes (34): an(), bn(), cn(), dn(), En(), F(), fn(), G() (+26 more)
 
 ### Community 18 - "Minified JS Bundle B"
 Cohesion: 0.15
-Nodes (32): an(), bn(), cn(), dn(), En(), F(), fn(), G() (+24 more)
+Nodes (34): an(), bn(), cn(), dn(), En(), F(), fn(), G() (+26 more)
+
+### Community 19 - "Props"
+Cohesion: 0.18
+Nodes (3): RenderedGltfModel, LoadedProp, Props
 
 ### Community 20 - "Radial Menu Actions"
-Cohesion: 0.12
-Nodes (3): RadialMenuActions, Slice, RadialMenuScreen
+Cohesion: 0.11
+Nodes (12): Component, RadialMenuActions, Slice, GuiGraphicsExtractor, KeyEvent, Minecraft, Override, RadialMenuScreen (+4 more)
 
 ### Community 21 - "5. Adoption plan"
 Cohesion: 0.05
 Nodes (35): Facts the new report is built on, Ranked plan (short form), Research run 2026-12-15 10:58 — VRM + Iris toon performance, Verification status, 0. What this document establishes, 1. How a frame is built, 2. The asset, measured, 3.1 CPU, animated local avatar (+27 more)
 
-### Community 23 - "BlueprintEngine"
-Cohesion: 0.20
-Nodes (5): Blueprint, Rule, Trigger, BlueprintStore, BlueprintEngineTest
+### Community 22 - "MotionInput"
+Cohesion: 0.18
+Nodes (4): Foot, FootPlanter, MotionDirector, MotionInput
+
+### Community 23 - "BlueprintStore"
+Cohesion: 0.17
+Nodes (9): Blueprint, Rule, Trigger, ActiveRule, BlueprintStore, JsonObject, Pattern, BlueprintEngineTest (+1 more)
 
 ### Community 24 - "Remote Cache Management"
-Cohesion: 0.16
-Nodes (4): Incoming, RemoteAvatarManager, RemoteSlot, EncryptedAvatarCache
+Cohesion: 0.21
+Nodes (4): AvatarMetaPayload, Incoming, RemoteAvatarManager, RemoteSlot
 
 ### Community 25 - "ToonStyle"
-Cohesion: 0.23
-Nodes (5): ToonStyle, ENDFIELD, GENSHIN, ZENLESS_ZONE_ZERO, ToonStyleProfileTest
+Cohesion: 0.29
+Nodes (6): fromSetting(), shading(), ToonStyle, ENDFIELD, GENSHIN, ZENLESS_ZONE_ZERO
 
-### Community 26 - "net.minecraft.network.protocol.common.custom.CustomPacketPayload"
+### Community 26 - "CelerantNetworking.java"
 Cohesion: 0.35
-Nodes (6): AvatarChunkPayload, AvatarKeyPayload, AvatarMetaPayload, HelloPayload, LocoPayload, PayloadRegistration
+Nodes (10): AvatarChunkPayload, AvatarKeyPayload, HelloPayload, Override, LocoPayload, PayloadRegistration, CustomPacketPayload, RegistryFriendlyByteBuf (+2 more)
 
-### Community 27 - "steps"
-Cohesion: 0.42
-Nodes (11): steps, steps, steps, steps, id, if, name, run (+3 more)
+### Community 27 - "bake.py"
+Cohesion: 0.12
+Nodes (33): at(), box(), channels(), contact(), crawl(), cycle(), gait(), harmonics() (+25 more)
 
 ### Community 28 - "Hardened Avatar Upload"
-Cohesion: 0.21
-Nodes (3): AvatarEnvelope, AvatarKeys, SecureRoundTripTest
+Cohesion: 0.19
+Nodes (5): AvatarEnvelope, AvatarKeys, BinaryScrambler, Test, SecureRoundTripTest
 
 ### Community 29 - "CelerantApiImpl"
 Cohesion: 0.12
-Nodes (8): AvatarLifecycleListener, Event, AVATAR_DISABLED, AVATAR_ENABLED, LOADED, UNLOADED, CelerantApi, CelerantApiImpl
+Nodes (9): AvatarLifecycleListener, Event, AVATAR_DISABLED, AVATAR_ENABLED, LOADED, UNLOADED, CelerantApi, CelerantApiImpl (+1 more)
 
 ### Community 30 - "Implementation run 2026-12-15 11:20 — P0/P1/P4"
-Cohesion: 0.25
-Nodes (7): Final follow-up (2026-12-15) - optional half-res rim + 3-pack sign-off, Handoff machine (2026-12-15) - P3-P10 landed, Handoff machine (2026-12-15, Windows 11) - P2b landed, Implementation run 2026-12-15 11:20 — P0/P1/P4, Not done, Result (same model, derived), Validation
-
-### Community 31 - "VrmRuntime"
 Cohesion: 0.22
-Nodes (7): OverrideMode, BLEND, BLOCK, NONE, RawBinding, RawExpression, RawExpressions
+Nodes (8): Final follow-up (2026-12-15) - optional half-res rim + 3-pack sign-off, Handoff machine (2026-12-15) - P3-P10 landed, Handoff machine (2026-12-15, Windows 11) - P2b landed, Implementation run 2026-12-15 11:20 — P0/P1/P4, Landed, Not done, Result (same model, derived), Validation
 
 ### Community 33 - "Publishing Gradle Patterns"
 Cohesion: 0.12
-Nodes (16): Optional Combined Publish Task (publishSelectedDestinations only when both publishers configured), CurseForge Publishing with CurseForgeGradle 1.3.33 (TaskPublishCurseForge, explicit metadata must match JAR), Modrinth Publishing with Minotaur 2.10.0 (upload jar on 26.x, loader classifier, dependsOn verifyReleaseVersion), Gradle Publishing Reference, Release Version and Changelog Gradle (version=modVersion+mcVersion, changelogFor heading check, verifyReleaseVersion task), Branch Protection and Required Checks (observed Build/Test check names), CHANGELOG.md Convention (## [version] heading extracted by mod_version, fails if missing), Core CI Workflow NeoForge+Fabric (matrix build, Java 25 for 26.x / Java 21 legacy, exact check names for branch protection) (+8 more)
+Nodes (19): Optional Combined Publish Task (publishSelectedDestinations only when both publishers configured), CurseForge Publishing with CurseForgeGradle 1.3.33 (TaskPublishCurseForge, explicit metadata must match JAR), Legacy remapJar Selection (only retained legacy Fabric Loom projects), Modrinth Publishing with Minotaur 2.10.0 (upload jar on 26.x, loader classifier, dependsOn verifyReleaseVersion), Gradle Publishing Reference, Release Version and Changelog Gradle (version=modVersion+mcVersion, changelogFor heading check, verifyReleaseVersion task), Branch Protection and Required Checks (observed Build/Test check names), CHANGELOG.md Convention (## [version] heading extracted by mod_version, fails if missing) (+11 more)
 
-### Community 35 - "org.spongepowered.asm.mixin.Mixin"
-Cohesion: 0.24
-Nodes (4): AvatarRendererAccessor, AvatarRendererMixin, InputConstantsGameTestMixin, TinyFdGameTestMixin
+### Community 34 - "Bone Cloth Simulator"
+Cohesion: 0.31
+Nodes (5): GltfModel, JsonArray, JsonObject, NodeModel, VrmSpringBoneParser
+
+### Community 35 - "at"
+Cohesion: 0.36
+Nodes (6): at, InputConstantsGameTestMixin, CallbackInfoReturnable, Inject, Mixin, Key
 
 ### Community 36 - "Test Layout Validation"
-Cohesion: 0.18
-Nodes (17): append_legacy_neoforge_implicit_templates(), extract_class_name(), extract_fqcn(), extract_package_name(), FABRIC_GAMETEST_CLASSES, fail(), GAME_TEST_FILES, GAME_TEST_TEMPLATES (+9 more)
+Cohesion: 0.16
+Nodes (14): append_legacy_neoforge_implicit_templates(), FABRIC_GAMETEST_CLASSES, fail(), GAME_TEST_FILES, GAME_TEST_TEMPLATES, legacy_neoforge_event_registers_class(), NEOFORGE_EVENT_REGISTERED_CLASSES, NEOFORGE_GAMETEST_CLASSES (+6 more)
 
 ### Community 37 - "docs/README.md player guide"
-Cohesion: 0.23
-Nodes (10): LocoParams remote-player locomotion snapshot, Paper avatar ciphertext and locomotion relay, Client-side avatar replacement with optional relay, celerant-paper/README.md Paper plugin, docs/images/README.md example images, Try a CC0 sample avatar Vita guide, docs/README.md player guide, Multiplayer sharing requires Paper relay (+2 more)
+Cohesion: 0.16
+Nodes (18): AvatarLifecycleListener callbacks, CelerantApi facade, compileOnly celerant-api Gradle coordinate, api/README.md Celerant API, LocoParams remote-player locomotion snapshot, VrmAvatarHandle read-only local avatar state, Paper avatar ciphertext and locomotion relay, Client-side avatar replacement with optional relay (+10 more)
 
 ### Community 38 - "BlueprintEngine"
-Cohesion: 0.15
-Nodes (5): Action, ActionExecutor, ActiveRule, BlueprintEngine, Blueprints
+Cohesion: 0.13
+Nodes (5): Action, BlueprintActionParser, ActionExecutor, BlueprintEngine, Blueprints
 
 ### Community 39 - "Minified JS Bundle C"
 Cohesion: 0.17
@@ -395,27 +451,31 @@ Nodes (17): bt(), ct(), gt(), It(), k(), lt(), Rt(), St() (+9 more)
 
 ### Community 41 - "Radial Menu Document Concepts"
 Cohesion: 0.12
-Nodes (14): LangParityTest en_us/ko_kr Key Parity, OneConfig Motion and Multiplayer Sections, RadialMenuScreen (VRChat-like Radial), AvatarEnvelope AES-GCM, EncryptedAvatarCache, VertexObfuscator, SpringBoneCollider, XpbdSolver Stretch and Bend (+6 more)
+Nodes (17): LangParityTest en_us/ko_kr Key Parity, OneConfig Motion and Multiplayer Sections, RadialMenuScreen (VRChat-like Radial), AvatarEnvelope AES-GCM, EncryptedAvatarCache, VertexObfuscator, SpringBoneCollider, XpbdSolver Stretch and Bend (+9 more)
 
 ### Community 42 - "Minified JS Bundle E"
-Cohesion: 0.17
-Nodes (15): b(), di(), fi(), Ft(), hi(), Ht(), mn(), Mt() (+7 more)
+Cohesion: 0.28
+Nodes (9): b(), di(), fi(), hi(), mn(), ni(), Ue(), ui() (+1 more)
 
 ### Community 43 - "Minified JS Bundle F"
-Cohesion: 0.17
-Nodes (15): b(), di(), fi(), Ft(), hi(), Ht(), mn(), Mt() (+7 more)
+Cohesion: 0.28
+Nodes (9): b(), di(), fi(), hi(), mn(), ni(), Ue(), ui() (+1 more)
 
 ### Community 44 - "Resource Pack Assets"
 Cohesion: 0.18
-Nodes (14): 26.3 Model and Shader Migration, Bitmap Font Providers and Private-Use Icons, Conditional Resource-Pack Assets, Current custom_model_data String Selector (1.21.4+), Legacy Overrides Numeric Predicate (1.21.3 and earlier), Sound Event Namespaces and Event Aliases, Block Models and Custom Elements, Blockstate Variants and Multipart Definitions (+6 more)
+Nodes (15): 26.3 Model and Shader Migration, Bitmap Font Providers and Private-Use Icons, Conditional Resource-Pack Assets, Current custom_model_data String Selector (1.21.4+), Legacy Overrides Numeric Predicate (1.21.3 and earlier), OptiFine CIT and Iris Shader Pack Boundaries, Sound Event Namespaces and Event Aliases, Block Models and Custom Elements (+7 more)
 
 ### Community 45 - "Server Admin Checklists"
 Cohesion: 0.16
-Nodes (13): Backup and Recovery Drill Checklist, Minecraft Server Admin Checklists, New Server Bring-Up Checklist, Performance Investigation Checklist, Proxy Change Window Checklist, Security Hardening Quick Pass, Backup Policy and Recovery Drill (RPO/RTO), Deployment Decision Matrix (Paper, Purpur, Folia, Velocity, Fabric/NeoForge) (+5 more)
+Nodes (15): Backup and Recovery Drill Checklist, Minecraft Server Admin Checklists, New Server Bring-Up Checklist, Performance Investigation Checklist, Proxy Change Window Checklist, Security Hardening Quick Pass, Backup Policy and Recovery Drill (RPO/RTO), Deployment Decision Matrix (Paper, Purpur, Folia, Velocity, Fabric/NeoForge) (+7 more)
 
-### Community 47 - ".resolveRenderViews"
-Cohesion: 0.15
-Nodes (8): FirstPersonAnchor, RawFirstPerson, RenderViews, ViewType, AUTO, BOTH, FIRST_PERSON_ONLY, THIRD_PERSON_ONLY
+### Community 46 - ".register"
+Cohesion: 0.23
+Nodes (5): CommandDispatcher, Vec3, Source, VrmClientCommands, RegisterClientCommandsEvent
+
+### Community 47 - "Use"
+Cohesion: 0.07
+Nodes (28): Ground, Seat, BOAT, CHAIR, NONE, SADDLE, Tool, AXE (+20 more)
 
 ### Community 48 - "Minified JS Bundle G"
 Cohesion: 0.20
@@ -426,108 +486,124 @@ Cohesion: 0.20
 Nodes (14): Br(), Gr(), Hr(), Ir(), Jr(), Kr(), Lr(), qr() (+6 more)
 
 ### Community 50 - "Toon Sidecar Derivation Docs"
-Cohesion: 0.20
-Nodes (9): Celerant VRM avatar mod product, README.md Celerant VRM for Minecraft, Fabric client GameTest under llvmpipe, Humanoid rig retargeting, Local VRM avatar mode, Model compatibility limits, MTOON_OVERLAY_REQUEST opt-in gate, VRM spring bone simulation (+1 more)
-
-### Community 51 - "VrmLocomotion"
-Cohesion: 0.10
-Nodes (7): LocoParams, RemoteLocoApplicator, LocoClipCatalog, Weights, LocoLayerMixer, LocoParamExtractor, LocoLayerMixerTest
+Cohesion: 0.12
+Nodes (21): Fail-closed ShaderPack G-buffer boundary, UnityGenshinToonShader reference baseline, Jingburger VRM known failing baseline, No pack-specific shader tuning, ToonShader acceptance criteria, Toon style numeric baseline restore fix, Lyra hero capture details, CC0 VRoid sample avatars Vivi Victoria Rubin Vita Shibu (+13 more)
 
 ### Community 52 - "EssentialsX Ops Checklists"
 Cohesion: 0.23
-Nodes (12): EssentialsX Config Change Smoke Test, EssentialsX Economy Rollout Checklist, EssentialsX Permissions and Rollout Checklists, EssentialsX Moderation Rollout Checklist, EssentialsX Permissions Review Checklist, Kits, Warps, Homes, Nicknames and Spawn, Minecraft EssentialsX Operations Skill, Moderation Workflows (Mute, Jail, Tempban, BanIP) (+4 more)
+Nodes (13): EssentialsX Config Change Smoke Test, EssentialsX Economy Rollout Checklist, EssentialsX Permissions and Rollout Checklists, EssentialsX Moderation Rollout Checklist, EssentialsX Permissions Review Checklist, Kits, Warps, Homes, Nicknames and Spawn, Minecraft EssentialsX Operations Skill, Moderation Workflows (Mute, Jail, Tempban, BanIP) (+5 more)
 
 ### Community 53 - "Worldgen JSON Formats"
 Cohesion: 0.22
-Nodes (12): 1.21.5 Biome and Feature Chain (Configured/Placed Features), 1.21 Dimension and Dimension Type JSON, Legacy Jigsaw Structures, Template Pools and Structure Sets, Legacy Minecraft 1.21.5 Worldgen JSON, Legacy NeoForge Biome Modifier (add_features vs remove_features), 26.3 Simple Block Feature Pattern, Worldgen Data Layout and Reference Graph (Leaves Upward), Worldgen Delivery Path Selection (Datapack, Mod+Datagen, Biome Modifier) (+4 more)
+Nodes (13): 1.21.5 Biome and Feature Chain (Configured/Placed Features), 1.21 Dimension and Dimension Type JSON, Legacy Jigsaw Structures, Template Pools and Structure Sets, Legacy Minecraft 1.21.5 Worldgen JSON, Legacy NeoForge Biome Modifier (add_features vs remove_features), 26.3 Simple Block Feature Pattern, Worldgen Data Layout and Reference Graph (Leaves Upward), Worldgen Delivery Path Selection (Datapack, Mod+Datagen, Biome Modifier) (+5 more)
 
-### Community 54 - "with"
-Cohesion: 0.33
-Nodes (6): with, distribution, if-no-files-found, java-version, name, path
+### Community 54 - "HumanoidSolver"
+Cohesion: 0.22
+Nodes (4): HumanoidSolver, Quaternionf, Vector3f, Sink
+
+### Community 55 - "VrmLocomotion"
+Cohesion: 0.17
+Nodes (5): AfterEach, Emote, EmoteCatalog, EmoteTests, Test
+
+### Community 56 - "MotionDirectorTest.java"
+Cohesion: 0.27
+Nodes (6): Avatar, Test, Vector3f, Joint, MotionDirectorTest, quaternionf
 
 ### Community 57 - "MotionStudio"
-Cohesion: 0.16
-Nodes (3): MotionLibrary, MotionStudio, MotionClipTest
+Cohesion: 0.09
+Nodes (8): Frame, JsonObject, MotionClip, Pattern, MotionLibrary, MotionStudio, Test, MotionClipTest
 
 ### Community 58 - "GitHub SEO Planning"
-Cohesion: 0.23
-Nodes (11): A3 GitHub About description and topics, GITHUB-ACTION-PLAN.md SEO action plan, GitHub SEO action execution on 2026-12-05, A1 loader-specific quickstart next to Download, A2 release notes structure, A8 repeated GitHub search measurement at weeks 2 and 4, A5 1280x640 social preview card, ArmorStand direct VRM competitor (+3 more)
+Cohesion: 0.26
+Nodes (11): A3 GitHub About description and topics, GITHUB-ACTION-PLAN.md SEO action plan, A1 loader-specific quickstart next to Download, A2 release notes structure, A8 repeated GitHub search measurement at weeks 2 and 4, A5 1280x640 social preview card, ArmorStand direct VRM competitor, Figura adjacent avatar competitor (+3 more)
 
 ### Community 59 - "Issue Template Forms"
-Cohesion: 0.15
-Nodes (12): description, label, options, value, body, attributes, id, type (+4 more)
+Cohesion: 0.23
+Nodes (8): AvatarMotion, AbstractClientPlayer, AvatarRenderState, HumanoidArm, Minecraft, ItemStack, Level, LivingEntity
 
 ### Community 60 - "Fabric API Patterns"
 Cohesion: 0.17
-Nodes (11): Fabric Block and Item Registration (RegistryKey/Identifier, ItemGroupEvents), Fabric Commands (CommandRegistrationCallback, GAMEMASTERS_CHECK permission), Fabric Custom Screen/GUI (identical slot order, quickMove ranges, canUse distance check), Fabric API Patterns (1.21.11), Fabric Events (ServerTickEvents, ServerLifecycleEvents, UseBlock/Attack/UseItem callbacks), fabric.mod.json (entrypoints, mixins, depends), Fabric Loom gradle.properties (Yarn mappings, loom.officialMojangMappings for shared projects), Fabric Mod Entrypoints (ModInitializer, ClientModInitializer) (+3 more)
+Nodes (12): Fabric Block and Item Registration (RegistryKey/Identifier, ItemGroupEvents), Fabric Commands (CommandRegistrationCallback, GAMEMASTERS_CHECK permission), Fabric Custom Screen/GUI (identical slot order, quickMove ranges, canUse distance check), Fabric API Patterns (1.21.11), Fabric Events (ServerTickEvents, ServerLifecycleEvents, UseBlock/Attack/UseItem callbacks), fabric.mod.json (entrypoints, mixins, depends), Fabric Loom gradle.properties (Yarn mappings, loom.officialMojangMappings for shared projects), Mixins Used Sparingly (prefer Fabric API hooks, avoid Overwrite) (+4 more)
 
 ### Community 61 - "Data Generation Patterns"
 Cohesion: 0.17
-Nodes (9): Data Generation (GatherDataEvent.Client/Server, createProvider, runClientData), Fabric Quick Patterns (ModInitializer, ResourceKey before construction in 26.x), Forge 1.20.1 Quick Patterns (FMLJavaModLoadingContext, RegistryObject), JSON Asset Templates (blockstate, models, item definition, loot table, recipe, language, tags), Minecraft Modding Skill, NeoForge Quick Patterns (26.x @Mod, DeferredRegister.Blocks), Platform and Version Matrix (NeoForge 26.x/Java 25, Forge 1.20.1/Java 17, Fabric 26.x, Architectury), Registries by Loader Mappings (BuiltInRegistries vs Registries) (+1 more)
+Nodes (12): Data Generation (GatherDataEvent.Client/Server, createProvider, runClientData), Fabric Quick Patterns (ModInitializer, ResourceKey before construction in 26.x), Forge 1.20.1 Quick Patterns (FMLJavaModLoadingContext, RegistryObject), JSON Asset Templates (blockstate, models, item definition, loot table, recipe, language, tags), Minecraft Modding Skill, NeoForge Quick Patterns (26.x @Mod, DeferredRegister.Blocks), New Block/Item/Entity Checklists, Physical Client/Server vs Logical Sides (+4 more)
 
 ### Community 62 - "Minified JS Bundle I"
-Cohesion: 0.19
-Nodes (13): ai(), bi(), ci(), gi(), ii(), li(), oi(), q() (+5 more)
+Cohesion: 0.20
+Nodes (12): ai(), ci(), ii(), In(), kt(), li(), ln(), oi() (+4 more)
 
 ### Community 63 - "Minecraft Image Asset Recipes"
 Cohesion: 0.21
-Nodes (10): Minecraft Image Asset Recipes, pack.png Icon Recipe, Release Banner Recipe (Copy-Safe Negative Space), Server Banner/Header and UI Mockup Recipes, Texture Concept Recipe, Image Generation Default Execution Workflow, Minecraft Image Generation Skill, Pack Icon Guidance (Tiny-Size Readability) (+2 more)
+Nodes (12): Minecraft Image Asset Recipes, pack.png Icon Recipe, Release Banner Recipe (Copy-Safe Negative Space), Server Banner/Header and UI Mockup Recipes, Texture Concept Recipe, Image Generation Default Execution Workflow, Minecraft Image Generation Skill, Pack Icon Guidance (Tiny-Size Readability) (+4 more)
 
 ### Community 64 - "Minified JS Bundle J"
-Cohesion: 0.19
-Nodes (13): ai(), bi(), ci(), gi(), ii(), li(), oi(), q() (+5 more)
+Cohesion: 0.20
+Nodes (12): ai(), ci(), ii(), In(), kt(), li(), ln(), oi() (+4 more)
 
 ### Community 65 - "Resource Pack Validation"
-Cohesion: 0.55
-Nodes (11): check_json(), check_pack_metadata(), fail(), jq(), pass(), resolve_model(), resolve_sound(), resolve_texture() (+3 more)
+Cohesion: 0.53
+Nodes (10): check_json(), check_pack_metadata(), fail(), jq(), pass(), resolve_model(), resolve_sound(), resolve_texture() (+2 more)
 
 ### Community 66 - "WorldEdit Safety Checklists"
 Cohesion: 0.21
-Nodes (10): WorldEdit Destructive Edit Preflight Checklist, WorldEdit Large Paste Workflow Checklist, WorldEdit Post-Edit Verification Checklist, WorldEdit Safety Checklists, WorldEdit Brushes and Terraforming, WorldEdit Clipboard and Schematic Workflows, WorldEdit Core Selection Workflow, Minecraft WorldEdit Operations Skill (+2 more)
+Nodes (12): WorldEdit Destructive Edit Preflight Checklist, WorldEdit Large Paste Workflow Checklist, WorldEdit Post-Edit Verification Checklist, WorldEdit Undo Discipline, WorldEdit Safety Checklists, WorldEdit Brushes and Terraforming, WorldEdit Clipboard and Schematic Workflows, WorldEdit Core Selection Workflow (+4 more)
 
 ### Community 67 - "fetch-mcgltf.sh"
 Cohesion: 0.83
 Nodes (3): jar_present(), fetch-mcgltf.sh script, write_env()
 
-### Community 68 - "jobs"
-Cohesion: 0.17
-Nodes (11): jobs, paper, name, needs, runs-on, timeout-minutes, permissions, contents (+3 more)
+### Community 68 - "HandActions"
+Cohesion: 0.22
+Nodes (3): HandActions, Vector3f, Stroke
+
+### Community 69 - "NeoForgePlatformHelper"
+Cohesion: 0.19
+Nodes (5): KeyMapping, Override, Post, NeoForgePlatformHelper, RegisterKeyMappingsEvent
 
 ### Community 70 - "Multiloader Registration Patterns"
 Cohesion: 0.18
-Nodes (9): Forge DeferredRegister (ForgeRegistries, RegistryObject), NeoForge DeferredRegister (createBlocks/createItems, DeferredBlock/DeferredItem), Architectury Framework (architectury-loom, architectury-api, common/fabric/neoforge subprojects), @ExpectPlatform Abstraction (common contract, platform implementations), Fabric and NeoForge Multiloader Entrypoints (MyModFabric, MyModNeoForge calling MyMod.init), Minecraft Multiloader Skill (Architectury), Multiloader Project Layout (common/, fabric/, neoforge/ source sets), Shared Common Code (Architectury DeferredRegister, ResourceKey + Item.Properties#setId, MyMod.init) (+1 more)
+Nodes (11): Forge DeferredRegister (ForgeRegistries, RegistryObject), NeoForge DeferredRegister (createBlocks/createItems, DeferredBlock/DeferredItem), Architectury Framework (architectury-loom, architectury-api, common/fabric/neoforge subprojects), Multiloader Common Pitfalls (no loader APIs in common, assets in common, mixin placement), @ExpectPlatform Abstraction (common contract, platform implementations), Fabric and NeoForge Multiloader Entrypoints (MyModFabric, MyModNeoForge calling MyMod.init), Minecraft Multiloader Skill (Architectury), Multiloader Project Layout (common/, fabric/, neoforge/ source sets) (+3 more)
 
 ### Community 71 - "Architectury Layout Reference"
 Cohesion: 0.18
-Nodes (9): Architectury Version and Layout Reference, Multiloader Release Checklist (build both jars, smoke test both clients, inspect actual jar names), Sanity Check Workflow (check-version-sanity.sh static preflight only), Architectury Version Alignment Rules (1.21.x patch suffix vs 26.x API 22 loom-no-remap), Architectury 1.21.11 Template Notes, Legacy 1.21.11 Version Pins (property names and family constraints, not a pin matrix), Legacy Metadata Anchors (fabric.mod.json ranges, neoforge.mods.toml matching 1.21.11), Legacy Shared and Loader-Specific Code Boundaries (@ExpectPlatform, mixin placement) (+1 more)
+Nodes (11): Architectury Version and Layout Reference, Multiloader Release Checklist (build both jars, smoke test both clients, inspect actual jar names), Sanity Check Workflow (check-version-sanity.sh static preflight only), Architectury Shared Code Boundaries (common vanilla+Architectury only; loader-neutral mixin nuance), Architectury Version Alignment Rules (1.21.x patch suffix vs 26.x API 22 loom-no-remap), Architectury 1.21.11 Template Notes, Legacy 1.21.11 Version Pins (property names and family constraints, not a pin matrix), Legacy Metadata Anchors (fabric.mod.json ranges, neoforge.mods.toml matching 1.21.11) (+3 more)
 
 ### Community 72 - "Datapack Validation Scripts"
-Cohesion: 0.53
-Nodes (10): check_function_tag(), check_json(), check_pack_metadata(), fail(), jq(), pass(), resolve_function_ref(), validate-datapack.sh script (+2 more)
+Cohesion: 0.51
+Nodes (9): check_function_tag(), check_json(), check_pack_metadata(), fail(), jq(), pass(), resolve_function_ref(), validate-datapack.sh script (+1 more)
 
 ### Community 73 - "Plugin Layout Validation"
-Cohesion: 0.44
-Nodes (10): extract_yaml_key(), fail(), pass(), validate-plugin-layout.sh script, trim(), validate_api_version(), validate_yaml_descriptor(), warn() (+2 more)
+Cohesion: 0.40
+Nodes (8): fail(), pass(), validate-plugin-layout.sh script, validate_api_version(), validate_yaml_descriptor(), warn(), warn_if_newer_than_documented_api_version(), warn_on_reload_misuse()
 
 ### Community 74 - "Community and Contributing Docs"
 Cohesion: 0.16
-Nodes (5): CurseForge publishing project 1860473, Modrinth publishing with publishModrinth, Removed sample avatars Sakurada Fumiriya and Darkness Shibu, A6 support link contribution guide PR template conduct security files, Community health checklist 42 percent finding
+Nodes (10): ToonShader capture protocol, Community standards and harassment prohibition, CurseForge publishing project 1860473, Modrinth publishing with publishModrinth, Rendering change evidence requirements, Removed sample avatars Sakurada Fumiriya and Darkness Shibu, A6 support link contribution guide PR template conduct security files, PR what changed and how verified prompt (+2 more)
 
 ### Community 75 - "NeoForge Modding Patterns"
 Cohesion: 0.20
-Nodes (7): Commands NeoForge 1.21.11 (RegisterCommandsEvent on game bus, permission checks), Common Minecraft Modding Patterns, Directional Block (DirectionalBlock codec, FACING, getStateForPlacement), Entity Types NeoForge 26.x (DeferredRegister.Entities, registerEntityType), Recipes 26.x JSON (crafting_shaped/shapeless/smelting, Recipe contract + serializer + type registration), Simple Full-Cube Block Asset Set, Slab and Stairs Blocks (registerBlock, inherited models)
+Nodes (10): Commands NeoForge 1.21.11 (RegisterCommandsEvent on game bus, permission checks), Common Minecraft Modding Patterns, Directional Block (DirectionalBlock codec, FACING, getStateForPlacement), Entity Types NeoForge 26.x (DeferredRegister.Entities, registerEntityType), Food Item (effects on Consumable component, not FoodProperties.Builder), Loot Data 26.3 Migration (entry condition/modifier, predicate/function type), Recipes 26.x JSON (crafting_shaped/shapeless/smelting, Recipe contract + serializer + type registration), Simple Full-Cube Block Asset Set (+2 more)
 
 ### Community 76 - "AGENTS Visual Gates"
-Cohesion: 0.23
-Nodes (3): AGENTS.md agent guidelines, Jingburger VRM known failing baseline, ShaderPack matrix testing
+Cohesion: 0.31
+Nodes (10): Colour and compositing gate, AGENTS.md agent guidelines, Face SDF binary visual gate, Material-aware ramps gate, Minecraft test memory safety, Outlines gate, Rim and specular gate, Smooth normals gate (+2 more)
+
+### Community 77 - "path"
+Cohesion: 0.18
+Nodes (11): assertarrayequals, assertequals, assertfalse, assertnotnull, assertnull, assertthrows, asserttrue, constants (+3 more)
+
+### Community 78 - "CelerantFabricClient"
+Cohesion: 0.17
+Nodes (6): BlockPos, AvatarReel, ClientGameTestContext, TestSingleplayerContext, IntConsumer, SafeVarargs
 
 ### Community 79 - "Sendagaya Example Tooling"
-Cohesion: 0.27
-Nodes (10): Corpus derivation check with check_vrm_corpus.py, generate_toon_assets.py example wrapper, Sendagaya Shino CC0 VRoid sample model, Procedural face SDF with no third-party textures, Sendagaya Shino ToonShader example assets README, Shared scripts/vrm_toon_assets.py derivation, verify_toon_assets.py sidecar checker, Capture provenance BSL 10.1.9 MCglTF 2.4.0 2026-12-09 (+2 more)
+Cohesion: 0.19
+Nodes (15): Automatic Toon sidecar derivation on load, Corpus derivation check with check_vrm_corpus.py, generate_toon_assets.py example wrapper, Sendagaya Shino CC0 VRoid sample model, Procedural face SDF with no third-party textures, Sendagaya Shino ToonShader example assets README, Shared scripts/vrm_toon_assets.py derivation, verify_toon_assets.py sidecar checker (+7 more)
 
 ### Community 80 - "CI Secret Environment"
-Cohesion: 0.24
-Nodes (10): CURSEFORGE_API_TOKEN, CURSEFORGE_PROJECT_ID, MODRINTH_ACCESS_TOKEN, env, needs, runs-on, timeout-minutes, fabric (+2 more)
+Cohesion: 0.28
+Nodes (4): AvatarMotionSheet, ClientGameTestContext, TestServerConnection, TestSingleplayerContext
 
 ### Community 81 - "NeoForge Item Patterns"
 Cohesion: 0.22
@@ -535,15 +611,27 @@ Nodes (9): Armor Set NeoForge 26.x (ArmorMaterial not a registry entry, equipmen
 
 ### Community 82 - "Forge Data Generation"
 Cohesion: 0.22
-Nodes (6): Data Generation NeoForge (GatherDataEvent.Client/Server, ModelProvider, RecipeProvider.Runner, createProvider), Forge 1.20.1 API Patterns, Forge Data Generation (runData, GatherDataEvent on mod bus, ExistingFileHelper, provider constructors), Forge Entry Point and Event Buses (FMLJavaModLoadingContext, MinecraftForge.EVENT_BUS), Forge 1.20.1 Project Detection (ForgeGradle 6, 47.4.x, Java 17, mods.toml), NeoForge Event Buses and Datagen (mod bus vs NeoForge.EVENT_BUS, @EventBusSubscriber Dist.CLIENT, GatherDataEvent.Client/Server)
+Nodes (9): Data Generation NeoForge (GatherDataEvent.Client/Server, ModelProvider, RecipeProvider.Runner, createProvider), Forge 1.20.1 API Patterns, Forge Data Generation (runData, GatherDataEvent on mod bus, ExistingFileHelper, provider constructors), Forge Entry Point and Event Buses (FMLJavaModLoadingContext, MinecraftForge.EVENT_BUS), Forge 1.20.1 Legacy Server-Data Paths (loot_tables, tags/blocks, tags/items plural), Forge 1.20.1 Common Porting Mistakes Table, Forge 1.20.1 Project Detection (ForgeGradle 6, 47.4.x, Java 17, mods.toml), Forge ResourceLocation Constructor (new ResourceLocation, not fromNamespaceAndPath) (+1 more)
 
-### Community 84 - "neoforge"
-Cohesion: 0.50
-Nodes (4): neoforge, needs, runs-on, timeout-minutes
+### Community 83 - ".rigSelfCheck"
+Cohesion: 0.25
+Nodes (6): DefaultNodeModel, Quaternionf, Test, VrmSelfCheckTest, overlaytexture, renderedgltfmodel
+
+### Community 84 - "material_geometry"
+Cohesion: 0.15
+Nodes (27): io, accessor(), declared_head_node(), face_feature_centers(), gaussian(), head_node_index(), head_subtree(), material_geometry() (+19 more)
+
+### Community 85 - "Paper Plugin Main Class"
+Cohesion: 0.31
+Nodes (6): CelerantPaperPlugin, Override, StoredAvatar, JavaPlugin, Player, PluginMessageListener
 
 ### Community 86 - "Changelog Migration Notes"
-Cohesion: 0.19
-Nodes (11): 1.3.0 Minecraft 26.3 migration, Automatic Toon sidecar derivation on load, celerant-api public module, 2026-08-25 cross-pack validation pass, Fabric and NeoForge multiloader layout, OneConfig VRM control center, ICelerantPlatformHelper ServiceLoader bridge, Toon style numeric baseline restore fix (+3 more)
+Cohesion: 0.28
+Nodes (8): 1.1.0 screenshot evidence correction, 1.3.0 Minecraft 26.3 migration, celerant-api public module, 2026-08-25 cross-pack validation pass, Fabric and NeoForge multiloader layout, OneConfig VRM control center, ICelerantPlatformHelper ServiceLoader bridge, Fabric quickstart with V control center
+
+### Community 88 - "TwitchChatBridge"
+Cohesion: 0.15
+Nodes (5): TwitchChatBridge, TwitchChatParser, Test, TwitchChatParserTest, Socket
 
 ### Community 89 - "Sendagaya Cloth ILM Map"
 Cohesion: 0.31
@@ -551,11 +639,15 @@ Nodes (9): Bright Green Uncovered Texel Fill, Central V-Shaped UV Island, Cloth 
 
 ### Community 90 - "Untangle Decision Concepts"
 Cohesion: 0.22
-Nodes (8): Build and Script Deduplication, Common Command Tree Builder, One Common CelerantConfig, Common Mixins and Client Bootstrap, Loader Duplication / Platform Interface, Unified Payload List in CelerantNetworking, Restating Comments Removal, Untangle Decision Log
+Nodes (9): Accepted Deferred Risks, Build and Script Deduplication, Common Command Tree Builder, One Common CelerantConfig, Common Mixins and Client Bootstrap, Loader Duplication / Platform Interface, Unified Payload List in CelerantNetworking, Restating Comments Removal (+1 more)
+
+### Community 91 - "gradlew"
+Cohesion: 0.83
+Nodes (3): gradlew script, die(), warn()
 
 ### Community 93 - "Sendagaya Face SDF Map"
 Cohesion: 0.29
-Nodes (7): Red-to-Green Bilateral Color Gradient, Black Eye Openings, Central Face UV Island, Magenta and Cyan Cheek Regions, Peripheral Face UV Islands, Sendagaya Shino Toon Face Map, Thin Mouth Line
+Nodes (8): Red-to-Green Bilateral Color Gradient, Black Eye Openings, Central Face UV Island, Mirrored Face SDF Encoding, Magenta and Cyan Cheek Regions, Peripheral Face UV Islands, Sendagaya Shino Toon Face Map, Thin Mouth Line
 
 ### Community 94 - "Genshin ILM Channel Packing"
 Cohesion: 0.32
@@ -573,17 +665,33 @@ Nodes (8): Alpha Ramp Selector 0.30, Eye Material Category, ILM R/B Specular and
 Cohesion: 0.29
 Nodes (8): Bilaterally Symmetric Lower UV Shapes, Bottom-Centre Dome-Shaped UV Island, Central Upper Crown-Like UV Shapes, Predominantly Green Channel Encoding, Large Rectangular Garment UV Islands, Sendagaya Shino Toon Light Map Material 9 (ILM), Small Repeated Detail Strips (Bottom Rows), UV Atlas Layout
 
-### Community 101 - "docs/modrinth.md Modrinth page copy"
-Cohesion: 0.29
-Nodes (7): UnityGenshinToonShader reference baseline, Lyra hero capture details, CC0 VRoid sample avatars Vivi Victoria Rubin Vita Shibu, docs/modrinth.md Modrinth page copy, Lyra Archmage lead portrait CC0, Paper JAR relay installation, CC0 sample avatar gallery Lyra Vivi Victoria Rubin Vita Shibu
+### Community 98 - "map"
+Cohesion: 0.11
+Nodes (19): CameraType, collections, copyonwritearraylist, file, gametype, gson, levelsettings, linkedhashmap (+11 more)
+
+### Community 99 - "VmcState"
+Cohesion: 0.12
+Nodes (3): VmcBridge, VmcState, DatagramSocket
+
+### Community 100 - "PresentedWindowCapture.java"
+Cohesion: 0.25
+Nodes (5): PresentedWindowCapture, imageio, rectangle, robot, toolkit
+
+### Community 101 - "check_vrm_corpus.py"
+Cohesion: 0.16
+Nodes (9): ndarray, report_ramp(), sample(), json, numpy, pathlib, pil, gen.py <list.txt> <outdir> [seeds] : one line per clip: name | seconds | speed r (+1 more)
 
 ### Community 102 - "curseforge.md"
-Cohesion: 0.08
-Nodes (23): Avatar compatibility, BSL 10.1.9, Complementary Reimagined r5.10.1, Complementary Unbound r5.10.1, Day/night cycle (BSL 10.1.9), Fabric, Fabric, Features (+15 more)
+Cohesion: 0.10
+Nodes (20): Any VRM will do, Avatar compatibility, Belongs in the scene, Everything it does, Fabric, Fabric, Installation, License and credits (+12 more)
+
+### Community 103 - ".readProp"
+Cohesion: 0.18
+Nodes (7): JsonObject, ModelFiles, GltfModel, JsonObject, ParsedProp, Test, ModelFilesTest
 
 ### Community 104 - "Paper Plugin Descriptor"
-Cohesion: 0.29
-Nodes (6): api-version, authors, description, main, name, version
+Cohesion: 0.10
+Nodes (24): bytearrayinputstream, FirstPersonAnchor, GltfModel, JsonArray, NodeModel, RenderView, MorphBinding, ParsedModel (+16 more)
 
 ### Community 105 - "Sendagaya Material 2 ILM"
 Cohesion: 0.33
@@ -595,7 +703,7 @@ Nodes (7): G-Channel Shadow Threshold Map, Material 4 UV Islands, Mirrored Curve
 
 ### Community 107 - "Toon Ramp Band Rows"
 Cohesion: 0.43
-Nodes (6): Cool Lavender and Periwinkle Shadow Tints, Flat Shadow Band, Highlight Gradient to White, Sendagaya Shino Toon Ramp Texture, 10 Duplicated Ramp Row Pairs, Warm Peach Shadow Tint Row
+Nodes (7): Cool Lavender and Periwinkle Shadow Tints, Flat Shadow Band, Highlight Gradient to White, Material-Specific Ramp Rows, Sendagaya Shino Toon Ramp Texture, 10 Duplicated Ramp Row Pairs, Warm Peach Shadow Tint Row
 
 ### Community 108 - "Sendagaya Hair Ramp Texture"
 Cohesion: 0.33
@@ -605,41 +713,41 @@ Nodes (7): Hair Material Shading, Hair Toon Ramp, Sendagaya Shino Hair Toon Ramp
 Cohesion: 0.29
 Nodes (7): LocoLayerMixer, LocoParamExtractor, LocoParams, VrmLocomotion Facade, RemoteAvatarManager and Remote Loco Sync, VRChat-Style Parameter Sync, VRChat Cache Encryption
 
-### Community 111 - "CI Environment Variables"
+### Community 110 - "AvatarGear.java"
 Cohesion: 0.29
-Nodes (7): GH_REPO, GH_TOKEN, JAVA_VERSION, LIBGL_ALWAYS_SOFTWARE, MINECRAFT_VERSION, VERSION, env
+Nodes (11): AvatarGear, AvatarRenderState, HumanoidArm, ModelPart, PlayerModel, PoseStack, Quaternionf, SubmitNodeCollector (+3 more)
+
+### Community 111 - "CI Environment Variables"
+Cohesion: 0.27
+Nodes (6): Tree, ToonStylePages, Config, Parameter, PolyColor, Property
 
 ### Community 112 - "Release Version Outputs"
-Cohesion: 0.29
-Nodes (7): version, java, minecraft, version, outputs, runs-on, timeout-minutes
-
-### Community 113 - "SharedSkinningMixin.java"
-Cohesion: 0.13
-Nodes (5): SharedSkinningMixin, Inputs, SharedSkinning, Slot, SharedSkinningTest
+Cohesion: 0.19
+Nodes (5): Gait, MotionClip, DataInputStream, hashmap, uncheckedioexception
 
 ### Community 114 - "Image Prompt Patterns"
 Cohesion: 0.33
-Nodes (5): Asset Type Quick Map (Bias and Review Target), Asset Prompt Patterns (Pack Icon, Texture, Banner, UI Mockup), Image Prompt Base Spec Template, Fresh Generation and Existing Image Edit Prompt Patterns, Minecraft Image Prompt Patterns
+Nodes (6): Asset Type Quick Map (Bias and Review Target), Asset Prompt Patterns (Pack Icon, Texture, Banner, UI Mockup), Image Prompt Base Spec Template, Fresh Generation and Existing Image Edit Prompt Patterns, Minecraft Image Prompt Patterns, Revision Loop (One Major Variable at a Time)
 
 ### Community 115 - "Asset Brief Scaffolding"
 Cohesion: 0.60
 Nodes (5): infer_workspace_dir(), is_absolute_path(), resolve_out_dir(), scaffold-asset-brief.sh script, usage()
 
 ### Community 116 - "Build Check Scripts"
-Cohesion: 0.60
-Nodes (5): check_one_of(), parse_java_major(), read_gradle_property(), check-build.sh script, version_at_least()
+Cohesion: 0.47
+Nodes (3): check_one_of(), check-build.sh script, version_at_least()
 
 ### Community 117 - "Version Sanity Scripts"
-Cohesion: 0.60
-Nodes (5): fail(), pass(), read_prop(), check-version-sanity.sh script, warn()
+Cohesion: 0.53
+Nodes (4): fail(), pass(), check-version-sanity.sh script, warn()
 
-### Community 118 - "org.spongepowered.asm.mixin.injection.Inject"
-Cohesion: 0.21
-Nodes (3): ChatListenerMixin, IrisFinalPassMixin, IrisFinalPassMixin
+### Community 118 - "ChatListenerMixin.java"
+Cohesion: 0.30
+Nodes (9): Bound, chattype, ChatListenerMixin, CallbackInfo, Component, Inject, Mixin, GameProfile (+1 more)
 
 ### Community 119 - "Sendagaya Face Shadow Encoding"
 Cohesion: 0.60
-Nodes (5): Central Face UV Island, Directional Face Shadow Pairing, Eye Force-Lit Regions, Peripheral Face UV Islands, Sendagaya Shino Toon Face Shadow Texture
+Nodes (6): Alpha-Only Force-Lit Encoding, Central Face UV Island, Directional Face Shadow Pairing, Eye Force-Lit Regions, Peripheral Face UV Islands, Sendagaya Shino Toon Face Shadow Texture
 
 ### Community 120 - "Sendagaya Material 11 ILM"
 Cohesion: 0.33
@@ -674,12 +782,20 @@ Cohesion: 0.18
 Nodes (11): Blueprint file format, Commands, Environment, screen, lighting, and post-processing actions, Motion clips, Props, Remaining non-portable Warudo features, Sound and music cues, Status summary (+3 more)
 
 ### Community 128 - "ScenePresetStore"
-Cohesion: 0.22
-Nodes (3): ScenePresetStore, SceneState, ScenePresetStoreTest
+Cohesion: 0.19
+Nodes (6): JsonObject, Pattern, ScenePresetStore, SceneState, Test, ScenePresetStoreTest
+
+### Community 129 - "ItemInHandRendererMixin.java"
+Cohesion: 0.09
+Nodes (24): avatarrenderer, AvatarHandCancelProbe, AvatarRendererAccessor, AvatarRenderState, Mixin, PoseStack, AvatarRendererMixin, AvatarRenderState (+16 more)
 
 ### Community 130 - "Locomotion Implementation Plan"
 Cohesion: 0.40
-Nodes (4): Locomotion L3 + UI U3 + i18n Implementation Plan, Research Gate + Paper Plugin + Hardened Multiplayer Implementation Plan, Multiplayer VRM + Locomotion + UI Design, VRM Avatar Protection Research
+Nodes (6): Locomotion L3 + UI U3 + i18n Implementation Plan, PlayerModel Retarget Fallback, Research Gate + Paper Plugin + Hardened Multiplayer Implementation Plan, Locomotion Stack L3, Multiplayer VRM + Locomotion + UI Design, VRM Avatar Protection Research
+
+### Community 131 - "LivingEntityRendererMixin.java"
+Cohesion: 0.24
+Nodes (12): avatarrenderstate, CallbackInfo, CallbackInfoReturnable, CameraRenderState, Inject, Mixin, PoseStack, SubmitNodeCollector (+4 more)
 
 ### Community 132 - "Sendagaya Material 0 ILM"
 Cohesion: 0.50
@@ -693,17 +809,25 @@ Nodes (5): Material 16 ILM Light Map, Per-Material VRM Toon ILM Light Map, Senda
 Cohesion: 0.60
 Nodes (5): Bright Green Channel Dominance, Hair Fringe UV Panels with Spiky Strands, Lower Central Rectangular UV Island, Sendagaya Shino Material 3 VRM Toon ILM Light Map, VRM MToon Toon Lighting
 
+### Community 135 - "State"
+Cohesion: 0.14
+Nodes (13): State, AIR, CLIMB, CRAWL, DEAD, GLIDE, GROUND, HOVER (+5 more)
+
 ### Community 136 - "TwitchEventSubBridge"
-Cohesion: 0.08
-Nodes (8): Listener, TwitchEventSubBridge, Redeem, TwitchEventSubParser, YouTubeChatBridge, ChatMessage, YouTubeChatParser, StreamParsersTest
+Cohesion: 0.07
+Nodes (13): Override, Listener, TwitchEventSubBridge, JsonObject, Redeem, TwitchEventSubParser, YouTubeChatBridge, ChatMessage (+5 more)
 
 ### Community 137 - "GitHub Social Banner"
 Cohesion: 0.50
 Nodes (5): Celerant, GitHub Social Preview Banner, Minecraft Grass Plains Scene, VRM Avatars for Minecraft Java, VRM Character Avatar in Minecraft Scene
 
+### Community 138 - "Paper Plugin Avatar Relay"
+Cohesion: 0.40
+Nodes (5): Paper Plugin Avatar Relay, Celerant Plugin Channels, Fail-Closed Security, Paper Plugin Transport, Residual Risk: Memory Dump
+
 ### Community 139 - "CelerantFabricClientGameTest"
-Cohesion: 0.15
-Nodes (4): BurstStats, CelerantFabricClientGameTest, FileDialogRequest, MatrixState
+Cohesion: 0.13
+Nodes (4): BufferedImage, CelerantFabricClientGameTest, FileDialogRequest, NativeImage
 
 ### Community 140 - "RCON Backup Scripts"
 Cohesion: 0.50
@@ -713,17 +837,21 @@ Nodes (3): MCRCON_HOST, MCRCON_PORT, rcon-backup-warning.sh script
 Cohesion: 0.83
 Nodes (4): Green-Dominant Light Gradient, Sendagaya Shino Toon Light Map — Material 5, Paired Oval UV Islands, VRM Toon ILM Light Map
 
+### Community 142 - "SoundCues.java"
+Cohesion: 0.10
+Nodes (8): ClientModInitializer, ClientBlueprintActions, Override, Identifier, SoundCues, CelerantFabricClient, Override, SoundInstance
+
 ### Community 143 - "Spring Bone XPBD Mapping"
 Cohesion: 0.50
 Nodes (4): BoneClothGraph, BoneClothSimulator, VrmSpringBoneParser, SpringBone to XPBD Parameter Mapping
 
 ### Community 144 - "API CI Job"
-Cohesion: 0.50
-Nodes (4): needs, runs-on, timeout-minutes, api
+Cohesion: 0.24
+Nodes (4): Logger, ToonShader, Field, GpuTextureView
 
 ### Community 145 - "Publish CI Job"
-Cohesion: 0.40
-Nodes (5): publish, needs, runs-on, steps, timeout-minutes
+Cohesion: 0.33
+Nodes (5): DefaultNodeModel, JsonObject, Test, VrmSpringBoneParserTest, DefaultGltfModel
 
 ### Community 146 - "Minified JS Bundle M"
 Cohesion: 1.00
@@ -745,33 +873,157 @@ Nodes (3): Celerant Brand Identity, Celerant Wordmark Icon, Handwritten Wordmark
 Cohesion: 0.67
 Nodes (3): Circular Character Portrait, Cyan Cube Badge, Modrinth Project Icon
 
+### Community 151 - "BoneCloth Runtime Hook Docs"
+Cohesion: 0.67
+Nodes (3): BoneCloth Runtime Hook After Loco, XPBD Frame Loop in submitPosed, Local-Only BoneCloth Scope
+
+### Community 152 - "XPBD BoneCloth Design Plan"
+Cohesion: 0.67
+Nodes (3): XPBD BoneCloth Implementation Plan, BoneCloth Line Topology, XPBD BoneCloth Secondary Physics Design
+
+### Community 175 - "ToonShaderProjectionMixin.java"
+Cohesion: 0.43
+Nodes (6): Matrix4f, Mixin, ToonShaderProjectionMixin, GpuBufferSlice, ProjectionMatrixBuffer, Redirect
+
 ### Community 177 - "run-client-gametest.sh"
 Cohesion: 0.33
 Nodes (5): GALLIUM_DRIVER, LIBGL_ALWAYS_SOFTWARE, SDL_VIDEO_DRIVER, run-client-gametest.sh script, XDG_RUNTIME_DIR
 
-### Community 178 - ".tick"
+### Community 178 - "CelerantNeoForgeGameTestRunner"
 Cohesion: 0.12
-Nodes (9): CelerantNeoForgeGameTestRunner, Phase, CAPTURE, DONE, LOAD_MODEL, PREP_MODEL, RUN_SMOKE, SETUP_SCENE (+1 more)
+Nodes (12): Post, CelerantNeoForgeGameTestRunner, Minecraft, Screen, Phase, CAPTURE, DONE, LOAD_MODEL (+4 more)
 
-### Community 179 - ".setExpression"
-Cohesion: 0.14
-Nodes (7): ScenePresets, ActiveExpression, ExpressionGroup, BLINK, CUSTOM, LOOK_AT, MOUTH
+### Community 179 - "VrmReader.java"
+Cohesion: 0.17
+Nodes (9): JsonObject, OverrideMode, BLEND, BLOCK, NONE, RawBinding, RawExpression, RawExpressions (+1 more)
+
+### Community 180 - "list"
+Cohesion: 0.20
+Nodes (15): arraylist, bytearrayoutputstream, byteorder, comparator, files, gsonbuilder, ioexception, jsonarray (+7 more)
+
+### Community 181 - "AvatarRendererMixin.java"
+Cohesion: 0.20
+Nodes (5): ByteBuffer, OscCodec, OscMessage, Test, OscCodecTest
+
+### Community 182 - "BlueprintEditorScreen"
+Cohesion: 0.20
+Nodes (5): CharacterEvent, BlueprintEditorScreen, GuiGraphicsExtractor, KeyEvent, Override
+
+### Community 183 - ".submitPosed"
+Cohesion: 0.43
+Nodes (5): AvatarRenderState, PlayerModel, PoseStack, RenderView, SubmitNodeCollector
+
+### Community 184 - "CelerantNeoForge.java"
+Cohesion: 0.21
+Nodes (8): clientplayernetworkevent, clienttickevent, fmlenvironment, neoforge, CelerantNeoForgeGameTestMod, IEventBus, Mod, serviceloader
+
+### Community 185 - ".getInstance"
+Cohesion: 0.24
+Nodes (3): Override, TestServerConnection, TestSingleplayerContext
+
+### Community 187 - "VirtualCameraBridge"
+Cohesion: 0.11
+Nodes (7): MjpegFrame, NativeImage, VirtualCameraBridge, Test, MjpegFrameTest, HttpExchange, HttpServer
+
+### Community 188 - "clips.py"
+Cohesion: 0.18
+Nodes (11): air(), flex(), loop(), Which take becomes which motion of the mod., elbow bend, and the hand for another bend of the same upper arm; both bones are, arms of another take of the same gait; people run with the elbow near a right an, a stretch without ground: the hips stay where the game has the body, a quiet stretch whose end fades into its start; the feet keep their mean spot (+3 more)
+
+### Community 190 - "CelerantNetworking"
+Cohesion: 0.15
+Nodes (4): LocoParams, CelerantNetworking, Sender, LocoParamExtractorTest
+
+### Community 191 - "VrmClientCommands.java"
+Cohesion: 0.09
+Nodes (23): ArgumentType, boolargumenttype, clientcommandregistrationcallback, clientcommands, clientplayconnectionevents, clientplaynetworking, clienttickevents, commands (+15 more)
 
 ### Community 192 - "BlueprintGraph"
-Cohesion: 0.29
+Cohesion: 0.26
 Nodes (6): BlueprintGraph, Edge, Kind, ACTION, TRIGGER, Node
 
 ### Community 193 - "SpringBoneCollider"
-Cohesion: 0.29
-Nodes (5): Shape, CAPSULE, SPHERE, SpringBoneCollider, SpringBoneColliderTest
+Cohesion: 0.23
+Nodes (8): Matrix4f, Vector3f, Shape, CAPSULE, SPHERE, SpringBoneCollider, Test, SpringBoneColliderTest
 
 ### Community 194 - "Mocap hardware/software bridge design"
 Cohesion: 0.18
 Nodes (9): Adapter categories, Architecture, Goal, Implementation phases, Mocap hardware/software bridge design, Normalized frame contract, Out of scope, Security (+1 more)
 
-### Community 203 - "api/README.md Celerant API"
+### Community 195 - "BoneClothSimulatorTest.java"
+Cohesion: 0.31
+Nodes (6): NodeModel, BoneClothSimulatorTest, DefaultNodeModel, Test, identityhashmap, nodemodel
+
+### Community 196 - "CameraGameTestMixin.java"
+Cohesion: 0.35
+Nodes (7): Entity, CameraGameTestMixin, CallbackInfo, Inject, Mixin, Vec3, Shadow
+
+### Community 198 - ".execute"
+Cohesion: 0.19
+Nodes (6): ActiveExpression, ExpressionGroup, BLINK, CUSTOM, LOOK_AT, MOUTH
+
+### Community 199 - "ColliderWorlds"
+Cohesion: 0.36
+Nodes (5): ColliderWorlds, Entry, IdentityHashMap, Matrix4f, NodeModel
+
+### Community 201 - ".graph"
+Cohesion: 0.44
+Nodes (5): ColliderSharingTest, Counter, Override, Test, DefaultNodeModel
+
+### Community 202 - "Ht"
+Cohesion: 0.31
+Nodes (9): Ft(), Ht(), lookupMappingTag(), lookupScalarTag(), lookupSequenceTag(), Mt(), Nt(), Ot() (+1 more)
+
+### Community 203 - "Ht"
+Cohesion: 0.31
+Nodes (9): Ft(), Ht(), lookupMappingTag(), lookupScalarTag(), lookupSequenceTag(), Mt(), Nt(), Ot() (+1 more)
+
+### Community 204 - "VrmRig.java"
+Cohesion: 0.23
+Nodes (5): AvatarRenderState, GltfModel, ModelPart, PlayerModel, vector3f
+
+### Community 205 - "Phase"
+Cohesion: 0.13
+Nodes (3): ICelerantPlatformHelper, KeyMapping, Services
+
+### Community 206 - "AvatarRendererAccessor.java"
+Cohesion: 0.21
+Nodes (14): argparse, build(), check(), main(), Path, Run the full sidecar generation and check the result against the shader's own, classify_materials(), expression_meshes() (+6 more)
+
+### Community 207 - "AvatarEnvelope.java"
+Cohesion: 0.12
+Nodes (13): arrays, atomicinteger, bytebuffer, cipher, concurrenthashmap, gcmparameterspec, identifier, messagedigest (+5 more)
+
+### Community 209 - "IrisFinalPassMixin.java"
+Cohesion: 0.48
+Nodes (5): IrisFinalPassMixin, CallbackInfo, Inject, Mixin, RenderTargets
+
+### Community 210 - "IrisFinalPassMixin.java"
+Cohesion: 0.48
+Nodes (5): IrisFinalPassMixin, CallbackInfo, Inject, Mixin, RenderTargets
+
+### Community 212 - "LivingEntityRendererAccessor.java"
+Cohesion: 0.53
+Nodes (4): Accessor, Mixin, LivingEntityRendererAccessor, RenderLayer
+
+### Community 213 - "TinyFdGameTestMixin.java"
+Cohesion: 0.53
+Nodes (4): CallbackInfoReturnable, Inject, Mixin, TinyFdGameTestMixin
+
+### Community 214 - "MinecraftAccessor.java"
 Cohesion: 0.60
-Nodes (5): AvatarLifecycleListener callbacks, CelerantApi facade, compileOnly celerant-api Gradle coordinate, api/README.md Celerant API, VrmAvatarHandle read-only local avatar state
+Nodes (3): Accessor, Mixin, MinecraftAccessor
+
+### Community 215 - "setup.sh"
+Cohesion: 0.40
+Nodes (4): HF_HOME, HF_HUB_DISABLE_IMPLICIT_TOKEN, PYTHONUTF8, setup.sh script
+
+### Community 219 - "CelerantNeoForge"
+Cohesion: 0.18
+Nodes (6): LoggingIn, LoggingOut, CelerantNeoForge, IEventBus, Mod, IEventBus
+
+### Community 221 - ".restoreBaseline"
+Cohesion: 0.29
+Nodes (4): JsonObject, ToonStyleProfile, Test, ToonStyleProfileTest
 
 ## Ambiguous Edges - Review These
 - `Hair UV Region` → `UV Atlas Layout`  [AMBIGUOUS]
@@ -782,28 +1034,24 @@ Nodes (5): AvatarLifecycleListener callbacks, CelerantApi facade, compileOnly ce
   docs/examples/sendagaya-shino/sendagaya-toon-light-7.png · relation: conceptually_related_to
 
 ## Knowledge Gaps
-- **243 isolated node(s):** `MCRCON_HOST`, `MCRCON_PORT`, `SOURCE_SCAN_ROOTS`, `GAME_TEST_FILES`, `GAME_TEST_TEMPLATES` (+238 more)
-  These have ≤1 connection - possible missing edges or undocumented components. (Counts symbols only; 748 node(s) total have ≤1 connection when file, concept and rationale nodes are included.)
-- **79 thin communities (<3 nodes) omitted from report** — run `graphify query` to explore isolated nodes.
+- **377 isolated node(s):** `validate-workflow-snippets.sh script`, `rcon-backup-warning.sh script`, `MCRCON_HOST`, `MCRCON_PORT`, `args` (+372 more)
+  These have ≤1 connection - possible missing edges or undocumented components.
+- **31 thin communities (<3 nodes) omitted from report** — run `graphify query` to explore isolated nodes.
 
 ## Suggested Questions
 _Questions this graph is uniquely positioned to answer:_
-
-- **Why does `VrmRuntime` connect `VrmRuntime` to `com.mojang.blaze3d.vertex.PoseStack`, `ItemInHandRendererMixin.java`, `VRM Rig and Mixins`, `LivingEntityRendererMixin.java`, `net.fabricmc.fabric.api.client.gametest.v1.context.ClientGameTestContext`, `CelerantConfig.java`, `de.javagl.jgltf.model.NodeModel`, `.execute`, `RemoteAvatarManager.java`, `Props`, `VrmRuntime`, `Celerant Config Screen`, `Bone Cloth Simulator`, `org.spongepowered.asm.mixin.Mixin`, `.resolveRenderViews`, `.setExpression`, `VrmLocomotion`, `VrmRuntime.java`, `MotionStudio`, `com.google.gson.JsonObject`, `Override`, `.start`, `.handle`, `path`?**
-  _High betweenness centrality (0.098) - this node is a cross-community bridge._
-- **What connects `MCRCON_HOST`, `MCRCON_PORT`, `SOURCE_SCAN_ROOTS` to the rest of the system?**
-  _243 weakly-connected nodes found - possible documentation gaps or missing edges._
-- **Should `Toon Assets Python Tooling` be split into smaller, more focused modules?**
-  _Cohesion score 0.07511737089201878 - nodes in this community are weakly interconnected._
-- **Why does `README.md Celerant VRM for Minecraft` connect `Toon Sidecar Derivation Docs` to `Mocap hardware/software bridge design`, `docs/README.md player guide`, `docs/modrinth.md Modrinth page copy`, `Community and Contributing Docs`, `api/README.md Celerant API`, `AGENTS Visual Gates`, `Sendagaya Example Tooling`, `Changelog Migration Notes`?**
-  _High betweenness centrality (0.060) - this node is a cross-community bridge._
-- **Should `VRM Rig and Mixins` be split into smaller, more focused modules?**
-  _Cohesion score 0.0711849957374254 - nodes in this community are weakly interconnected._
-
-### Low-confidence Hints
-_AMBIGUOUS edges — the extractor was unsure. Verify before acting on these._
 
 - **What is the exact relationship between `Hair UV Region` and `UV Atlas Layout`?**
   _Edge tagged AMBIGUOUS (relation: conceptually_related_to) - confidence is low._
 - **What is the exact relationship between `Hair Toon Ramp` and `Warm Highlight Bands At Ramp Edge`?**
   _Edge tagged AMBIGUOUS (relation: conceptually_related_to) - confidence is low._
+- **What is the exact relationship between `Four Corner UV Patches at Mid-Green Value` and `Central Face UV Island (mid-green, G approx 221)`?**
+  _Edge tagged AMBIGUOUS (relation: conceptually_related_to) - confidence is low._
+- **Why does `VrmRuntime` connect `VrmRuntime` to `LevelRenderBridge`, `VrmRuntime.java`, `SoundCues.java`, `.from`, `ioexception`, `CI Build Workflow`, `VrmRig`, `Celerant Config Screen`, `.submitPosed`, `.getInstance`, `MotionStudio`, `Issue Template Forms`, `Override`, `Rule`, `.execute`, `AvatarEnvelope.java`, `.rotation`, `.renderAttached`, `VmcState`, `Paper Plugin Descriptor`, `AvatarGear.java`?**
+  _High betweenness centrality (0.055) - this node is a cross-community bridge._
+- **Why does `MotionPose` connect `CI Build Workflow` to `VrmRuntime.java`, `VrmRuntime`, `HandActions`, `VrmRig.java`, `AvatarGear.java`, `MotionInput`, `HumanoidSolver`, `Issue Template Forms`, `VrmRig`?**
+  _High betweenness centrality (0.039) - this node is a cross-community bridge._
+- **Why does `VrmRig` connect `Rule` to `VRM Rig and Mixins`, `.renderAttached`, `VrmRuntime`, `Paper Plugin Descriptor`, `VrmRig.java`, `AvatarGear.java`, `CI Secret Environment`, `.rigSelfCheck`, `HumanoidSolver`, `.rotation`, `VrmRig`?**
+  _High betweenness centrality (0.024) - this node is a cross-community bridge._
+- **What connects `validate-workflow-snippets.sh script`, `rcon-backup-warning.sh script`, `MCRCON_HOST` to the rest of the system?**
+  _377 weakly-connected nodes found - possible documentation gaps or missing edges._

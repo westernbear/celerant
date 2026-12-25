@@ -16,13 +16,15 @@ import io.github.westernbear.celerant.Celerant;
 import io.github.westernbear.celerant.client.remote.RemoteAvatarManager;
 import io.github.westernbear.celerant.client.toon.ToonShader;
 import io.github.westernbear.celerant.client.toon.ToonStyle;
-import io.github.westernbear.celerant.client.toon.ToonStyleProfile;
 import io.github.westernbear.celerant.platform.Services;
 import net.minecraft.client.Minecraft;
 import net.minecraft.world.phys.Vec3;
 import org.polyfrost.oneconfig.api.config.v1.Config;
+import org.polyfrost.oneconfig.api.config.v1.Tree;
 import org.polyfrost.oneconfig.api.config.v1.annotations.Button;
+import org.polyfrost.oneconfig.api.config.v1.annotations.Dropdown;
 import org.polyfrost.oneconfig.api.config.v1.annotations.File;
+import org.polyfrost.oneconfig.api.config.v1.annotations.Include;
 import org.polyfrost.oneconfig.api.config.v1.annotations.Info;
 import org.polyfrost.oneconfig.api.config.v1.annotations.Number;
 import org.polyfrost.oneconfig.api.config.v1.annotations.Slider;
@@ -72,13 +74,22 @@ public final class CelerantConfig extends Config {
 		description = "Add the multi-pass emission glow. Disable this first when ToonShader frame rate is low.")
 	boolean toonBloomEnabled;
 
-	@Text(title = "Toon style", category = "Rendering", placeholder = "genshin",
-		description = "Style applied to newly generated Toon profiles: genshin, zenless-zone-zero, or endfield. Existing profiles are not rewritten.")
-	String toonStyle = ToonStyle.GENSHIN.id();
+	@Dropdown(title = "celerant.toon.style", category = "Rendering", subcategory = "celerant.toon.profiles",
+		description = "celerant.toon.style.desc", options = {"celerant.toon.style.genshin",
+			"celerant.toon.style.zenless-zone-zero", "celerant.toon.style.endfield"})
+	ToonStyle toonProfile = ToonStyle.GENSHIN;
+
+	/** The style as 1.6.0 and earlier stored it; moved to {@link #toonProfile} once. */
+	@Include
+	String toonStyle = "";
 
 	@Switch(title = "Locomotion L3", category = "Motion",
 		description = "VRChat-style locomotion with Warudo breathing/sway layers.")
 	boolean locomotionEnabled = true;
+
+	@Switch(title = "celerant.motion.interactions", category = "Motion",
+		description = "celerant.motion.interactions.desc")
+	boolean interactionMotions = true;
 
 	@Switch(title = "Breathing", category = "Motion",
 		description = "Warudo-style additive breathing when idle.")
@@ -146,6 +157,24 @@ public final class CelerantConfig extends Config {
 		super(Celerant.MOD_ID, "assets/celerant/icon.png", "Celerant VRM", Category.QOL);
 	}
 
+	@Override
+	protected Tree makeTree() {
+		Tree options = super.makeTree();
+		ToonStylePages.addTo(options);
+		return options;
+	}
+
+	/** Runs again whenever OneConfig switches its own profile. */
+	@Override
+	protected void onInitialized(Tree options) {
+		if (!toonStyle.isBlank()) {
+			getProperty("toonProfile").setAs(ToonStyle.fromSetting(toonStyle));
+			getProperty("toonStyle").setAs("");
+		}
+		ToonStylePages.apply(options);
+		ToonShader.setStyle(toonProfile);
+	}
+
 	void initialize() {
 		if (initialized) {
 			return;
@@ -158,7 +187,6 @@ public final class CelerantConfig extends Config {
 		}
 		VrmRuntime.getInstance().setScale(scale);
 		ToonShader.setEnabled(toonEnabled);
-		ToonShader.setStyle(ToonStyle.fromSetting(toonStyle));
 		com.modularmods.mcgltf.ToonShader.setBloomEnabled(toonBloomEnabled);
 		addCallback("scale", (Float value) -> {
 			return !VrmRuntime.getInstance().setScale(value);
@@ -173,12 +201,16 @@ public final class CelerantConfig extends Config {
 		});
 		addCallback("toonEnabled", this::setToonEnabled);
 		addCallback("toonBloomEnabled", this::setToonBloomEnabled);
-		addCallback("toonStyle", (String value) -> {
-			ToonShader.setStyle(ToonStyle.fromSetting(value));
+		addCallback("toonProfile", (ToonStyle style) -> {
+			ToonShader.setStyle(style);
 			return false;
 		});
 		addCallback("locomotionEnabled", (Boolean enabled) -> {
 			io.github.westernbear.celerant.loco.VrmLocomotion.setLocomotionEnabled(enabled);
+			return false;
+		});
+		addCallback("interactionMotions", (Boolean enabled) -> {
+			io.github.westernbear.celerant.loco.VrmLocomotion.setInteractionsEnabled(enabled);
 			return false;
 		});
 		addCallback("breathingEnabled", (Boolean enabled) -> {
@@ -238,6 +270,7 @@ public final class CelerantConfig extends Config {
 			return false;
 		});
 		io.github.westernbear.celerant.loco.VrmLocomotion.setLocomotionEnabled(locomotionEnabled);
+		io.github.westernbear.celerant.loco.VrmLocomotion.setInteractionsEnabled(interactionMotions);
 		io.github.westernbear.celerant.loco.VrmLocomotion.setBreathingEnabled(breathingEnabled);
 		io.github.westernbear.celerant.loco.VrmLocomotion.setSwayingEnabled(swayingEnabled);
 		VrmRuntime.getInstance().setSpringBoneEnabled(springBoneEnabled);
@@ -300,6 +333,9 @@ public final class CelerantConfig extends Config {
 		boolean active = runtime.isLocalAvatarActive();
 		if (avatarEnabled != active) {
 			getProperty("avatarEnabled").setAs(active);
+		}
+		if (toonProfile != ToonShader.getStyle()) {
+			getProperty("toonProfile").setAs(ToonShader.getStyle());
 		}
 	}
 
@@ -368,7 +404,7 @@ public final class CelerantConfig extends Config {
 			Notifications.error("Celerant Toon setup", "Choose an existing .vrm file first.");
 			return;
 		}
-		Path profile = VrmRuntime.sidecarFor(model);
+		Path profile = VrmReader.sidecarFor(model);
 		if (Files.exists(profile)) {
 			Notifications.error("Celerant Toon setup",
 				"A Toon profile already exists; it was not overwritten.");
@@ -394,9 +430,7 @@ public final class CelerantConfig extends Config {
 		CompletableFuture
 			.supplyAsync(() -> {
 				try {
-					ToonAssetGenerator.Result result = ToonAssetGenerator.generate(model, model.getParent(), prefix, profile);
-					ToonStyleProfile.apply(profile, ToonShader.getStyle());
-					return result;
+					return ToonAssetGenerator.generate(model, model.getParent(), prefix, profile);
 				} catch (IOException exception) {
 					throw new java.io.UncheckedIOException(exception);
 				}

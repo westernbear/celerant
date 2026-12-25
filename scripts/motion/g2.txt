@@ -1,0 +1,4 @@
+run2 | 3.2 | 0,4.2 | A person runs forward at a steady pace.
+run3 | 2.6 | 0,5.4 | A person runs forward fast.
+run4 | 2.2 | 0,6.4 | A person sprints forward.
+back2 | 4 | 0,-2.2 | A person jogs backward quickly while facing forward.
