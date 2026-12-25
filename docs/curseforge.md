@@ -77,7 +77,7 @@ Export from VRoid Studio, pick the file, play. Toon materials are made for you o
 
 - **Minecraft Java 26.3** and **Java 25**.
 - **Fabric Loader 0.19.5+** or **NeoForge 26.3.0.119+**.
-- **MCglTF 26.3-2.6.0 (Celerant-compatible build)** for both loaders. Download it from the [MCglTF with VRM CurseForge project](https://www.curseforge.com/minecraft/mc-mods/mcgltf-with-vrm) (Files tab); other MCglTF builds do not include the ToonShader API Celerant needs.
+- **MCglTF 26.3-2.6.1 (Celerant-compatible build)** for both loaders. Download it from the [MCglTF with VRM CurseForge project](https://www.curseforge.com/minecraft/mc-mods/mcgltf-with-vrm) (Files tab); other MCglTF builds do not include the ToonShader API Celerant needs.
 - **Paper 26.3** and **Java 25** for the optional server relay.
 
 ### Fabric
@@ -87,13 +87,13 @@ Install these alongside `Celerant-Fabric-*.jar`:
 - [Fabric API](https://modrinth.com/mod/fabric-api)
 - [Iris](https://modrinth.com/mod/iris) with [Sodium](https://modrinth.com/mod/sodium)
 - [OneConfig](https://modrinth.com/mod/oneconfig)
-- [MCglTF Fabric 26.3-2.6.0](https://www.curseforge.com/minecraft/mc-mods/mcgltf-with-vrm)
+- [MCglTF Fabric 26.3-2.6.1](https://www.curseforge.com/minecraft/mc-mods/mcgltf-with-vrm)
 
 Fabric requires Iris and OneConfig for startup. ShaderPacks can stay disabled when loading an avatar.
 
 ### NeoForge
 
-Install `Celerant-NeoForge-*.jar` with [MCglTF NeoForge 26.3-2.6.0](https://www.curseforge.com/minecraft/mc-mods/mcgltf-with-vrm).
+Install `Celerant-NeoForge-*.jar` with [MCglTF NeoForge 26.3-2.6.1](https://www.curseforge.com/minecraft/mc-mods/mcgltf-with-vrm).
 
 [Iris](https://modrinth.com/mod/iris) and [Sodium](https://modrinth.com/mod/sodium) are optional and only needed for toon shading with a ShaderPack.
 
